@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session_controller.dart';
+import '../data/health_sync_providers.dart';
 import '../data/step_providers.dart';
 
 /// Imports phone steps when the app becomes ready, when it returns to the foreground and every few minutes while open.
@@ -24,6 +25,7 @@ class _StepImportRunnerState extends ConsumerState<StepImportRunner> with Widget
   void _run() {
     if (ref.read(sessionControllerProvider).phase == SessionPhase.ready) {
       unawaited(ref.read(stepSyncProvider.notifier).syncIfReady());
+      unawaited(ref.read(healthSyncProvider.notifier).syncIfReady());
     }
   }
 

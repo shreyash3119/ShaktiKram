@@ -49,6 +49,16 @@ class LifestyleService {
     }
   }
 
+  /// Waits for a write and then reads the record back, so a success message is only shown for a record that is really
+  /// on this phone.
+  Future<String> _confirmed(String entity, Future<String> write) async {
+    final id = await write;
+    if (!await repository.exists(entity, id)) {
+      throw StateError('That did not save on this phone. Please try again.');
+    }
+    return id;
+  }
+
   // ---- Check-in (one per day: saving again edits it) ----
 
   Future<String> saveCheckin({
@@ -85,10 +95,13 @@ class LifestyleService {
       'pain_flag': painFlag,
       'notes': (notes == null || notes.trim().isEmpty) ? null : notes.trim(),
     };
-    return writer.upsert('daily_checkins', {
-      'local_date': date,
-      ...body,
-    }, id: existing?.id);
+    return _confirmed(
+      'daily_checkins',
+      writer.upsert('daily_checkins', {
+        'local_date': date,
+        ...body,
+      }, id: existing?.id),
+    );
   }
 
   // ---- Sleep ----
@@ -191,7 +204,11 @@ class LifestyleService {
     String? intensity,
     String? notes,
     DateTime? at,
+    String source = 'manual',
+    int? avgHeartRate,
+    int? maxHeartRate,
   }) {
+    _oneOf('Source', source, const ['manual', 'device_import']);
     _oneOf('Activity', activity, cardioActivities);
     _oneOf('Intensity', intensity, const ['low', 'moderate', 'high']);
     if (durationSeconds <= 0) {
@@ -215,7 +232,9 @@ class LifestyleService {
       if (distanceM != null) 'distance_m': distanceM,
       if (caloriesKcal != null) 'calories_kcal': caloriesKcal,
       if (intensity != null) 'intensity': intensity,
-      'source': 'manual',
+      'source': source,
+      if (avgHeartRate != null) 'avg_heart_rate_bpm': avgHeartRate,
+      if (maxHeartRate != null) 'max_heart_rate_bpm': maxHeartRate,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     });
   }
@@ -230,6 +249,8 @@ class LifestyleService {
     String? customUnit,
     String? side,
     String? notes,
+    String? date,
+    String? correctsId,
   }) {
     _oneOf('Measurement', type, const [
       'weight',
@@ -262,8 +283,20 @@ class LifestyleService {
             (customUnit ?? '').trim().isEmpty)) {
       throw ArgumentError('Give the custom measurement a name and unit.');
     }
+    final now = _clock();
+    final day = date == null ? null : DateTime.tryParse(date);
+    if (date != null && day == null) {
+      throw ArgumentError('That date is not valid.');
+    }
+    if (day != null && localStampOf(day).localDate.compareTo(localStampOf(now).localDate) > 0) {
+      throw ArgumentError('A reading cannot be in the future.');
+    }
+    final at =
+        day == null || localStampOf(day).localDate == localStampOf(now).localDate
+            ? now
+            : DateTime(day.year, day.month, day.day, 12);
     return writer.upsert('body_measurements', {
-      ...localStampOf(_clock()).toPayload(),
+      ...localStampOf(at).toPayload(),
       'measurement_type': type,
       'value': value,
       'source': 'manual',
@@ -271,7 +304,10 @@ class LifestyleService {
       if (type == 'custom') 'custom_label': customLabel!.trim(),
       if (type == 'custom') 'custom_unit': customUnit!.trim(),
       if (side != null) 'side': side,
-      if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      if (correctsId != null)
+        'notes': '${BodyMeasurement.correctionPrefix}$correctsId'
+      else if (notes != null && notes.trim().isNotEmpty)
+        'notes': notes.trim(),
     });
   }
 
@@ -291,7 +327,7 @@ class LifestyleService {
     }
     _oneOf('Side', side, bodySides);
     _oneOf('Severity', severity, const ['mild', 'moderate', 'severe']);
-    return writer.upsert('injuries', {
+    return _confirmed('injuries', writer.upsert('injuries', {
       'name': name.trim(),
       'body_region_id': bodyRegionId,
       'side': side,
@@ -301,7 +337,7 @@ class LifestyleService {
         'injury_type': injuryType.trim(),
       if (severity != null) 'severity': severity,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-    });
+    }));
   }
 
   /// Adds a dated update to an injury and moves the injury's own status/severity to match. Resolving sets the
@@ -362,7 +398,7 @@ class LifestyleService {
       'limited_movement',
       'stopped_training',
     ]);
-    return writer.upsert('pain_entries', {
+    return _confirmed('pain_entries', writer.upsert('pain_entries', {
       ...localStampOf(_clock()).toPayload(),
       'body_region_id': bodyRegionId,
       'side': side,
@@ -373,7 +409,7 @@ class LifestyleService {
       if (injuryId != null) 'injury_id': injuryId,
       if (checkinId != null) 'checkin_id': checkinId,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-    });
+    }));
   }
 
   Future<String> addRestriction({
@@ -395,7 +431,7 @@ class LifestyleService {
     if (activeTo != null && activeTo.compareTo(from) < 0) {
       throw ArgumentError('The end date cannot be before the start date.');
     }
-    return writer.upsert('exercise_restrictions', {
+    return _confirmed('exercise_restrictions', writer.upsert('exercise_restrictions', {
       'kind': kind,
       'source': source,
       'active_from': from,
@@ -405,7 +441,7 @@ class LifestyleService {
         'movement': movement.trim(),
       if (injuryId != null) 'injury_id': injuryId,
       if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-    });
+    }));
   }
 
   /// Ends a restriction today (it stays in the record).

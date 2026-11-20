@@ -21,6 +21,9 @@ import 'core/notifications/reminder_settings.dart';
 import 'core/sync/sync_runner.dart';
 import 'features/auth/presentation/startup_problem_app.dart';
 import 'features/lifestyle/data/health_connect_step_source.dart';
+import 'features/lifestyle/data/health_connect_records_source.dart';
+import 'features/lifestyle/data/health_import_marks.dart';
+import 'features/lifestyle/data/health_records_source.dart';
 import 'features/lifestyle/data/step_source.dart';
 import 'features/lifestyle/presentation/step_import_runner.dart';
 
@@ -86,6 +89,8 @@ class _LaunchState extends State<_Launch> {
           reminderStoreProvider.overrideWithValue(SharedPrefsReminderStore(prefs)),
           notificationGatewayProvider.overrideWithValue(LocalNotificationGateway()),
           stepSourceProvider.overrideWithValue(HealthConnectStepSource()),
+          healthRecordsSourceProvider.overrideWithValue(HealthConnectRecordsSource()),
+          importMarksProvider.overrideWithValue(PrefsImportMarks(prefs)),
         ];
       });
     } catch (e) {

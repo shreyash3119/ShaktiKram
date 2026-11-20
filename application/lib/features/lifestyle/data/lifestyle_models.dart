@@ -16,8 +16,20 @@ class BodyRegion {
 
   factory BodyRegion.fromRecord(Map<String, dynamic> r) => BodyRegion(
     id: r['id'] as String,
-    name: (r['name'] as String?) ?? (r['code'] as String?) ?? '',
+    // The reference table stores `label` (and `key`); older test data used `name`.
+    name: _regionName(r),
   );
+
+  static String _regionName(Map<String, dynamic> r) {
+    for (final k in const ['label', 'name']) {
+      final v = r[k];
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+    final key = (r['key'] as String?) ?? (r['code'] as String?) ?? '';
+    if (key.isEmpty) return 'Body area';
+    final spaced = key.replaceAll('_', ' ');
+    return '${spaced[0].toUpperCase()}${spaced.substring(1)}';
+  }
 }
 
 /// One check-in per day (the database allows only one). Ratings are 1 to 5.
@@ -154,10 +166,17 @@ class CardioSession {
     this.intensity,
     this.notes,
     this.occurredAt,
+    this.source = 'manual',
+    this.avgHeartRate,
+    this.maxHeartRate,
   });
 
   final String id;
   final String localDate;
+  final String source;
+  final int? avgHeartRate;
+  final int? maxHeartRate;
+  bool get fromDevice => source == 'device_import';
   final String activity;
   final String? customActivity;
   final int durationSeconds;
@@ -183,6 +202,9 @@ class CardioSession {
     intensity: r['intensity'] as String?,
     notes: r['notes'] as String?,
     occurredAt: _time(r['occurred_at']),
+    source: (r['source'] as String?) ?? 'manual',
+    avgHeartRate: _int(r['avg_heart_rate_bpm']),
+    maxHeartRate: _int(r['max_heart_rate_bpm']),
   );
 }
 
@@ -195,6 +217,7 @@ class BodyMeasurement {
     this.method,
     this.customLabel,
     this.customUnit,
+    this.notes,
     this.occurredAt,
   });
 
@@ -205,7 +228,16 @@ class BodyMeasurement {
   final String? method;
   final String? customLabel;
   final String? customUnit;
+  final String? notes;
   final DateTime? occurredAt;
+
+  /// Readings are never changed. A correction is a new reading whose note is `corrects:<id>`.
+  String? get correctsId =>
+      (notes ?? '').startsWith(correctionPrefix)
+          ? notes!.substring(correctionPrefix.length)
+          : null;
+
+  static const correctionPrefix = 'corrects:';
 
   factory BodyMeasurement.fromRecord(Map<String, dynamic> r) => BodyMeasurement(
     id: r['id'] as String,
@@ -215,6 +247,7 @@ class BodyMeasurement {
     method: r['method'] as String?,
     customLabel: r['custom_label'] as String?,
     customUnit: r['custom_unit'] as String?,
+    notes: r['notes'] as String?,
     occurredAt: _time(r['occurred_at']),
   );
 }
@@ -257,6 +290,37 @@ class Injury {
     injuryType: r['injury_type'] as String?,
     notes: r['notes'] as String?,
     resolvedOn: r['resolved_on'] as String?,
+  );
+}
+
+/// One dated update on an injury (a note, or a change of severity or status). Kept for the whole history.
+class InjuryUpdate {
+  const InjuryUpdate({
+    required this.id,
+    required this.injuryId,
+    required this.localDate,
+    this.note,
+    this.severity,
+    this.status,
+    this.occurredAt,
+  });
+
+  final String id;
+  final String injuryId;
+  final String localDate;
+  final String? note;
+  final String? severity;
+  final String? status;
+  final DateTime? occurredAt;
+
+  factory InjuryUpdate.fromRecord(Map<String, dynamic> r) => InjuryUpdate(
+    id: r['id'] as String,
+    injuryId: (r['injury_id'] as String?) ?? '',
+    localDate: (r['local_date'] as String?) ?? '',
+    note: r['note'] as String?,
+    severity: r['severity'] as String?,
+    status: r['status'] as String?,
+    occurredAt: _time(r['occurred_at']),
   );
 }
 
@@ -323,6 +387,11 @@ class ExerciseRestriction {
   final String? movement;
   final String? injuryId;
   final String? note;
+
+  /// In force on [localDate]: started, and not yet ended (ending on a day means it no longer applies that day).
+  bool isActiveOn(String localDate) =>
+      activeFrom.compareTo(localDate) <= 0 &&
+      (activeTo == null || activeTo!.compareTo(localDate) > 0);
 
   factory ExerciseRestriction.fromRecord(Map<String, dynamic> r) =>
       ExerciseRestriction(

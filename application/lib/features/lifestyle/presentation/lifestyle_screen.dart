@@ -17,6 +17,10 @@ import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/lifestyle_models.dart';
 import '../data/lifestyle_providers.dart';
 import '../data/lifestyle_service.dart';
+import 'body_fat_card.dart';
+import '../data/health_sync_providers.dart';
+import 'checkin_history.dart';
+import 'health_sync_tile.dart';
 import 'step_import_card.dart';
 import 'steps_widgets.dart';
 
@@ -48,6 +52,7 @@ class _LifestyleScreenState extends State<LifestyleScreen> {
         return const [
           _SleepCard(),
           _CheckinCard(),
+          CheckinHistoryCard(),
           _PainCard(),
           _InjuryRestrictionRows(),
           InfoLine('A log of how you feel. This is not medical advice.'),
@@ -74,6 +79,7 @@ class _LifestyleScreenState extends State<LifestyleScreen> {
           _StatTiles(onGo: _go),
           _RecoveryReadiness(onGo: _go),
           const _Hydration(),
+          const BodyFatCard(),
           _QuickLog(onGo: _go),
         ];
     }
@@ -715,29 +721,89 @@ class _SleepCard extends ConsumerStatefulWidget {
   ConsumerState<_SleepCard> createState() => _SleepCardState();
 }
 
+String _clockText(TimeOfDay t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+String _durationText(Duration d) =>
+    '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')} min';
+
+/// Bed and wake times for a night that ends on [wakeDate]: bed time is the evening before when it is later than the wake time.
+({DateTime bed, DateTime wake}) sleepTimes(
+  String wakeDate,
+  TimeOfDay bed,
+  TimeOfDay wake,
+) {
+  final d = DateTime.parse(wakeDate);
+  final w = DateTime(d.year, d.month, d.day, wake.hour, wake.minute);
+  var b = DateTime(d.year, d.month, d.day, bed.hour, bed.minute);
+  if (!b.isBefore(w)) b = b.subtract(const Duration(days: 1));
+  return (bed: b, wake: w);
+}
+
 class _SleepCardState extends ConsumerState<_SleepCard> {
-  String _hours = '';
+  String _date = _today();
+  TimeOfDay _bed = const TimeOfDay(hour: 23, minute: 0);
+  TimeOfDay _wake = const TimeOfDay(hour: 7, minute: 0);
+  String _notes = '';
   int _quality = -1;
   bool _nap = false;
   int _reset = 0;
+
+  Future<void> _pickTime(bool bed) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: bed ? _bed : _wake,
+    );
+    if (t != null && mounted) setState(() => bed ? _bed = t : _wake = t);
+  }
 
   @override
   Widget build(BuildContext context) {
     final recent =
         ref.watch(recentSleepProvider).valueOrNull ?? const <SleepLog>[];
+    final fromHealth = ref.watch(healthSleepIdsProvider);
+    final times = sleepTimes(_date, _bed, _wake);
+    final length = times.wake.difference(times.bed);
     return _Card(
       title: 'Sleep',
+      sub: 'Add it by hand, or sync from Health Connect',
       children: [
-        const FieldLabel('Hours slept'),
-        _field(
-          '7.5',
-          (v) => _hours = v,
-          keyboard: _decimal,
-          suffix: 'h',
-          resetKey: _reset,
-          fieldKey: const Key('sleep-hours'),
+        const HealthSyncTile(kind: 'sleep', what: 'sleep'),
+        _gap(14),
+        PlainDateRow(
+          key: const Key('sleep-date'),
+          label: 'Woke up on',
+          value: _date,
+          onTap: () async {
+            final d = await _pickDate(context, _date);
+            if (d != null && mounted) setState(() => _date = d);
+          },
         ),
-        _gap(16),
+        _gap(8),
+        PlainDateRow(
+          key: const Key('sleep-bed'),
+          label: 'Bedtime',
+          value: _clockText(_bed),
+          onTap: () => _pickTime(true),
+        ),
+        _gap(8),
+        PlainDateRow(
+          key: const Key('sleep-wake'),
+          label: 'Wake time',
+          value: _clockText(_wake),
+          onTap: () => _pickTime(false),
+        ),
+        _gap(8),
+        Text(
+          'Duration ${_durationText(length)}',
+          key: const Key('sleep-duration'),
+          style: TextStyle(
+            color: context.pal.text,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        _gap(14),
         const FieldLabel('Quality · 1 poor, 5 great'),
         _Squares(
           labels: const ['1', '2', '3', '4', '5'],
@@ -752,15 +818,16 @@ class _SleepCardState extends ConsumerState<_SleepCard> {
           container: true,
           onChanged: (i) => setState(() => _nap = i == 1),
         ),
+        _gap(12),
+        _field('Notes (optional)', (v) => _notes = v, resetKey: _reset),
         _gap(14),
         AppButton(
           'Save sleep',
           height: 56,
           onPressed: () async {
-            final h = _num(_hours);
-            if (h == null) {
+            if (times.wake.isAfter(DateTime.now())) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Enter the hours slept.')),
+                const SnackBar(content: Text('Wake time is in the future.')),
               );
               return;
             }
@@ -769,29 +836,39 @@ class _SleepCardState extends ConsumerState<_SleepCard> {
               () => ref
                   .read(lifestyleServiceProvider)
                   .logSleep(
-                    durationSeconds: (h * 3600).round(),
+                    sleepAt: times.bed,
+                    wakeAt: times.wake,
                     quality: _quality < 0 ? null : _quality + 1,
                     isNap: _nap,
+                    notes: _notes,
                   ),
             );
             if (ok && mounted) {
               setState(() {
-                _hours = '';
                 _quality = -1;
+                _notes = '';
                 _reset++;
               });
             }
           },
         ),
-        if (recent.isNotEmpty) ...[
+        if (recent.isEmpty) ...[
+          _gap(),
+          const MutedText('No sleep recorded yet.'),
+        ] else ...[
           _gap(),
           RowList([
-            for (final s in recent.take(3))
+            for (final s in recent.take(5))
               RowItem(
+                key: Key('sleep-${s.id}'),
                 title:
-                    '${s.hours.toStringAsFixed(1)} h${s.isNap ? ' · nap' : ''}',
-                subtitle:
-                    '${s.localDate}${s.quality == null ? '' : ' · quality ${s.quality}'}',
+                    '${s.hours.toStringAsFixed(1)} h${s.isNap ? ' · nap' : ''} · ${fromHealth.contains(s.id) ? 'Health Connect' : 'Manual'}',
+                subtitle: [
+                  s.localDate,
+                  if (s.sleepAt != null && s.wakeAt != null)
+                    '${_clockText(TimeOfDay.fromDateTime(s.sleepAt!.toLocal()))} to ${_clockText(TimeOfDay.fromDateTime(s.wakeAt!.toLocal()))}',
+                  if (s.quality != null) 'quality ${s.quality}',
+                ].join(' · '),
                 trailing: 'Remove',
                 onTap:
                     () => ref.read(lifestyleServiceProvider).deleteSleep(s.id),
@@ -825,11 +902,20 @@ class _CheckinCardState extends ConsumerState<_CheckinCard> {
   String _notes = '';
   String? _loadedFor;
 
-  void _load(DailyCheckin? c) {
-    final key = c?.id ?? 'none';
+  void _load(DailyCheckin? c, String day) {
+    // Keyed by day too, so a form left open past midnight does not carry yesterday's ratings into the new day.
+    final key = '$day|${c?.id ?? 'none'}';
     if (_loadedFor == key) return;
+    final sameDay = _loadedFor?.startsWith('$day|') ?? false;
     _loadedFor = key;
-    if (c == null) return;
+    if (c == null) {
+      if (!sameDay) {
+        _values.fillRange(0, _values.length, null);
+        _pain = false;
+        _notes = '';
+      }
+      return;
+    }
     _values
       ..[0] = c.energy
       ..[1] = c.sleepQuality
@@ -846,10 +932,13 @@ class _CheckinCardState extends ConsumerState<_CheckinCard> {
     final p = context.pal;
     final today = _today();
     final existing = ref.watch(checkinProvider(today)).valueOrNull;
-    _load(existing);
+    _load(existing, today);
     return _Card(
       title: 'Daily check-in',
-      sub: '1 is low, 5 is high.',
+      sub:
+          existing == null
+              ? 'Today · not saved yet. 1 is low, 5 is high.'
+              : 'Today · saved. Saving again updates it. 1 is low, 5 is high.',
       children: [
         for (var i = 0; i < _names.length; i++)
           Padding(
@@ -913,12 +1002,25 @@ class _PainCardState extends ConsumerState<_PainCard> {
   int _region = -1;
   int _level = -1;
   int _effect = 0;
+  int _side = 3; // not applicable
   static const _effects = [
     'none',
     'minor',
     'limited_movement',
     'stopped_training',
   ];
+  static const _effectHelp = [
+    'No effect: you trained as planned.',
+    'Minor: slightly uncomfortable, but you trained.',
+    'Limited: it limited a movement or the weight you used.',
+    'Stopped: it made you stop training.',
+  ];
+  static const _sideNames = ['Left', 'Right', 'Both', 'Not applicable'];
+
+  String _painLine(PainEntry e, Map<String, String> names) {
+    final side = e.side == 'not_applicable' ? '' : '${_cap(e.side)} ';
+    return '$side${names[e.bodyRegionId] ?? 'Body area'} · ${e.level}/10';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -940,9 +1042,13 @@ class _PainCardState extends ConsumerState<_PainCard> {
           onChanged: (i) => setState(() => _level = i),
         ),
         _gap(16),
-        const FieldLabel('Where'),
+        const FieldLabel('Where does it hurt?'),
+        const MutedText(
+          'Choose the body area. These are the same areas used for injuries.',
+        ),
+        _gap(8),
         if (regions.isEmpty)
-          const MutedText('Body regions appear after the first sync.')
+          const MutedText('Body areas appear after the first sync.')
         else
           Wrap(
             spacing: 8,
@@ -979,12 +1085,27 @@ class _PainCardState extends ConsumerState<_PainCard> {
             ],
           ),
         _gap(16),
+        const FieldLabel('Which side?'),
+        PillTabs(
+          labels: _sideNames,
+          index: _side,
+          container: true,
+          layout: PillLayout.scroll,
+          onChanged: (i) => setState(() => _side = i),
+        ),
+        _gap(16),
         const FieldLabel('Effect on training'),
         PillTabs(
           labels: const ['None', 'Minor', 'Limited', 'Stopped'],
           index: _effect,
           container: true,
           onChanged: (i) => setState(() => _effect = i),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _effectHelp[_effect],
+          key: const Key('pain-effect-help'),
+          style: TextStyle(color: p.muted, fontSize: 14),
         ),
         _gap(14),
         AppButton(
@@ -993,7 +1114,7 @@ class _PainCardState extends ConsumerState<_PainCard> {
           onPressed: () async {
             if (_region < 0 || _region >= regions.length || _level < 0) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Pick the region and the level.')),
+                const SnackBar(content: Text('Pick the body area and the level.')),
               );
               return;
             }
@@ -1004,6 +1125,7 @@ class _PainCardState extends ConsumerState<_PainCard> {
                   .logPain(
                     bodyRegionId: regions[_region].id,
                     level: _level,
+                    side: bodySides[_side],
                     effectOnTraining: _effects[_effect],
                   ),
             );
@@ -1012,6 +1134,7 @@ class _PainCardState extends ConsumerState<_PainCard> {
                 _region = -1;
                 _level = -1;
                 _effect = 0;
+                _side = 3;
               });
             }
           },
@@ -1021,11 +1144,31 @@ class _PainCardState extends ConsumerState<_PainCard> {
           RowList([
             for (final e in recent.take(3))
               RowItem(
-                title: '${names[e.bodyRegionId] ?? 'Body'} · ${e.level}/10',
+                title: _painLine(e, names),
                 subtitle:
                     '${e.localDate} · effect: ${_cap(e.effectOnTraining)}',
               ),
           ]),
+          if (recent.length > 3)
+            LinkText(
+              'All entries ›',
+              onTap:
+                  () => showDialog<void>(
+                    context: context,
+                    builder:
+                        (_) => ModalCard(
+                          title: 'Pain entries',
+                          child: RowList([
+                            for (final e in recent)
+                              RowItem(
+                                title: _painLine(e, names),
+                                subtitle:
+                                    '${e.localDate} · effect: ${_cap(e.effectOnTraining)}',
+                              ),
+                          ]),
+                        ),
+                  ),
+            ),
         ],
       ],
     );
@@ -1039,11 +1182,15 @@ class _InjuryRestrictionRows extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final injuries =
-        ref.watch(injuriesProvider).valueOrNull ?? const <Injury>[];
-    final active = injuries.where((i) => i.status != 'resolved').length;
+        ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[];
+    final active = injuries.where((i) => !i.isResolved).length;
+    final resolved = injuries.length - active;
     final list =
-        ref.watch(restrictionsProvider).valueOrNull ??
+        ref.watch(allRestrictionsProvider).valueOrNull ??
         const <ExerciseRestriction>[];
+    final today = _today();
+    final inForce = list.where((r) => r.isActiveOn(today)).length;
+    final ended = list.length - inForce;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppCard(
@@ -1052,8 +1199,11 @@ class _InjuryRestrictionRows extends ConsumerWidget {
           RowItem(
             key: const Key('injuries-row'),
             title: 'Injuries',
-            subtitle: active == 0 ? 'No active injuries' : '$active active',
-            trailing: 'Add ›',
+            subtitle:
+                injuries.isEmpty
+                    ? 'No injuries recorded'
+                    : '$active active${resolved == 0 ? '' : ' · $resolved resolved'}',
+            trailing: 'Open ›',
             onTap:
                 () => showDialog<void>(
                   context: context,
@@ -1070,8 +1220,8 @@ class _InjuryRestrictionRows extends ConsumerWidget {
             subtitle:
                 list.isEmpty
                     ? 'Movements you avoid or modify'
-                    : '${list.length} recorded',
-            trailing: 'Add ›',
+                    : '$inForce in force${ended == 0 ? '' : ' · $ended ended'}',
+            trailing: 'Open ›',
             onTap:
                 () => showDialog<void>(
                   context: context,
@@ -1088,6 +1238,24 @@ class _InjuryRestrictionRows extends ConsumerWidget {
   }
 }
 
+Future<String?> _pickDate(BuildContext context, String current) async {
+  final initial = DateTime.tryParse(current) ?? DateTime.now();
+  final d = await showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: DateTime(2000),
+    lastDate: DateTime.now(),
+  );
+  return d == null ? null : localStampOf(d).localDate;
+}
+
+String _injuryLine(Injury i, Map<String, String> names) => [
+  names[i.bodyRegionId] ?? 'Body area',
+  if (i.side != 'not_applicable') _cap(i.side),
+  'since ${i.startDate}',
+  if (i.severity != null) _cap(i.severity!),
+].join(' · ');
+
 class _InjuriesBody extends ConsumerStatefulWidget {
   const _InjuriesBody();
 
@@ -1097,61 +1265,54 @@ class _InjuriesBody extends ConsumerStatefulWidget {
 
 class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
   String _name = '';
+  String _type = '';
+  String _notes = '';
+  String _start = _today();
   int _region = -1;
   int _severity = -1;
+  int _side = 3;
   int _reset = 0;
   static const _severities = ['mild', 'moderate', 'severe'];
+  static const _sideNames = ['Left', 'Right', 'Both', 'Not applicable'];
 
-  Future<void> _manage(Injury i) async {
-    final choice = await showDialog<String>(
-      context: context,
-      builder:
-          (ctx) => SimpleDialog(
-            title: Text(i.name),
-            children: [
-              for (final c in const [
-                ('Mark recovering', 'recovering'),
-                ('Mark resolved', 'resolved'),
-                ('Back to active', 'active'),
-              ])
-                SimpleDialogOption(
-                  onPressed: () => Navigator.of(ctx).pop(c.$2),
-                  child: Text(c.$1),
-                ),
-            ],
-          ),
-    );
-    if (choice == null || !mounted) return;
-    await _save(
-      context,
-      () =>
-          ref.read(lifestyleServiceProvider).updateInjury(i.id, status: choice),
-    );
+  void _open(Injury i) => showDialog<void>(
+    context: context,
+    builder: (_) => _InjuryDetail(injuryId: i.id),
+  );
+
+  Widget _list(List<Injury> items, Map<String, String> names, String empty) {
+    if (items.isEmpty) return MutedText(empty);
+    return RowList([
+      for (final i in items)
+        RowItem(
+          key: Key('injury-${i.id}'),
+          title: i.name,
+          subtitle:
+              i.isResolved && i.resolvedOn != null
+                  ? '${_injuryLine(i, names)} · resolved ${i.resolvedOn}'
+                  : _injuryLine(i, names),
+          trailing: _cap(i.status),
+          onTap: () => _open(i),
+        ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final injuries =
-        ref.watch(injuriesProvider).valueOrNull ?? const <Injury>[];
+    final all = ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[];
     final regions =
         ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
     final names = {for (final r in regions) r.id: r.name};
+    final active = [for (final i in all) if (!i.isResolved) i];
+    final resolved = [for (final i in all) if (i.isResolved) i];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (injuries.isEmpty)
-          const MutedText('No active injuries recorded.')
-        else
-          RowList([
-            for (final i in injuries)
-              RowItem(
-                title: i.name,
-                subtitle:
-                    '${names[i.bodyRegionId] ?? 'Body'} · since ${i.startDate}${i.severity == null ? '' : ' · ${i.severity}'}',
-                trailing: _cap(i.status),
-                onTap: () => _manage(i),
-              ),
-          ]),
+        const FieldLabel('Active'),
+        _list(active, names, 'No active injuries.'),
+        _gap(),
+        const FieldLabel('Resolved'),
+        _list(resolved, names, 'Nothing resolved yet. Resolved injuries stay here.'),
         _gap(),
         const FieldLabel('Add an injury'),
         _field(
@@ -1160,8 +1321,15 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
           resetKey: _reset,
         ),
         _gap(10),
+        _field(
+          'Type (optional, e.g. strain)',
+          (v) => _type = v,
+          resetKey: _reset,
+        ),
+        _gap(10),
+        const FieldLabel('Body area'),
         if (regions.isEmpty)
-          const MutedText('Body regions appear after the first sync.')
+          const MutedText('Body areas appear after the first sync.')
         else
           PillTabs(
             labels: [for (final r in regions) r.name],
@@ -1170,10 +1338,31 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
             onChanged: (i) => setState(() => _region = i),
           ),
         _gap(10),
+        const FieldLabel('Side'),
+        PillTabs(
+          labels: _sideNames,
+          index: _side,
+          layout: PillLayout.scroll,
+          onChanged: (i) => setState(() => _side = i),
+        ),
+        _gap(10),
+        const FieldLabel('Severity'),
         PillTabs(
           labels: const ['Mild', 'Moderate', 'Severe'],
           index: _severity,
           onChanged: (i) => setState(() => _severity = i),
+        ),
+        _gap(10),
+        _field('Notes (optional)', (v) => _notes = v, resetKey: _reset),
+        _gap(10),
+        PlainDateRow(
+          key: const Key('injury-start'),
+          label: 'Started',
+          value: _start,
+          onTap: () async {
+            final d = await _pickDate(context, _start);
+            if (d != null && mounted) setState(() => _start = d);
+          },
         ),
         _gap(),
         AppButton(
@@ -1181,7 +1370,7 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
           onPressed: () async {
             if (_region < 0 || _region >= regions.length) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Pick the body region.')),
+                const SnackBar(content: Text('Pick the body area.')),
               );
               return;
             }
@@ -1192,20 +1381,166 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
                   .addInjury(
                     name: _name,
                     bodyRegionId: regions[_region].id,
+                    side: bodySides[_side],
+                    injuryType: _type,
                     severity: _severity < 0 ? null : _severities[_severity],
+                    startDate: _start,
+                    notes: _notes,
                   ),
             );
             if (ok && mounted) {
               setState(() {
-                _name = '';
+                _name = _type = _notes = '';
+                _start = _today();
                 _region = -1;
                 _severity = -1;
+                _side = 3;
                 _reset++;
               });
             }
           },
         ),
       ],
+    );
+  }
+}
+
+/// A tappable "Label  value" row for a date.
+class PlainDateRow extends StatelessWidget {
+  const PlainDateRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: p.tile,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+        child: Row(
+          children: [
+            Text(label, style: TextStyle(color: p.muted, fontSize: 16)),
+            const Spacer(),
+            Text(value, style: TextStyle(color: p.text, fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 6),
+            Icon(Icons.calendar_today_outlined, size: 18, color: p.muted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One injury: its details, status buttons, a note box, and the dated history of updates.
+class _InjuryDetail extends ConsumerStatefulWidget {
+  const _InjuryDetail({required this.injuryId});
+
+  final String injuryId;
+
+  @override
+  ConsumerState<_InjuryDetail> createState() => _InjuryDetailState();
+}
+
+class _InjuryDetailState extends ConsumerState<_InjuryDetail> {
+  String _note = '';
+  int _reset = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final injury =
+        (ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[])
+            .where((i) => i.id == widget.injuryId)
+            .firstOrNull;
+    final regions =
+        ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
+    final names = {for (final r in regions) r.id: r.name};
+    final updates =
+        ref.watch(injuryUpdatesProvider(widget.injuryId)).valueOrNull ??
+        const <InjuryUpdate>[];
+    if (injury == null) {
+      return const ModalCard(title: 'Injury', child: MutedText('Not found.'));
+    }
+    Future<void> change(String status) => _save(
+      context,
+      () => ref.read(lifestyleServiceProvider).updateInjury(injury.id, status: status),
+    ).then((_) {});
+    return ModalCard(
+      title: injury.name,
+      subtitle: _injuryLine(injury, names),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (injury.injuryType != null)
+            Text('Type: ${injury.injuryType}', style: TextStyle(color: p.muted, fontSize: 15)),
+          if (injury.notes != null) ...[
+            const SizedBox(height: 4),
+            Text(injury.notes!, style: TextStyle(color: p.muted, fontSize: 15)),
+          ],
+          if (injury.isResolved && injury.resolvedOn != null) ...[
+            const SizedBox(height: 4),
+            Text('Resolved on ${injury.resolvedOn}', style: TextStyle(color: p.green, fontSize: 15)),
+          ],
+          _gap(),
+          const FieldLabel('Status'),
+          PillTabs(
+            labels: const ['Active', 'Recovering', 'Resolved'],
+            index: const ['active', 'recovering', 'resolved'].indexOf(injury.status),
+            container: true,
+            layout: PillLayout.scroll,
+            onChanged:
+                (i) => change(const ['active', 'recovering', 'resolved'][i]),
+          ),
+          _gap(),
+          const FieldLabel('Add a note'),
+          _field('How is it now?', (v) => _note = v, resetKey: _reset),
+          _gap(10),
+          AppButton(
+            'Save note',
+            onPressed: () async {
+              final ok = await _save(
+                context,
+                () => ref
+                    .read(lifestyleServiceProvider)
+                    .updateInjury(injury.id, note: _note),
+              );
+              if (ok && mounted) setState(() {
+                _note = '';
+                _reset++;
+              });
+            },
+          ),
+          _gap(),
+          const FieldLabel('History'),
+          if (updates.isEmpty)
+            const MutedText('No updates yet. Changes of status, severity and notes are kept here.')
+          else
+            RowList([
+              for (final u in updates)
+                RowItem(
+                  title: [
+                    if (u.status != null) _cap(u.status!),
+                    if (u.severity != null) _cap(u.severity!),
+                    if (u.status == null && u.severity == null) 'Note',
+                  ].join(' · '),
+                  subtitle: [u.localDate, if (u.note != null) u.note!].join(' · '),
+                ),
+            ]),
+        ],
+      ),
     );
   }
 }
@@ -1219,40 +1554,101 @@ class _RestrictionsBody extends ConsumerStatefulWidget {
 
 class _RestrictionsBodyState extends ConsumerState<_RestrictionsBody> {
   String _movement = '';
+  String _reason = '';
+  String _start = _today();
   int _kind = 0;
+  int _injury = 0; // 0 = none
   int _reset = 0;
   static const _kinds = ['uncomfortable', 'avoid', 'modify'];
+  static const _kindHelp = [
+    'Uncomfortable: it feels wrong or hurts, but you can still do it.',
+    'Avoid: do not do this movement for now.',
+    'Modify: do it with changes (lighter, shorter range, other grip).',
+  ];
+
+  Future<void> _end(ExerciseRestriction r) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text('End “${r.movement ?? 'restriction'}”?'),
+            content: const Text('It stays in the history with today as its end date.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('End it')),
+            ],
+          ),
+    );
+    if (yes != true || !mounted) return;
+    await _save(context, () => ref.read(lifestyleServiceProvider).endRestriction(r.id));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final list =
-        ref.watch(restrictionsProvider).valueOrNull ??
+    final all =
+        ref.watch(allRestrictionsProvider).valueOrNull ??
         const <ExerciseRestriction>[];
+    final injuries =
+        (ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[])
+            .where((i) => !i.isResolved)
+            .toList();
+    final regions =
+        ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
+    final regionNames = {for (final r in regions) r.id: r.name};
+    final injuryById = {
+      for (final i in ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[]) i.id: i,
+    };
+    final today = _today();
+    final inForce = [for (final r in all) if (r.isActiveOn(today)) r];
+    final ended = [for (final r in all) if (!r.isActiveOn(today)) r];
+    String line(ExerciseRestriction r) {
+      final inj = r.injuryId == null ? null : injuryById[r.injuryId];
+      return [
+        _cap(r.kind),
+        if (inj != null) regionNames[inj.bodyRegionId] ?? inj.name,
+        r.activeTo == null || r.activeTo!.compareTo(today) > 0
+            ? 'since ${r.activeFrom}'
+            : '${r.activeFrom} to ${r.activeTo}',
+        if (r.note != null) r.note!,
+      ].join(' · ');
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const MutedText(
           'Movements you avoid or modify. They are recorded here; matching them to exercises comes later.',
         ),
-        if (list.isNotEmpty) ...[
-          _gap(10),
+        _gap(10),
+        const FieldLabel('In force'),
+        if (inForce.isEmpty)
+          const MutedText('None in force.')
+        else
           RowList([
-            for (final r in list)
+            for (final r in inForce)
               RowItem(
+                key: Key('restriction-${r.id}'),
                 title: r.movement ?? 'Exercise restriction',
-                subtitle:
-                    '${_cap(r.kind)} · since ${r.activeFrom}${r.note == null ? '' : ' · ${r.note}'}',
+                subtitle: line(r),
                 trailing: 'End',
-                onTap:
-                    () => _save(
-                      context,
-                      () => ref
-                          .read(lifestyleServiceProvider)
-                          .endRestriction(r.id),
-                    ),
+                onTap: () => _end(r),
               ),
           ]),
-        ],
         _gap(),
+        const FieldLabel('Ended'),
+        if (ended.isEmpty)
+          const MutedText('Nothing ended yet. Ended restrictions stay here.')
+        else
+          RowList([
+            for (final r in ended)
+              RowItem(
+                key: Key('restriction-${r.id}'),
+                title: r.movement ?? 'Exercise restriction',
+                subtitle: line(r),
+              ),
+          ]),
+        _gap(),
+        const FieldLabel('Add a restriction'),
         _field(
           'Movement (e.g. deep squat)',
           (v) => _movement = v,
@@ -1265,6 +1661,34 @@ class _RestrictionsBodyState extends ConsumerState<_RestrictionsBody> {
           layout: PillLayout.scroll,
           onChanged: (i) => setState(() => _kind = i),
         ),
+        const SizedBox(height: 6),
+        Text(
+          _kindHelp[_kind],
+          key: const Key('restriction-kind-help'),
+          style: TextStyle(color: context.pal.muted, fontSize: 14),
+        ),
+        _gap(10),
+        _field('Reason (optional)', (v) => _reason = v, resetKey: _reset),
+        if (injuries.isNotEmpty) ...[
+          _gap(10),
+          const FieldLabel('Because of an injury? (sets the body area)'),
+          PillTabs(
+            labels: ['None', for (final i in injuries) i.name],
+            index: _injury,
+            layout: PillLayout.scroll,
+            onChanged: (i) => setState(() => _injury = i),
+          ),
+        ],
+        _gap(10),
+        PlainDateRow(
+          key: const Key('restriction-start'),
+          label: 'From',
+          value: _start,
+          onTap: () async {
+            final d = await _pickDate(context, _start);
+            if (d != null && mounted) setState(() => _start = d);
+          },
+        ),
         _gap(),
         AppButton(
           'Add restriction',
@@ -1273,11 +1697,22 @@ class _RestrictionsBodyState extends ConsumerState<_RestrictionsBody> {
               context,
               () => ref
                   .read(lifestyleServiceProvider)
-                  .addRestriction(kind: _kinds[_kind], movement: _movement),
+                  .addRestriction(
+                    kind: _kinds[_kind],
+                    movement: _movement,
+                    note: _reason,
+                    injuryId:
+                        _injury == 0 || _injury > injuries.length
+                            ? null
+                            : injuries[_injury - 1].id,
+                    activeFrom: _start,
+                  ),
             );
             if (ok && mounted) {
               setState(() {
-                _movement = '';
+                _movement = _reason = '';
+                _start = _today();
+                _injury = 0;
                 _reset++;
               });
             }
@@ -1949,10 +2384,13 @@ class _LogCardio extends ConsumerStatefulWidget {
 
 class _LogCardioState extends ConsumerState<_LogCardio> {
   int _activity = 0;
-  int _intensity = 1;
+  int _intensity = -1;
   String _custom = '';
   String _minutes = '';
   String _km = '';
+  String _kcal = '';
+  String _notes = '';
+  String _date = _today();
   int _reset = 0;
   static const _intensities = ['low', 'moderate', 'high'];
 
@@ -1963,7 +2401,10 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
     final isCustom = cardioActivities[_activity] == 'custom';
     return _Card(
       title: 'Log cardio',
+      sub: 'Add it by hand, or sync from Health Connect',
       children: [
+        const HealthSyncTile(kind: 'cardio', what: 'workouts'),
+        _gap(14),
         PillTabs(
           labels: [for (final a in cardioActivities) _cap(a)],
           index: _activity,
@@ -1976,6 +2417,16 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
           const FieldLabel('Activity name'),
           _field('e.g. Rowing', (v) => _custom = v, resetKey: _reset),
         ],
+        _gap(12),
+        PlainDateRow(
+          key: const Key('cardio-date'),
+          label: 'Date',
+          value: _date,
+          onTap: () async {
+            final d = await _pickDate(context, _date);
+            if (d != null && mounted) setState(() => _date = d);
+          },
+        ),
         _gap(14),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2014,14 +2465,26 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
             ),
           ],
         ),
-        _gap(14),
-        const FieldLabel('Intensity'),
+        _gap(12),
+        const FieldLabel('Calories (only if you know them)'),
+        _field(
+          'optional',
+          (v) => _kcal = v,
+          keyboard: _decimal,
+          suffix: 'kcal',
+          resetKey: _reset,
+          fieldKey: const Key('cardio-kcal'),
+        ),
+        _gap(12),
+        const FieldLabel('Intensity (optional)'),
         PillTabs(
           labels: const ['Low', 'Moderate', 'High'],
           index: _intensity,
           container: true,
           onChanged: (i) => setState(() => _intensity = i),
         ),
+        _gap(12),
+        _field('Notes (optional)', (v) => _notes = v, resetKey: _reset),
         _gap(16),
         AppButton.primary(
           'Save cardio',
@@ -2035,6 +2498,12 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
               return;
             }
             final km = _num(_km);
+            final kcal = _num(_kcal);
+            final day = DateTime.parse(_date);
+            final at =
+                _date == _today()
+                    ? DateTime.now()
+                    : DateTime(day.year, day.month, day.day, 12);
             final ok = await _save(
               context,
               () => ref
@@ -2044,12 +2513,15 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
                     customActivity: _custom,
                     durationSeconds: (minutes * 60).round(),
                     distanceM: km == null ? null : km * 1000,
-                    intensity: _intensities[_intensity],
+                    caloriesKcal: kcal,
+                    intensity: _intensity < 0 ? null : _intensities[_intensity],
+                    notes: _notes,
+                    at: at,
                   ),
             );
             if (ok && mounted) {
               setState(() {
-                _minutes = _km = _custom = '';
+                _minutes = _km = _custom = _kcal = _notes = '';
                 _reset++;
               });
             }
@@ -2058,13 +2530,19 @@ class _LogCardioState extends ConsumerState<_LogCardio> {
         if (recent.isNotEmpty) ...[
           _gap(),
           RowList([
-            for (final c in recent.take(3))
+            for (final c in recent.take(5))
               RowItem(
-                title: '${c.label} · ${(c.durationSeconds / 60).round()} min',
+                key: Key('cardio-${c.id}'),
+                title:
+                    '${c.label} · ${(c.durationSeconds / 60).round()} min · ${c.fromDevice ? 'Health Connect' : 'Manual'}',
                 subtitle: [
                   c.localDate,
                   if (c.distanceM != null)
                     '${(c.distanceM! / 1000).toStringAsFixed(1)} km',
+                  if (c.caloriesKcal != null)
+                    '${c.caloriesKcal!.round()} kcal${c.fromDevice ? ' (from device)' : ''}',
+                  if (c.avgHeartRate != null) 'avg ${c.avgHeartRate} bpm',
+                  if (c.maxHeartRate != null) 'max ${c.maxHeartRate} bpm',
                   if (c.intensity != null) c.intensity!,
                 ].join(' · '),
               ),

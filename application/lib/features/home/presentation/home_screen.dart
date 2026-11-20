@@ -1023,6 +1023,10 @@ class _ReadinessTile extends ConsumerWidget {
     final b = ref.watch(dailyBriefingProvider(_today())).briefing;
     final readiness = b?.readiness;
     final score = readiness?.wellnessScore;
+    // From the saved check-ins on this phone, so it is right even before the daily briefing has updated.
+    final today = _today();
+    final checkins = ref.watch(recentCheckinsProvider).valueOrNull ?? const <DailyCheckin>[];
+    final checkedInToday = checkins.any((c) => c.localDate == today);
     return AppCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1074,17 +1078,29 @@ class _ReadinessTile extends ConsumerWidget {
           const SizedBox(height: 10),
           Center(
             child: Text(
-              readiness == null ? 'No check-in yet' : _words(readiness.level),
-              key: readiness == null ? null : const Key('readiness-level'),
+              readiness == null
+                  ? (checkedInToday ? 'Checked in today' : 'No check-in today')
+                  : _words(readiness.level),
+              key: const Key('readiness-level'),
               style: TextStyle(color: p.text, fontSize: 15),
               textAlign: TextAlign.center,
             ),
           ),
+          if (readiness != null) ...[
+            const SizedBox(height: 2),
+            Center(
+              child: Text(
+                checkedInToday ? 'Checked in today' : 'Not checked in today',
+                key: const Key('checkin-status'),
+                style: TextStyle(color: p.muted, fontSize: 13),
+              ),
+            ),
+          ],
           const Spacer(),
           const SizedBox(height: 8),
           Center(
             child: LinkText(
-              'Check in ›',
+              checkedInToday ? 'Update check-in ›' : 'Check in ›',
               onTap: () => context.go(AppRoutes.lifestyle),
             ),
           ),

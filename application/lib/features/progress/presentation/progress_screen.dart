@@ -15,6 +15,8 @@ import '../../../core/widgets/section_widgets.dart';
 import '../../../core/widgets/tab_slider.dart';
 import '../../home/presentation/home_screen.dart' show showLogWeight;
 import '../../lifestyle/data/lifestyle_models.dart';
+import '../../lifestyle/data/lifestyle_providers.dart' show bodyFatHistoryProvider;
+import '../../lifestyle/presentation/body_fat_card.dart' show bodyFatMethodText;
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/progress_insights.dart';
 import '../data/progress_service.dart' show measuredMetrics;
@@ -289,7 +291,9 @@ class _Overview extends ConsumerWidget {
             .followedBy(goals.where((g) => g.status == 'paused'))
             .firstOrNull;
     final gp = goal == null ? null : _progressFor(progress, goal.id);
-    final latest = records.isEmpty ? null : records.first;
+    // "Latest record" is the newest heaviest-weight record of one exercise. Volume records stay in the records list.
+    final heaviest = records.where((r) => r.kind == 'max_weight').toList();
+    final latest = heaviest.isEmpty ? null : heaviest.first;
     final streak = briefing.briefing?.currentStreak;
     final longest = briefing.briefing?.longestStreak;
     final w = weights.isEmpty ? null : weights.first;
@@ -970,7 +974,13 @@ class _BodyRows extends ConsumerWidget {
         ref.watch(measurementsProvider('weight')).valueOrNull ??
         const <BodyMeasurement>[];
     final w = weights.isEmpty ? null : weights.first;
-    final fat = latestComp?.bodyFatPct;
+    // Body fat comes from the readings on this phone (the same ones the Lifestyle card shows); the server value is
+    // only a fallback for readings this phone has not got.
+    final localFat =
+        ref.watch(bodyFatHistoryProvider).valueOrNull ??
+        const <BodyMeasurement>[];
+    final lf = localFat.isEmpty ? null : localFat.first;
+    final fat = lf?.value ?? latestComp?.bodyFatPct;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
@@ -986,11 +996,30 @@ class _BodyRows extends ConsumerWidget {
                         ? (comp.snapshot.hasData
                             ? 'No body-fat readings yet'
                             : 'Appears once it has loaded')
+                        : lf != null
+                        ? 'Body fat · ${_dateText(lf.localDate)}${lf.method == null ? '' : ' · ${bodyFatMethodText(lf.method)}'}'
                         : 'Body fat${latestComp?.method == null ? '' : ' · ${_cap(latestComp!.method!)}'}',
                 trailing: fat == null ? 'Add in Lifestyle' : '${_kg(fat)}%',
                 onTap:
                     fat == null
                         ? () => context.go(AppRoutes.lifestyle)
+                        : lf != null
+                        ? () => showDialog<void>(
+                          context: context,
+                          builder:
+                              (_) => ModalCard(
+                                title: 'Body fat',
+                                subtitle: 'Add or correct readings in Lifestyle.',
+                                child: RowList([
+                                  for (final m in localFat.take(12))
+                                    RowItem(
+                                      title: '${_kg(m.value)}%',
+                                      subtitle:
+                                          '${_dateText(m.localDate)} · ${bodyFatMethodText(m.method)}',
+                                    ),
+                                ]),
+                              ),
+                        )
                         : () => showDialog<void>(
                           context: context,
                           builder: (_) => _CompositionDialog(latestComp!),

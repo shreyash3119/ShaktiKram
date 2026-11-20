@@ -36,6 +36,10 @@ final checkinProvider = FutureProvider.family<DailyCheckin?, String>(
   (ref, localDate) => _reload(ref, (r) => r.checkinFor(localDate)),
 );
 
+final recentCheckinsProvider = FutureProvider<List<DailyCheckin>>(
+  (ref) => _reload(ref, (r) => r.recentCheckins()),
+);
+
 final sleepForProvider = FutureProvider.family<List<SleepLog>, String>(
   (ref, localDate) => _reload(ref, (r) => r.sleepFor(localDate)),
 );
@@ -63,6 +67,19 @@ final recentCardioProvider = FutureProvider<List<CardioSession>>(
 
 final injuriesProvider = FutureProvider<List<Injury>>(
   (ref) => _reload(ref, (r) => r.injuries()),
+);
+
+/// Active and resolved injuries together (the Injuries dialog splits them).
+final allInjuriesProvider = FutureProvider<List<Injury>>(
+  (ref) => _reload(ref, (r) => r.injuries(includeResolved: true)),
+);
+
+final injuryUpdatesProvider = FutureProvider.family<List<InjuryUpdate>, String>(
+  (ref, injuryId) => _reload(ref, (r) => r.injuryUpdates(injuryId)),
+);
+
+final allRestrictionsProvider = FutureProvider<List<ExerciseRestriction>>(
+  (ref) => _reload(ref, (r) => r.allRestrictions()),
 );
 
 final recentPainProvider = FutureProvider<List<PainEntry>>(
@@ -97,3 +114,9 @@ final mealPlanForProvider = FutureProvider.family<List<MealPlanEntry>, String>(
 final targetsProvider = FutureProvider<PersonalTargets?>(
   (ref) => _reload(ref, (r) => r.currentTargets()),
 );
+
+/// Body-fat readings (newest first), shared by Lifestyle and Progress so both show the same records.
+final bodyFatHistoryProvider = FutureProvider<List<BodyMeasurement>>((ref) {
+  ref.watch(dataRevisionProvider);
+  return ref.watch(lifestyleRepositoryProvider).bodyFatHistory();
+});
