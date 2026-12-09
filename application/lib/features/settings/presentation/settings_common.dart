@@ -239,8 +239,12 @@ class SyncCard extends ConsumerWidget {
             : 'Last sync ${dateTimeText(sync.lastSyncAt!.toLocal())}';
     final issueNote =
         sync.issueCount > 0
-            ? '${sync.issueCount} change${sync.issueCount == 1 ? ' was' : 's were'} not accepted by the server.'
+            ? '${sync.issueCount} change${sync.issueCount == 1 ? '' : 's'} require${sync.issueCount == 1 ? 's' : ''} your attention.'
             : null;
+    final fullSync =
+        sync.lastFullSyncAt == null
+            ? 'Not fully synced yet'
+            : 'Fully synced ${dateTimeText(sync.lastFullSyncAt!.toLocal())}';
     final (String title, String right, String? problem) = switch (sync.phase) {
       SyncPhase.synced => ('Up to date', lastSync, null),
       SyncPhase.syncing => (
@@ -258,14 +262,17 @@ class SyncCard extends ConsumerWidget {
       SyncPhase.offline => (
         'Offline',
         lastSync,
-        'Cannot reach the server. Your changes are saved on this phone and will send when it can.',
+        'Your changes are saved locally. They will send when the server can be reached.',
+      ),
+      SyncPhase.attention => (
+        'Connected',
+        lastSync,
+        'Connected. Some changes could not be synchronized.',
       ),
       SyncPhase.error => (
         'Sync failed',
         lastSync,
-        sync.message ??
-            issueNote ??
-            'Sync failed. Your changes are saved on this device.',
+        sync.message ?? 'Sync failed. Your changes are saved on this device.',
       ),
     };
     final records = FutureBuilder<int>(
@@ -319,16 +326,36 @@ class SyncCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (detailed) ...[const SizedBox(height: 14), records],
+          if (detailed) ...[
+            const SizedBox(height: 14),
+            records,
+            const SizedBox(height: 8),
+            Text(fullSync, key: const Key('sync-full'), style: TextStyle(color: p.muted, fontSize: 14)),
+          ],
           if (problem != null) ...[
             const SizedBox(height: 12),
             Text(
               problem,
-              style: TextStyle(color: p.red, fontSize: 15, height: 1.35),
+              style: TextStyle(
+                color: sync.phase == SyncPhase.attention || sync.phase == SyncPhase.offline ? p.amber : p.red,
+                fontSize: 15,
+                height: 1.35,
+              ),
+            ),
+          ],
+          if (issueNote != null) ...[
+            const SizedBox(height: 10),
+            InkWell(
+              key: const Key('sync-issues-link'),
+              onTap: () => context.push(AppRoutes.settingsSyncIssues),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('$issueNote Review', style: TextStyle(color: p.link, fontSize: 15, fontWeight: FontWeight.w700)),
+              ),
             ),
           ],
           const SizedBox(height: 14),
-          problem == null
+          problem == null || sync.phase == SyncPhase.attention
               ? AppButton('Sync now', height: 56, onPressed: syncNow)
               : AppButton.primary('Retry sync', height: 56, onPressed: syncNow),
         ],

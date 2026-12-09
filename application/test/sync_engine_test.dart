@@ -132,7 +132,7 @@ void main() {
       final issue = (await store.issues()).single;
       expect(issue.errorCode, 'duplicate_ignored');
       expect(issue.state, OpState.rejected);
-      expect((await store.get('body_measurements', 'a'))!['value'], 80.0);
+      expect((await store.get('body_measurements', 'a'))!['value'], 70.0);
     },
   );
 
@@ -156,7 +156,7 @@ void main() {
     },
   );
 
-  test('an edit waits while the create before it is being retried', () async {
+  test('an edit is held while the create before it is refused', () async {
     await store.saveLocal(_create('a'));
     await store.saveLocal(_edit('a', 'op-a2', 79.0));
     gateway.onApply =
@@ -167,7 +167,10 @@ void main() {
         );
     await engine.syncOnce();
     expect(gateway.sentBatches.expand((b) => b).map((o) => o.opId), ['op-a']);
-    expect(await store.pendingCount(), 2);
+    // The create is refused (an issue); the edit is held behind it, not lost.
+    expect(await store.pendingCount(), 1);
+    expect((await store.heldOps()).single.opId, 'op-a2');
+    expect(await store.issueCount(), 1);
   });
 
   test('operations of different records go out together', () async {
@@ -179,7 +182,7 @@ void main() {
   });
 
   test(
-    'rejected: kept as an issue and a never-synced record is removed',
+    'rejected: kept as an issue and the never-synced record stays on the phone',
     () async {
       await store.saveLocal(_create('a'));
       gateway.onApply =
@@ -193,13 +196,13 @@ void main() {
       expect(await store.pendingCount(), 0);
       expect(await store.issueCount(), 1);
       expect((await store.issues()).single.errorCode, 'validation_failed');
-      expect(await store.get('body_measurements', 'a'), isNull);
+      expect(await store.get('body_measurements', 'a'), isNotNull);
       await store.dismissIssue('op-a');
       expect(await store.issueCount(), 0);
     },
   );
 
-  test('conflict: the server copy comes back', () async {
+  test('conflict: the local change stays visible and the server copy is cached beside it', () async {
     await store.applyPulled([
       const PulledRow(
         entity: 'body_measurements',
@@ -216,12 +219,13 @@ void main() {
           errorCode: 'conflict_stale_rev',
         );
     await engine.syncOnce();
-    expect((await store.get('body_measurements', 'a'))!['value'], 80.0);
+    expect((await store.get('body_measurements', 'a'))!['value'], 70.0);
+    expect((await store.issueDetail('op-a2'))!.cachedServer!['value'], 80.0);
     expect((await store.issues()).single.state, OpState.conflict);
   });
 
   test(
-    'reference_missing is retried, then given up after five tries',
+    'reference_missing: never resent with the same id; replacements are made by the app, five attempts in all',
     () async {
       await store.saveLocal(_create('a'));
       gateway.onApply =
@@ -230,11 +234,12 @@ void main() {
             result: 'rejected',
             errorCode: 'reference_missing',
           );
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 8; i++) {
         await engine.syncOnce();
-        expect(await store.pendingCount(), 1, reason: 'try ${i + 1}');
       }
-      await engine.syncOnce();
+      final sent = gateway.sentBatches.expand((b) => b).map((o) => o.opId).toList();
+      expect(sent.length, 5);
+      expect(sent.toSet().length, 5, reason: 'every attempt has its own operation id');
       expect(await store.pendingCount(), 0);
       expect(await store.issueCount(), 1);
     },

@@ -1,8 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../auth/uuid.dart';
 import 'export_log.dart';
 import 'insight_cache.dart';
 import 'local_store.dart';
@@ -27,6 +30,7 @@ class SqfliteLocalStore implements LocalStore {
           ...migrationV2,
           ...migrationV3,
           ...migrationV4,
+          ...migrationV5,
         ]) {
           await db.execute(statement);
         }
@@ -76,6 +80,13 @@ class SqfliteLocalStore implements LocalStore {
         await db.execute(statement);
       }
     }
+    // Only adds columns and indexes. sqflite runs this inside one transaction, so an interrupted start leaves the
+    // old version in place and the next start runs it again.
+    if (from < 5) {
+      for (final statement in migrationV5) {
+        await db.execute(statement);
+      }
+    }
   }
 
   Future<void> close() => _db.close();
@@ -99,6 +110,12 @@ class SqfliteLocalStore implements LocalStore {
     attempts: r['attempts'] as int,
     errorCode: r['error_code'] as String?,
     message: r['message'] as String?,
+    replacesOpId: r['replaces_op_id'] as String?,
+    resolvedAt:
+        r['resolved_at'] == null
+            ? null
+            : DateTime.parse(r['resolved_at'] as String),
+    resolution: r['resolution'] as String?,
   );
 
   Future<Map<String, Object?>?> _row(
@@ -211,10 +228,12 @@ class SqfliteLocalStore implements LocalStore {
   @override
   Future<void> clearSyncedData() async {
     await _db.transaction((txn) async {
-      final waiting = Sqflite.firstIntValue(
-        await txn.rawQuery('SELECT COUNT(*) FROM outbox'),
+      // Settled history does not count; anything pending or needing attention does.
+      final all = await _allOps(txn);
+      final waiting = all.where(
+        (o) => o.state == OpState.pending || isActiveIssue(o, all),
       );
-      if ((waiting ?? 0) > 0) {
+      if (waiting.isNotEmpty) {
         throw StateError('Changes are still waiting to sync. Nothing was cleared.');
       }
       await txn.delete('records');
@@ -252,13 +271,18 @@ class SqfliteLocalStore implements LocalStore {
         'reason': op.reason,
         'payload': jsonEncode(op.payload),
         'state': OpState.pending.name,
+        'replaces_op_id': op.replacesOpId,
       });
 
       if (id != null && op.action == 'new_version') {
         final entityId = op.payload['entity_id'];
+        // The row itself (a retry of a refused version) is not an earlier version of itself.
         final siblings =
             entityId is String
-                ? await _versionsOf(txn, op.entity, entityId)
+                ? [
+                  for (final s in await _versionsOf(txn, op.entity, entityId))
+                    if (s['id'] != id) s,
+                ]
                 : <Map<String, dynamic>>[];
         await _putRecord(
           txn,
@@ -309,17 +333,50 @@ class SqfliteLocalStore implements LocalStore {
 
   // ---- sync engine ----
 
-  @override
-  Future<List<OutboxOp>> pendingOps({int afterSeq = 0, int limit = 100}) async {
-    final rows = await _db.query(
-      'outbox',
-      where: "state = 'pending' AND seq > ?",
-      whereArgs: [afterSeq],
-      orderBy: 'seq ASC',
-      limit: limit,
-    );
+  Future<List<OutboxOp>> _allOps(DatabaseExecutor db) async {
+    final rows = await db.query('outbox', orderBy: 'seq ASC');
     return rows.map(_op).toList();
   }
+
+  /// Whether the server has (a copy of) the record an issue is about.
+  Future<Set<String>> _issuesWithServerCopy(
+    DatabaseExecutor db,
+    List<OutboxOp> issues,
+  ) async {
+    final out = <String>{};
+    for (final i in issues) {
+      final id = i.recordId;
+      if (id == null) continue;
+      final row = await _row(db, i.entity, id);
+      if (row != null && row['server_rev'] != null) out.add(i.opId);
+    }
+    return out;
+  }
+
+  /// Pending operations split into those that may be sent now and those held back behind an issue.
+  Future<({List<OutboxOp> ready, List<OutboxOp> held})> _splitPending(
+    DatabaseExecutor db,
+  ) async {
+    final all = await _allOps(db);
+    final issues = all.where((o) => isActiveIssue(o, all)).toList();
+    final withServer = await _issuesWithServerCopy(db, issues);
+    final ready = <OutboxOp>[];
+    final held = <OutboxOp>[];
+    for (final o in all.where((o) => o.state == OpState.pending)) {
+      final why = heldReason(o, issues, (i) => withServer.contains(i.opId));
+      (why == null ? ready : held).add(o);
+    }
+    return (ready: ready, held: held);
+  }
+
+  @override
+  Future<List<OutboxOp>> pendingOps({int afterSeq = 0, int limit = 100}) async {
+    final split = await _splitPending(_db);
+    return split.ready.where((o) => o.seq! > afterSeq).take(limit).toList();
+  }
+
+  @override
+  Future<List<OutboxOp>> heldOps() async => (await _splitPending(_db)).held;
 
   @override
   Future<void> recordResult(OutboxOp op, OpResult result) {
@@ -327,42 +384,28 @@ class SqfliteLocalStore implements LocalStore {
       final outcome = result.outcome;
       final id = op.recordId;
 
-      Future<void> revertToServer() async {
+      // A refused change keeps the local record exactly as the owner entered it (and marked as unsent), so it stays
+      // visible and later pulls cannot overwrite it. The server's own copy is kept separately in `server_data`.
+      Future<void> keepLocal() async {
         if (id == null) return;
-        final row = await _row(txn, op.entity, id);
-        if (row == null) return;
-        final serverData = row['server_data'] as String?;
-        if (serverData == null) {
-          await txn.delete(
-            'records',
-            where: 'entity = ? AND id = ?',
-            whereArgs: [op.entity, id],
-          );
-          await txn.delete(
-            'record_refs',
-            where: 'entity = ? AND id = ?',
-            whereArgs: [op.entity, id],
-          );
-        } else {
-          await _putRecord(
-            txn,
-            op.entity,
-            id,
-            serverRev: row['server_rev'] as int?,
-            serverData: serverData,
-            data: _decode(serverData),
-            dirty: false,
-          );
-        }
+        await txn.update(
+          'records',
+          {'dirty': 1},
+          where: 'entity = ? AND id = ?',
+          whereArgs: [op.entity, id],
+        );
       }
 
       Future<void> clearDirtyIfDone() async {
         if (id == null) return;
-        final left = await txn.rawQuery(
-          "SELECT COUNT(*) AS c FROM outbox WHERE entity = ? AND record_id = ? AND state = 'pending'",
-          [op.entity, id],
+        final all = await _allOps(txn);
+        final waiting = all.any(
+          (o) =>
+              o.entity == op.entity &&
+              o.recordId == id &&
+              (o.state == OpState.pending || isActiveIssue(o, all)),
         );
-        if ((Sqflite.firstIntValue(left) ?? 0) == 0) {
+        if (!waiting) {
           await txn.update(
             'records',
             {'dirty': 0},
@@ -393,6 +436,10 @@ class SqfliteLocalStore implements LocalStore {
             );
           }
         }
+        final replaced = op.replacesOpId;
+        if (replaced != null) {
+          await _resolveChain(txn, replaced, 'applied', DateTime.now());
+        }
         await clearDirtyIfDone();
       } else if (outcome == 'conflict') {
         await txn.update(
@@ -400,41 +447,60 @@ class SqfliteLocalStore implements LocalStore {
           {
             'state': OpState.conflict.name,
             'error_code': result.issueCode ?? 'conflict_stale_rev',
-            'message': result.issueMessage,
+            if (result.issueMessage != null) 'message': result.issueMessage,
           },
           where: 'op_id = ?',
           whereArgs: [op.opId],
         );
-        await revertToServer();
+        await keepLocal();
       } else {
-        final code = result.issueCode;
-        if (shouldRetry(code, op.attempts)) {
-          await txn.update(
-            'outbox',
-            {
-              'attempts': op.attempts + 1,
-              'error_code': code,
-              'message': result.issueMessage,
-            },
-            where: 'op_id = ?',
-            whereArgs: [op.opId],
-          );
-        } else {
-          await txn.update(
-            'outbox',
-            {
-              'state': OpState.rejected.name,
-              'attempts': op.attempts + 1,
-              'error_code': code,
-              'message': result.issueMessage,
-            },
-            where: 'op_id = ?',
-            whereArgs: [op.opId],
-          );
-          await revertToServer();
-        }
+        // Rejected, or an echo of an earlier answer. Never sent again with this id: the server would only repeat
+        // its first answer. Whether to retry is decided by `resubmitIssue` / `autoRecoverIssues`.
+        await txn.update(
+          'outbox',
+          {
+            'state': OpState.rejected.name,
+            'attempts': op.attempts + 1,
+            'error_code': result.issueCode,
+            // A replay of an earlier refusal carries no message; keep the one already stored.
+            if (result.issueMessage != null) 'message': result.issueMessage,
+          },
+          where: 'op_id = ?',
+          whereArgs: [op.opId],
+        );
+        await keepLocal();
       }
     });
+  }
+
+  /// Marks [startOpId] and every earlier attempt it replaced as settled. Rows stay as history.
+  Future<void> _resolveChain(
+    DatabaseExecutor db,
+    String startOpId,
+    String resolution,
+    DateTime now,
+  ) async {
+    String? cursor = startOpId;
+    var guard = 0;
+    while (cursor != null && guard++ < 100) {
+      final rows = await db.query(
+        'outbox',
+        where: 'op_id = ?',
+        whereArgs: [cursor],
+        limit: 1,
+      );
+      if (rows.isEmpty) break;
+      await db.update(
+        'outbox',
+        {
+          'resolved_at': now.toUtc().toIso8601String(),
+          'resolution': resolution,
+        },
+        where: 'op_id = ? AND resolved_at IS NULL',
+        whereArgs: [cursor],
+      );
+      cursor = rows.first['replaces_op_id'] as String?;
+    }
   }
 
   @override
@@ -585,20 +651,250 @@ class SqfliteLocalStore implements LocalStore {
 
   @override
   Future<List<OutboxOp>> issues() async {
-    final rows = await _db.query(
-      'outbox',
-      where: "state != 'pending'",
-      orderBy: 'seq ASC',
-    );
-    return rows.map(_op).toList();
+    final all = await _allOps(_db);
+    return all.where((o) => isActiveIssue(o, all)).toList();
   }
 
   @override
-  Future<int> issueCount() async {
-    final rows = await _db.rawQuery(
-      "SELECT COUNT(*) AS c FROM outbox WHERE state != 'pending'",
+  Future<int> issueCount() async => (await issues()).length;
+
+  @override
+  Future<IssueCounts> issueCounts() async {
+    final all = await _allOps(_db);
+    final active = all.where((o) => isActiveIssue(o, all)).toList();
+    final split = await _splitPending(_db);
+    return IssueCounts(
+      pending: split.ready.length,
+      held: split.held.length,
+      rejected: active.where((o) => o.state == OpState.rejected).length,
+      conflict: active.where((o) => o.state == OpState.conflict).length,
     );
-    return Sqflite.firstIntValue(rows) ?? 0;
+  }
+
+  /// Records [op] points to that the server cannot have yet: unknown here, or refused and not on the server.
+  Future<List<String>> _missingRefs(
+    DatabaseExecutor db,
+    OutboxOp op,
+    List<OutboxOp> all,
+  ) async {
+    final issues = all.where(
+      (o) => isActiveIssue(o, all) && o.opId != op.opId,
+    );
+    final out = <String>[];
+    for (final ref in refsOf(op).toSet()) {
+      final rows = await db.query(
+        'records',
+        columns: ['server_rev'],
+        where: 'id = ?',
+        whereArgs: [ref],
+        limit: 1,
+      );
+      final onServer = rows.isNotEmpty && rows.first['server_rev'] != null;
+      final queued = all.any(
+        (o) => o.state == OpState.pending && o.recordId == ref,
+      );
+      final blocked = issues.any((o) => o.recordId == ref);
+      if (!onServer && !(queued && !blocked)) out.add(ref);
+    }
+    return out;
+  }
+
+  @override
+  Future<IssueDetail?> issueDetail(String opId) async {
+    final all = await _allOps(_db);
+    final byId = {for (final o in all) o.opId: o};
+    final op = byId[opId];
+    if (op == null) return null;
+    final history = <OutboxOp>[];
+    var cursor = op.replacesOpId;
+    while (cursor != null && history.length < 100) {
+      final prev = byId[cursor];
+      if (prev == null) break;
+      history.add(prev);
+      cursor = prev.replacesOpId;
+    }
+    final id = op.recordId;
+    final row = id == null ? null : await _row(_db, op.entity, id);
+    final serverData = row?['server_data'] as String?;
+    final later =
+        all
+            .where(
+              (o) =>
+                  o.state == OpState.pending &&
+                  ((o.entity == op.entity && id != null && o.recordId == id) ||
+                      (id != null && refsOf(o).contains(id))),
+            )
+            .toList();
+    return IssueDetail(
+      op: op,
+      history: history,
+      local: row == null ? null : _decode(row['data']),
+      cachedServer: serverData == null ? null : _decode(serverData),
+      cachedServerRev: row?['server_rev'] as int?,
+      laterOps: later,
+      missingRefs: await _missingRefs(_db, op, all),
+    );
+  }
+
+  Future<OutboxOp> _replaceIn(
+    DatabaseExecutor txn,
+    OutboxOp orig, {
+    Map<String, dynamic>? payload,
+    DateTime? now,
+    String? newOpId,
+  }) async {
+    final stored = await _saveIn(
+      txn,
+      OutboxOp(
+        opId: newOpId ?? newUuidV4(),
+        entity: orig.entity,
+        action: orig.action,
+        recordId: orig.recordId,
+        clientUpdatedAt: now ?? DateTime.now(),
+        reason: orig.reason,
+        payload: payload ?? orig.payload,
+        replacesOpId: orig.opId,
+      ),
+    );
+    // Later changes to the same record must be sent after the replacement, not before it.
+    final id = orig.recordId;
+    if (id != null) {
+      final later = await txn.query(
+        'outbox',
+        where: "entity = ? AND record_id = ? AND state = 'pending' AND seq > ? AND seq < ?",
+        whereArgs: [orig.entity, id, orig.seq, stored.seq],
+        orderBy: 'seq ASC',
+      );
+      for (final r in later) {
+        final max = Sqflite.firstIntValue(
+          await txn.rawQuery('SELECT MAX(seq) FROM outbox'),
+        );
+        await txn.update(
+          'outbox',
+          {'seq': (max ?? 0) + 1},
+          where: 'op_id = ?',
+          whereArgs: [r['op_id']],
+        );
+      }
+    }
+    return stored;
+  }
+
+  @override
+  Future<OutboxOp> resubmitIssue(
+    String opId, {
+    Map<String, dynamic>? payload,
+    DateTime? now,
+    String? newOpId,
+  }) {
+    return _db.transaction((txn) async {
+      final all = await _allOps(txn);
+      final byId = {for (final o in all) o.opId: o};
+      final orig = byId[opId];
+      if (orig == null) throw StateError('That issue no longer exists.');
+      if (all.any((o) => o.replacesOpId == opId)) {
+        throw StateError('This change is already being retried.');
+      }
+      if (orig.state == OpState.pending || orig.resolvedAt != null) {
+        throw StateError('This issue is already settled.');
+      }
+      final id = orig.recordId;
+      final row = id == null ? null : await _row(txn, orig.entity, id);
+      final problem = resubmitProblem(
+        orig,
+        corrected: payload,
+        depth: chainDepth(orig, byId),
+        serverCopyKnown: row != null && row['server_rev'] != null,
+        missingRefs: await _missingRefs(txn, orig, all),
+      );
+      if (problem != null) throw StateError(problem);
+      return _replaceIn(txn, orig, payload: payload, now: now, newOpId: newOpId);
+    });
+  }
+
+  @override
+  Future<int> autoRecoverIssues({DateTime? now}) {
+    return _db.transaction((txn) async {
+      var made = 0;
+      var all = await _allOps(txn);
+      final candidates = all.where(
+        (o) => isActiveIssue(o, all) && issueKind(o) == IssueKind.reference,
+      );
+      for (final o in candidates.toList()) {
+        all = await _allOps(txn);
+        final byId = {for (final x in all) x.opId: x};
+        if (!isActiveIssue(o, all)) continue;
+        if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
+        if ((await _missingRefs(txn, o, all)).isNotEmpty) continue;
+        await _replaceIn(txn, o, now: now);
+        made++;
+      }
+      return made;
+    });
+  }
+
+  @override
+  Future<void> discardIssue(
+    String opId, {
+    String resolution = 'discarded',
+    DateTime? now,
+  }) {
+    return _db.transaction((txn) async {
+      final all = await _allOps(txn);
+      final orig = all.where((o) => o.opId == opId).firstOrNull;
+      if (orig == null || !isActiveIssue(orig, all)) {
+        throw StateError('This issue is already settled.');
+      }
+      final at = (now ?? DateTime.now()).toUtc().toIso8601String();
+      await _resolveChain(txn, opId, resolution, now ?? DateTime.now());
+      final id = orig.recordId;
+      if (id == null) return;
+      // Changes queued after it for the same record are dropped with it. Their payloads stay as history.
+      await txn.update(
+        'outbox',
+        {
+          'state': OpState.rejected.name,
+          'resolved_at': at,
+          'resolution': 'discarded_with_parent',
+          'error_code': 'discarded_with_parent',
+        },
+        where: "entity = ? AND record_id = ? AND state = 'pending'",
+        whereArgs: [orig.entity, id],
+      );
+      final fresh = await _allOps(txn);
+      final stillWaiting = fresh.any(
+        (o) =>
+            o.entity == orig.entity &&
+            o.recordId == id &&
+            (o.state == OpState.pending || isActiveIssue(o, fresh)),
+      );
+      if (stillWaiting) return;
+      final row = await _row(txn, orig.entity, id);
+      if (row == null) return;
+      final serverData = row['server_data'] as String?;
+      if (serverData == null) {
+        await txn.delete(
+          'records',
+          where: 'entity = ? AND id = ?',
+          whereArgs: [orig.entity, id],
+        );
+        await txn.delete(
+          'record_refs',
+          where: 'entity = ? AND id = ?',
+          whereArgs: [orig.entity, id],
+        );
+      } else {
+        await _putRecord(
+          txn,
+          orig.entity,
+          id,
+          serverRev: row['server_rev'] as int?,
+          serverData: serverData,
+          data: _decode(serverData),
+          dirty: false,
+        );
+      }
+    });
   }
 
   @override
@@ -608,5 +904,31 @@ class SqfliteLocalStore implements LocalStore {
       where: "op_id = ? AND state != 'pending'",
       whereArgs: [opId],
     );
+  }
+
+  @override
+  Future<DateTime?> lastFullSyncAt() async {
+    final v = await _state('last_full_sync_at');
+    return v == null ? null : DateTime.tryParse(v);
+  }
+
+  @override
+  Future<void> setLastFullSyncAt(DateTime time) async {
+    await _db.insert('sync_state', {
+      'key': 'last_full_sync_at',
+      'value': time.toUtc().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<String?> backupDatabase() async {
+    try {
+      await _db.rawQuery('PRAGMA wal_checkpoint(FULL)');
+    } catch (_) {}
+    final dir = await getTemporaryDirectory();
+    final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(RegExp(r'[^0-9]'), '').substring(0, 14);
+    final target = p.join(dir.path, 'shaktikram-phone-database-$stamp.db');
+    await File(_db.path).copy(target);
+    return target;
   }
 }

@@ -19,6 +19,7 @@ class SyncStatusChip extends ConsumerWidget {
       SyncPhase.syncing => ('Syncing', p.link),
       SyncPhase.pending => ('${status.pendingCount} waiting', p.amber),
       SyncPhase.offline => ('Offline', p.muted),
+      SyncPhase.attention => ('${status.issueCount} need attention', p.amber),
       SyncPhase.error => ('Sync failed', p.red),
     };
 

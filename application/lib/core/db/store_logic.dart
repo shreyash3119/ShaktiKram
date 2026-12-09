@@ -1,6 +1,8 @@
 /// Rules for how a queued change shows up in the local copy. Shared by every [LocalStore] implementation.
 library;
 
+import 'sync_models.dart';
+
 /// The record as it should look right after the user's change, before the server confirms it.
 Map<String, dynamic> overlayUpsert(
   Map<String, dynamic>? current,
@@ -49,12 +51,13 @@ String? localDateOf(Map<String, dynamic> record) {
   return value is String ? value : null;
 }
 
-/// How many times a `reference_missing` answer is retried before the operation is shown as refused.
+/// How many replacement changes the app creates by itself for a change that was refused for a missing link.
 const maxReferenceRetries = 5;
 
-/// What to do with a refused operation: retry later or give up.
-bool shouldRetry(String? errorCode, int attemptsSoFar) =>
-    errorCode == 'reference_missing' && attemptsSoFar + 1 < maxReferenceRetries;
+/// A refused operation is never sent again with the same id: the server remembers every operation id and answers a
+/// repeat with the first answer, so a second try can only repeat the refusal. A retry is a replacement operation
+/// (new id, linked to the refused one), made by [LocalStore.resubmitIssue] or [LocalStore.autoRecoverIssues].
+bool shouldRetry(String? errorCode, int attemptsSoFar) => false;
 
 /// Newest first by `occurred_at`, then by id (UUIDv7 ids are time ordered).
 int compareNewestFirst(Map<String, dynamic> a, Map<String, dynamic> b) {
@@ -95,4 +98,167 @@ Map<String, String> extractRefs(Map<String, dynamic> record) {
           _uuidPattern.hasMatch(e.value as String))
         e.key: e.value as String,
   };
+}
+
+// ---- Sync issues: shared rules (used by both stores) ----
+
+/// A refused or conflicting change that still needs the owner: not pending, not settled, and not already being
+/// retried by a replacement.
+bool isActiveIssue(OutboxOp op, Iterable<OutboxOp> all) =>
+    op.state != OpState.pending &&
+    op.resolvedAt == null &&
+    !all.any((o) => o.replacesOpId == op.opId);
+
+/// How many refused attempts came before [op] (0 for a first attempt).
+int chainDepth(OutboxOp op, Map<String, OutboxOp> byId) {
+  var depth = 0;
+  var cursor = op.replacesOpId;
+  while (cursor != null && depth < 100) {
+    depth++;
+    cursor = byId[cursor]?.replacesOpId;
+  }
+  return depth;
+}
+
+/// Ids of records that [op] points to (`session_id`, `exercise_id`, ...). `entity_id` names the chain of versions of
+/// one thing, not a record, so it is not a link the server checks.
+Iterable<String> refsOf(OutboxOp op) => [
+  for (final e in extractRefs(op.payload).entries)
+    if (e.key != 'entity_id') e.value,
+];
+
+/// Why a pending change is kept back, or null when it may be sent. [issues] are the active issues.
+/// - An earlier change to the same record needs attention, so this one would fail or overwrite it.
+/// - The change points to a record that was refused and is not on the server, so it would fail with a missing link.
+String? heldReason(
+  OutboxOp op,
+  Iterable<OutboxOp> issues,
+  bool Function(OutboxOp issue) serverHasRecord,
+) {
+  for (final i in issues) {
+    if (i.entity == op.entity && i.recordId != null && i.recordId == op.recordId) {
+      return 'An earlier change to this record needs attention.';
+    }
+  }
+  final refs = refsOf(op).toSet();
+  for (final i in issues) {
+    if (i.recordId != null && refs.contains(i.recordId) && !serverHasRecord(i)) {
+      return 'It points to a record that the server has not accepted.';
+    }
+  }
+  return null;
+}
+
+enum IssueKind { reference, conflict, duplicate, invalid, missing, unknown }
+
+IssueKind issueKind(OutboxOp op) {
+  if (op.state == OpState.conflict) return IssueKind.conflict;
+  switch (op.errorCode) {
+    case 'reference_missing':
+      return IssueKind.reference;
+    case 'conflict_stale_rev':
+    case 'version_conflict':
+      return IssueKind.conflict;
+    case 'duplicate_ignored':
+      return IssueKind.duplicate;
+    case 'validation_failed':
+    case 'immutable_record':
+    case 'payload_too_large':
+      return IssueKind.invalid;
+    case 'not_found':
+      return IssueKind.missing;
+    default:
+      return IssueKind.unknown;
+  }
+}
+
+/// Plain wording for an issue.
+String issueExplanation(OutboxOp op) {
+  switch (issueKind(op)) {
+    case IssueKind.reference:
+      return 'It points to a record the server did not have at the time.';
+    case IssueKind.conflict:
+      return 'The server had a newer version of this record, so it kept that one.';
+    case IssueKind.duplicate:
+      return 'The server already had this record, so this change was not applied.';
+    case IssueKind.invalid:
+      return 'The server found a value it cannot accept.';
+    case IssueKind.missing:
+      return 'The record this change is about is not on the server.';
+    case IssueKind.unknown:
+      return 'The server could not apply this change.';
+  }
+}
+
+/// What the owner can do with an issue. `resubmit` sends it again as a new change, `resubmitEdited` only after a
+/// value was corrected, `keepServer` drops the local change in favour of the server's copy.
+enum IssueAction { resubmit, resubmitEdited, keepServer, discard }
+
+List<IssueAction> issueActions(OutboxOp op, {required bool serverCopyKnown}) {
+  switch (issueKind(op)) {
+    case IssueKind.reference:
+      return [IssueAction.resubmit, IssueAction.discard];
+    case IssueKind.conflict:
+      return [IssueAction.resubmit, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+    case IssueKind.duplicate:
+      return [if (serverCopyKnown) IssueAction.resubmit, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+    case IssueKind.invalid:
+      return [IssueAction.resubmitEdited, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+    case IssueKind.missing:
+      return [if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+    case IssueKind.unknown:
+      return [IssueAction.resubmit, IssueAction.resubmitEdited, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+  }
+}
+
+/// Retries of an unknown failure with the same data stop after this many attempts in a chain.
+const maxUnchangedRetries = 3;
+
+/// Whether [corrected] is a fair correction of [original]: only existing fields change, and each keeps its kind
+/// (text stays text, a number stays a number). Returns a sentence about the problem, or null when fine.
+String? checkCorrectedPayload(Map<String, dynamic> original, Map<String, dynamic> corrected) {
+  for (final e in corrected.entries) {
+    if (!original.containsKey(e.key)) return 'A new field "${e.key}" cannot be added.';
+    final a = original[e.key];
+    final b = e.value;
+    if (a == null || b == null) continue;
+    final sameKind = (a is num && b is num) || (a is String && b is String) || (a is bool && b is bool) || (a.runtimeType == b.runtimeType);
+    if (!sameKind) return 'The value of "${e.key}" must stay the same kind as before.';
+  }
+  return null;
+}
+
+/// Why a refused change cannot be retried right now, or null when it can. Shared by both stores.
+/// [corrected] is a corrected payload, when the owner supplied one. [depth] is how many refused attempts came before.
+String? resubmitProblem(
+  OutboxOp orig, {
+  Map<String, dynamic>? corrected,
+  required int depth,
+  required bool serverCopyKnown,
+  required List<String> missingRefs,
+}) {
+  if (corrected != null) {
+    final bad = checkCorrectedPayload(orig.payload, corrected);
+    if (bad != null) return bad;
+  }
+  final edited = corrected != null && corrected.toString() != orig.payload.toString();
+  switch (issueKind(orig)) {
+    case IssueKind.invalid:
+      if (!edited) return 'Correct the value the server refused, then retry.';
+    case IssueKind.missing:
+      return 'The server does not have this record, so there is nothing to retry. Keep the server version or discard.';
+    case IssueKind.reference:
+      if (missingRefs.isNotEmpty) {
+        return 'Still waiting for ${missingRefs.length} record${missingRefs.length == 1 ? '' : 's'} this change points to.';
+      }
+    case IssueKind.duplicate:
+      if (!serverCopyKnown) return 'Sync first so the app knows the server version.';
+    case IssueKind.conflict:
+      if (!serverCopyKnown && orig.baseRev != null) return 'Sync first so the app knows the newest server version.';
+    case IssueKind.unknown:
+      if (!edited && depth + 1 >= maxUnchangedRetries) {
+        return 'This failed the same way before. Correct a value, or discard it.';
+      }
+  }
+  return null;
 }

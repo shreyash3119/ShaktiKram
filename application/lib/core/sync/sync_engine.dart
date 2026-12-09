@@ -87,6 +87,9 @@ class SyncEngine {
       // as the create it depends on (the edit needs the revision the create gets). The next pass is built after the
       // answers are stored, so the edit then carries the right base revision. An operation already tried in this
       // round (kept for retry) is not sent again until the next round.
+      // A change refused only because a record it points to was missing gets a fresh replacement once that record
+      // is known (never the same operation id again: the server would repeat its first answer).
+      await store.autoRecoverIssues();
       final tried = <String>{};
       while (true) {
         final queued = await store.pendingOps(
@@ -140,7 +143,12 @@ class SyncEngine {
         since = page.nextRev;
       }
 
-      await store.setLastSyncAt(DateTime.now().toUtc());
+      final finished = DateTime.now().toUtc();
+      await store.setLastSyncAt(finished);
+      // A pull alone proves the connection, not that every change was accepted.
+      if (await store.pendingCount() == 0 && await store.issueCount() == 0) {
+        await store.setLastFullSyncAt(finished);
+      }
       return SyncReport(SyncOutcome.ok, pushed: pushed, pulled: pulled);
     } on BackendError catch (e) {
       if (e.isDeviceRevoked) {

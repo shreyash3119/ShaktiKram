@@ -2,7 +2,7 @@
 ///
 /// Rules: a new version only ever adds a new list here and a step in `SqfliteLocalStore._upgrade`.
 /// Existing statements are never edited, and no migration deletes user data.
-const databaseVersion = 4;
+const databaseVersion = 5;
 
 /// Version 1 (step 4): records, the outbox and the sync cursor.
 const schemaV1 = <String>[
@@ -82,4 +82,16 @@ CREATE TABLE export_log (
   detail TEXT
 )''',
   'CREATE INDEX idx_export_log_created_at ON export_log (created_at)',
+];
+
+/// Version 5 (sync recovery): history for refused changes. All additions; no row is changed or removed.
+/// - `replaces_op_id`: a retry of a refused change is a new row that points at the refused one, which stays as history.
+/// - `resolved_at` / `resolution`: an issue that was settled (accepted, server version kept, or discarded) stops
+///   counting but stays on the phone with its original payload.
+const migrationV5 = <String>[
+  'ALTER TABLE outbox ADD COLUMN replaces_op_id TEXT',
+  'ALTER TABLE outbox ADD COLUMN resolved_at TEXT',
+  'ALTER TABLE outbox ADD COLUMN resolution TEXT',
+  'CREATE INDEX outbox_by_record ON outbox (entity, record_id)',
+  'CREATE INDEX outbox_by_replaces ON outbox (replaces_op_id)',
 ];

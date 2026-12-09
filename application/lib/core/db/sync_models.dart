@@ -26,6 +26,9 @@ class OutboxOp {
     this.attempts = 0,
     this.errorCode,
     this.message,
+    this.replacesOpId,
+    this.resolvedAt,
+    this.resolution,
   });
 
   /// Order of creation. Set by the store; it is the `seq` sent to the server.
@@ -47,6 +50,14 @@ class OutboxOp {
   final String? errorCode;
   final String? message;
 
+  /// For a replacement: the refused operation it retries. The refused one stays as history until this is accepted.
+  final String? replacesOpId;
+
+  /// When the issue was settled (null while it still needs attention), and how: `applied`, `server_version`,
+  /// `discarded` or `discarded_with_parent`.
+  final DateTime? resolvedAt;
+  final String? resolution;
+
   OutboxOp copyWith({
     int? seq,
     int? baseRev,
@@ -54,6 +65,7 @@ class OutboxOp {
     int? attempts,
     String? errorCode,
     String? message,
+    String? replacesOpId,
   }) {
     return OutboxOp(
       seq: seq ?? this.seq,
@@ -69,6 +81,9 @@ class OutboxOp {
       attempts: attempts ?? this.attempts,
       errorCode: errorCode ?? this.errorCode,
       message: message ?? this.message,
+      replacesOpId: replacesOpId ?? this.replacesOpId,
+      resolvedAt: resolvedAt,
+      resolution: resolution,
     );
   }
 
@@ -190,4 +205,56 @@ class PullPage {
       hasMore: json['has_more'] == true,
     );
   }
+}
+
+/// What the outbox holds, for the status line and the Sync issues page.
+class IssueCounts {
+  const IssueCounts({
+    this.pending = 0,
+    this.held = 0,
+    this.rejected = 0,
+    this.conflict = 0,
+  });
+
+  /// Waiting to be sent.
+  final int pending;
+
+  /// Pending, but kept back because an earlier change to the same record, or a record it points to, needs attention.
+  final int held;
+  final int rejected;
+  final int conflict;
+
+  int get issues => rejected + conflict;
+}
+
+/// Everything known about one issue, for the detail view. Information from this phone only: [cachedServer] is the
+/// copy received at the last pull, not a fresh answer from the server.
+class IssueDetail {
+  const IssueDetail({
+    required this.op,
+    this.history = const [],
+    this.local,
+    this.cachedServer,
+    this.cachedServerRev,
+    this.laterOps = const [],
+    this.missingRefs = const [],
+  });
+
+  final OutboxOp op;
+
+  /// Earlier refused attempts this one replaces, newest first.
+  final List<OutboxOp> history;
+
+  /// The record as the app shows it now (null when it is not on the phone).
+  final Map<String, dynamic>? local;
+
+  /// The server's copy as of the last pull (null when the server has none, or it was never pulled).
+  final Map<String, dynamic>? cachedServer;
+  final int? cachedServerRev;
+
+  /// Pending changes held back behind this issue (same record, or pointing at this record).
+  final List<OutboxOp> laterOps;
+
+  /// Records this change points to that are neither on the server nor queued to be sent.
+  final List<String> missingRefs;
 }

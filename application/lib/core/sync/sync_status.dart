@@ -6,14 +6,20 @@ import '../db/local_store.dart';
 import 'sync_engine.dart';
 
 /// What the small sync indicator shows (decision F4).
-enum SyncPhase { synced, syncing, pending, offline, error }
+///
+/// `attention` means the connection works and nothing is waiting to be sent, but some changes were refused or lost a
+/// conflict and need the owner. It is not a connection failure.
+enum SyncPhase { synced, syncing, pending, offline, attention, error }
 
 class SyncStatus {
   const SyncStatus(
     this.phase, {
     this.pendingCount = 0,
     this.issueCount = 0,
+    this.heldCount = 0,
+    this.conflictCount = 0,
     this.lastSyncAt,
+    this.lastFullSyncAt,
     this.message,
     this.pulledCount = 0,
   });
@@ -25,7 +31,18 @@ class SyncStatus {
 
   /// Changes the server refused or that lost a conflict.
   final int issueCount;
+
+  /// Pending changes kept back behind an issue (part of [pendingCount]).
+  final int heldCount;
+
+  /// Part of [issueCount] that lost a conflict (the rest were refused).
+  final int conflictCount;
+
+  /// When the last sync cycle finished (connection worked and the pull completed).
   final DateTime? lastSyncAt;
+
+  /// When the last sync finished with nothing waiting and nothing needing attention.
+  final DateTime? lastFullSyncAt;
 
   /// Rows received so far in the sync that is running (shown during the first download).
   final int pulledCount;
@@ -37,7 +54,10 @@ class SyncStatus {
     SyncPhase? phase,
     int? pendingCount,
     int? issueCount,
+    int? heldCount,
+    int? conflictCount,
     DateTime? lastSyncAt,
+    DateTime? lastFullSyncAt,
     String? message,
     bool clearMessage = false,
     int? pulledCount,
@@ -46,7 +66,10 @@ class SyncStatus {
       phase ?? this.phase,
       pendingCount: pendingCount ?? this.pendingCount,
       issueCount: issueCount ?? this.issueCount,
+      heldCount: heldCount ?? this.heldCount,
+      conflictCount: conflictCount ?? this.conflictCount,
       lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      lastFullSyncAt: lastFullSyncAt ?? this.lastFullSyncAt,
       message: clearMessage ? null : (message ?? this.message),
       pulledCount: pulledCount ?? this.pulledCount,
     );
@@ -100,9 +123,11 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
   /// Re-reads the counts after a local save and shows "pending" if something is waiting.
   Future<void> refresh() async {
     final store = ref.read(localStoreProvider);
-    final pending = await store.pendingCount();
-    final issues = await store.issueCount();
+    final counts = await store.issueCounts();
+    final pending = counts.pending + counts.held;
+    final issues = counts.issues;
     final last = await store.lastSyncAt();
+    final lastFull = await store.lastFullSyncAt();
     if (!_alive) return;
     ref.read(dataRevisionProvider.notifier).bump();
     if (_running) return;
@@ -115,12 +140,15 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
               : _idlePhase(issues),
       pendingCount: pending,
       issueCount: issues,
+      heldCount: counts.held,
+      conflictCount: counts.conflict,
       lastSyncAt: last,
+      lastFullSyncAt: lastFull,
     );
   }
 
   SyncPhase _idlePhase(int issues) =>
-      issues > 0 ? SyncPhase.error : SyncPhase.synced;
+      issues > 0 ? SyncPhase.attention : SyncPhase.synced;
 
   /// Runs a sync round now. A call made during a round makes it run once more afterwards, and the returned future
   /// completes when all of it is done.
@@ -159,9 +187,11 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
             );
         if (!_alive) return;
         final store = ref.read(localStoreProvider);
-        final pending = await store.pendingCount();
-        final issues = await store.issueCount();
+        final counts = await store.issueCounts();
+        final pending = counts.pending + counts.held;
+        final issues = counts.issues;
         final last = await store.lastSyncAt();
+        final lastFull = await store.lastFullSyncAt();
         if (!_alive) return;
         if (report.outcome == SyncOutcome.authRequired) {
           _authFailures++;
@@ -184,7 +214,10 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
           phase,
           pendingCount: pending,
           issueCount: issues,
+          heldCount: counts.held,
+          conflictCount: counts.conflict,
           lastSyncAt: last,
+          lastFullSyncAt: lastFull,
           message: report.message,
         );
         if (report.outcome == SyncOutcome.notRegistered && !reRegistered) {

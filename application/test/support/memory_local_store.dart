@@ -1,3 +1,4 @@
+import 'package:shaktikram/core/auth/uuid.dart';
 import 'package:shaktikram/core/db/export_log.dart';
 import 'package:shaktikram/core/db/insight_cache.dart';
 import 'package:shaktikram/core/db/local_store.dart';
@@ -72,7 +73,7 @@ class MemoryLocalStore implements LocalStore {
 
   @override
   Future<void> clearSyncedData() async {
-    if (_outbox.isNotEmpty) {
+    if (_outbox.any((o) => o.state == OpState.pending || isActiveIssue(o, _outbox))) {
       throw StateError('Changes are still waiting to sync. Nothing was cleared.');
     }
     _records.clear();
@@ -94,6 +95,7 @@ class MemoryLocalStore implements LocalStore {
           for (final e in _records.entries)
             if (e.key.startsWith('${op.entity}/') &&
                 !isDeleted(e.value.data) &&
+                e.key != _key(op.entity, id) &&
                 e.value.data['entity_id'] == entityId)
               e.value.data,
       ];
@@ -128,28 +130,58 @@ class MemoryLocalStore implements LocalStore {
     for (final op in ops) await saveLocal(op),
   ];
 
+  ({List<OutboxOp> ready, List<OutboxOp> held}) _split() {
+    final issues = _outbox.where((o) => isActiveIssue(o, _outbox)).toList();
+    bool serverHas(OutboxOp i) =>
+        i.recordId != null && _records[_key(i.entity, i.recordId!)]?.serverRev != null;
+    final ready = <OutboxOp>[];
+    final held = <OutboxOp>[];
+    for (final o in _outbox.where((o) => o.state == OpState.pending)) {
+      (heldReason(o, issues, serverHas) == null ? ready : held).add(o);
+    }
+    return (ready: ready, held: held);
+  }
+
   @override
-  Future<List<OutboxOp>> pendingOps({
-    int afterSeq = 0,
-    int limit = 100,
-  }) async =>
-      _outbox
-          .where((o) => o.state == OpState.pending && o.seq! > afterSeq)
+  Future<List<OutboxOp>> pendingOps({int afterSeq = 0, int limit = 100}) async =>
+      (_split().ready.where((o) => o.seq! > afterSeq).toList()..sort((a, b) => a.seq!.compareTo(b.seq!)))
           .take(limit)
           .toList();
 
-  void _revert(OutboxOp op) {
-    final id = op.recordId;
-    if (id == null) return;
-    final rec = _records[_key(op.entity, id)];
-    if (rec == null) return;
-    if (rec.serverData == null) {
-      _records.remove(_key(op.entity, id));
-    } else {
-      rec.data = Map<String, dynamic>.from(rec.serverData!);
-      rec.dirty = false;
+  @override
+  Future<List<OutboxOp>> heldOps() async => _split().held;
+
+  void _resolveChain(String startOpId, String resolution, DateTime now) {
+    String? cursor = startOpId;
+    var guard = 0;
+    while (cursor != null && guard++ < 100) {
+      final i = _outbox.indexWhere((o) => o.opId == cursor);
+      if (i < 0) break;
+      final o = _outbox[i];
+      if (o.resolvedAt == null) _outbox[i] = _withResolution(o, now, resolution);
+      cursor = o.replacesOpId;
     }
   }
+
+  OutboxOp _withResolution(OutboxOp o, DateTime at, String resolution, {OpState? state, String? code}) =>
+      OutboxOp(
+        seq: o.seq,
+        opId: o.opId,
+        entity: o.entity,
+        action: o.action,
+        recordId: o.recordId,
+        baseRev: o.baseRev,
+        clientUpdatedAt: o.clientUpdatedAt,
+        reason: o.reason,
+        payload: o.payload,
+        state: state ?? o.state,
+        attempts: o.attempts,
+        errorCode: code ?? o.errorCode,
+        message: o.message,
+        replacesOpId: o.replacesOpId,
+        resolvedAt: at,
+        resolution: resolution,
+      );
 
   @override
   Future<void> recordResult(OutboxOp op, OpResult result) async {
@@ -157,6 +189,10 @@ class MemoryLocalStore implements LocalStore {
     if (index < 0) return;
     final outcome = result.outcome;
     final id = op.recordId;
+    void keepLocal() {
+      if (id != null) _records[_key(op.entity, id)]?.dirty = true;
+    }
+
     if (outcome == 'applied') {
       _outbox.removeAt(index);
       final rev = result.rev;
@@ -173,12 +209,15 @@ class MemoryLocalStore implements LocalStore {
         final rec = _records[_key(op.entity, id)];
         if (rec != null && (rec.serverRev ?? 0) < rev) rec.serverRev = rev;
       }
+      if (op.replacesOpId != null) {
+        _resolveChain(op.replacesOpId!, 'applied', DateTime.now());
+      }
       if (id != null) {
         final left = _outbox.any(
           (o) =>
               o.entity == op.entity &&
               o.recordId == id &&
-              o.state == OpState.pending,
+              (o.state == OpState.pending || isActiveIssue(o, _outbox)),
         );
         if (!left) _records[_key(op.entity, id)]?.dirty = false;
       }
@@ -188,13 +227,7 @@ class MemoryLocalStore implements LocalStore {
         errorCode: result.issueCode ?? 'conflict_stale_rev',
         message: result.issueMessage,
       );
-      _revert(op);
-    } else if (shouldRetry(result.issueCode, op.attempts)) {
-      _outbox[index] = _outbox[index].copyWith(
-        attempts: op.attempts + 1,
-        errorCode: result.issueCode,
-        message: result.issueMessage,
-      );
+      keepLocal();
     } else {
       _outbox[index] = _outbox[index].copyWith(
         state: OpState.rejected,
@@ -202,7 +235,7 @@ class MemoryLocalStore implements LocalStore {
         errorCode: result.issueCode,
         message: result.issueMessage,
       );
-      _revert(op);
+      keepLocal();
     }
   }
 
@@ -287,13 +320,172 @@ class MemoryLocalStore implements LocalStore {
 
   @override
   Future<List<OutboxOp>> issues() async =>
-      _outbox.where((o) => o.state != OpState.pending).toList();
+      _outbox.where((o) => isActiveIssue(o, _outbox)).toList();
 
   @override
-  Future<int> issueCount() async =>
-      _outbox.where((o) => o.state != OpState.pending).length;
+  Future<int> issueCount() async => (await issues()).length;
+
+  @override
+  Future<IssueCounts> issueCounts() async {
+    final active = _outbox.where((o) => isActiveIssue(o, _outbox)).toList();
+    final split = _split();
+    return IssueCounts(
+      pending: split.ready.length,
+      held: split.held.length,
+      rejected: active.where((o) => o.state == OpState.rejected).length,
+      conflict: active.where((o) => o.state == OpState.conflict).length,
+    );
+  }
+
+  List<String> _missingRefs(OutboxOp op) {
+    final issues = _outbox.where((o) => isActiveIssue(o, _outbox) && o.opId != op.opId);
+    final out = <String>[];
+    for (final ref in refsOf(op).toSet()) {
+      final onServer = _records.entries.any((e) => e.key.endsWith('/$ref') && e.value.serverRev != null);
+      final queued = _outbox.any((o) => o.state == OpState.pending && o.recordId == ref);
+      final blocked = issues.any((o) => o.recordId == ref);
+      if (!onServer && !(queued && !blocked)) out.add(ref);
+    }
+    return out;
+  }
+
+  @override
+  Future<IssueDetail?> issueDetail(String opId) async {
+    final byId = {for (final o in _outbox) o.opId: o};
+    final op = byId[opId];
+    if (op == null) return null;
+    final history = <OutboxOp>[];
+    var cursor = op.replacesOpId;
+    while (cursor != null && history.length < 100) {
+      final prev = byId[cursor];
+      if (prev == null) break;
+      history.add(prev);
+      cursor = prev.replacesOpId;
+    }
+    final id = op.recordId;
+    final rec = id == null ? null : _records[_key(op.entity, id)];
+    return IssueDetail(
+      op: op,
+      history: history,
+      local: rec?.data,
+      cachedServer: rec?.serverData,
+      cachedServerRev: rec?.serverRev,
+      laterOps: [
+        for (final o in _outbox)
+          if (o.state == OpState.pending &&
+              id != null &&
+              ((o.entity == op.entity && o.recordId == id) || refsOf(o).contains(id)))
+            o,
+      ],
+      missingRefs: _missingRefs(op),
+    );
+  }
+
+  Future<OutboxOp> _replace(OutboxOp orig, {Map<String, dynamic>? payload, DateTime? now, String? newOpId}) async {
+    final stored = await saveLocal(
+      OutboxOp(
+        opId: newOpId ?? newUuidV4(),
+        entity: orig.entity,
+        action: orig.action,
+        recordId: orig.recordId,
+        clientUpdatedAt: now ?? DateTime.now(),
+        reason: orig.reason,
+        payload: payload ?? orig.payload,
+        replacesOpId: orig.opId,
+      ),
+    );
+    final id = orig.recordId;
+    if (id != null) {
+      final later = _outbox
+          .where((o) =>
+              o.state == OpState.pending &&
+              o.entity == orig.entity &&
+              o.recordId == id &&
+              o.seq! > orig.seq! &&
+              o.seq! < stored.seq!)
+          .toList();
+      for (final o in later) {
+        final i = _outbox.indexWhere((x) => x.opId == o.opId);
+        _outbox[i] = o.copyWith(seq: ++_seq);
+      }
+    }
+    return stored;
+  }
+
+  @override
+  Future<OutboxOp> resubmitIssue(String opId, {Map<String, dynamic>? payload, DateTime? now, String? newOpId}) async {
+    final byId = {for (final o in _outbox) o.opId: o};
+    final orig = byId[opId];
+    if (orig == null) throw StateError('That issue no longer exists.');
+    if (_outbox.any((o) => o.replacesOpId == opId)) throw StateError('This change is already being retried.');
+    if (orig.state == OpState.pending || orig.resolvedAt != null) throw StateError('This issue is already settled.');
+    final id = orig.recordId;
+    final rec = id == null ? null : _records[_key(orig.entity, id)];
+    final problem = resubmitProblem(
+      orig,
+      corrected: payload,
+      depth: chainDepth(orig, byId),
+      serverCopyKnown: rec?.serverRev != null,
+      missingRefs: _missingRefs(orig),
+    );
+    if (problem != null) throw StateError(problem);
+    return _replace(orig, payload: payload, now: now, newOpId: newOpId);
+  }
+
+  @override
+  Future<int> autoRecoverIssues({DateTime? now}) async {
+    var made = 0;
+    for (final o in _outbox.where((o) => isActiveIssue(o, _outbox) && issueKind(o) == IssueKind.reference).toList()) {
+      if (!isActiveIssue(o, _outbox)) continue;
+      final byId = {for (final x in _outbox) x.opId: x};
+      if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
+      if (_missingRefs(o).isNotEmpty) continue;
+      await _replace(o, now: now);
+      made++;
+    }
+    return made;
+  }
+
+  @override
+  Future<void> discardIssue(String opId, {String resolution = 'discarded', DateTime? now}) async {
+    final orig = _outbox.where((o) => o.opId == opId).firstOrNull;
+    if (orig == null || !isActiveIssue(orig, _outbox)) throw StateError('This issue is already settled.');
+    final at = now ?? DateTime.now();
+    _resolveChain(opId, resolution, at);
+    final id = orig.recordId;
+    if (id == null) return;
+    for (var i = 0; i < _outbox.length; i++) {
+      final o = _outbox[i];
+      if (o.entity == orig.entity && o.recordId == id && o.state == OpState.pending) {
+        _outbox[i] = _withResolution(o, at, 'discarded_with_parent', state: OpState.rejected, code: 'discarded_with_parent');
+      }
+    }
+    final waiting = _outbox.any(
+      (o) => o.entity == orig.entity && o.recordId == id && (o.state == OpState.pending || isActiveIssue(o, _outbox)),
+    );
+    if (waiting) return;
+    final rec = _records[_key(orig.entity, id)];
+    if (rec == null) return;
+    if (rec.serverData == null) {
+      _records.remove(_key(orig.entity, id));
+    } else {
+      rec.data = Map<String, dynamic>.from(rec.serverData!);
+      rec.dirty = false;
+    }
+  }
 
   @override
   Future<void> dismissIssue(String opId) async =>
       _outbox.removeWhere((o) => o.opId == opId && o.state != OpState.pending);
+
+  DateTime? _lastFull;
+
+  @override
+  Future<DateTime?> lastFullSyncAt() async => _lastFull;
+
+  @override
+  Future<void> setLastFullSyncAt(DateTime time) async => _lastFull = time;
+
+  @override
+  Future<String?> backupDatabase() async => null;
 }

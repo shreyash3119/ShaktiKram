@@ -499,6 +499,12 @@ class DataSyncPage extends StatelessWidget {
           children: [
             RowList([
               PlainRow(
+                'Sync issues',
+                sub: 'Changes that need attention, and recovery options',
+                chevron: true,
+                onTap: () => context.push(AppRoutes.settingsSyncIssues),
+              ),
+              PlainRow(
                 'Export data',
                 sub: 'Download a report as Excel or PDF',
                 chevron: true,

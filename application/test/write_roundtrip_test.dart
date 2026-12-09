@@ -161,7 +161,7 @@ void main() {
           op('c1', 'meals', id, {'id': id, 'title': 'No category'}),
         );
         await sync(a);
-        expect(await a.store.get('meals', id), isNull);
+        expect(await a.store.get('meals', id), isNotNull); // kept as entered
         final issue = (await a.store.issues()).single;
         expect(issue.errorCode, 'validation_failed');
         expect(server.row('meals', id), isNull);
@@ -227,7 +227,8 @@ void main() {
         );
         await sync(a);
         expect((await a.store.issues()).single.errorCode, 'conflict_stale_rev');
-        expect((await a.store.get('goals', uid(1)))!['title'], 'B');
+        expect((await a.store.get('goals', uid(1)))!['title'], 'A'); // the local intent is kept
+        expect((await a.store.issueDetail((await a.store.issues()).single.opId))!.cachedServer!['title'], 'B');
         expect(server.row('goals', uid(1))!['title'], 'B');
       },
     );
@@ -275,7 +276,7 @@ void main() {
         await sync(a);
         expect((await a.store.issues()).single.errorCode, 'duplicate_ignored');
         expect(server.row('body_measurements', id)!['value'], 79.5);
-        expect((await a.store.get('body_measurements', id))!['value'], 79.5);
+        expect((await a.store.get('body_measurements', id))!['value'], 70.0); // kept until the owner decides
       },
     );
 

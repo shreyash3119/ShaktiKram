@@ -82,12 +82,45 @@ abstract class LocalStore {
 
   Future<int> pendingCount();
 
-  /// Operations the server refused or that lost a conflict.
+  /// Changes the server refused or that lost a conflict and still need the owner (settled ones, and ones being
+  /// retried by a pending replacement, are not included). Oldest first.
   Future<List<OutboxOp>> issues();
   Future<int> issueCount();
+  Future<IssueCounts> issueCounts();
 
-  /// Removes a refused or conflicting operation from the list once the owner has seen it.
+  /// Pending changes that are not sent for now because an earlier change to the same record, or a record they point
+  /// to, needs attention. Nothing is lost; they go out once that is settled.
+  Future<List<OutboxOp>> heldOps();
+
+  /// Everything this phone knows about one issue. Read only.
+  Future<IssueDetail?> issueDetail(String opId);
+
+  /// Retries a refused change as a replacement: a new operation (new id) with the same record, linked to the refused
+  /// one, created together with the local overlay in one step. The refused one stays as history and is settled only
+  /// when the server accepts the replacement. [payload] is a corrected version of the original. Throws
+  /// [StateError] with a plain sentence when this is not safe (already retried, nothing corrected for an invalid
+  /// value, a missing link, ...).
+  Future<OutboxOp> resubmitIssue(String opId, {Map<String, dynamic>? payload, DateTime? now, String? newOpId});
+
+  /// Creates replacements for changes refused only because a record they point to was missing, once that record is
+  /// known (on the server or queued before them). Bounded by [maxReferenceRetries]. Returns how many were made.
+  Future<int> autoRecoverIssues({DateTime? now});
+
+  /// Settles an issue by dropping the local change: the record goes back to the server's copy (or is removed from
+  /// this phone when the server never had it). Later changes to the same record that were held are settled with it.
+  /// The original payloads stay on the phone as history. [resolution] is `server_version` or `discarded`.
+  Future<void> discardIssue(String opId, {String resolution = 'discarded', DateTime? now});
+
+  /// Removes a refused or conflicting operation for good (kept for older callers; the app uses [discardIssue]).
   Future<void> dismissIssue(String opId);
+
+  /// When the last sync finished with nothing pending and nothing needing attention.
+  Future<DateTime?> lastFullSyncAt();
+  Future<void> setLastFullSyncAt(DateTime time);
+
+  /// Saves a copy of the whole phone database (records and outbox) and returns the file path, or null when this
+  /// store cannot.
+  Future<String?> backupDatabase();
 }
 
 /// Replaced in `main.dart` (and in tests).

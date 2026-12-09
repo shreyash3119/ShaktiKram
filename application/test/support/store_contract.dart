@@ -295,7 +295,7 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
     );
 
     test(
-      'rejected: kept as an issue, a never-synced record disappears, a synced one returns to the server copy',
+      'rejected: kept as an issue, and the record stays on the phone as entered (never silently reverted)',
       () async {
         final created = await store.saveLocal(
           op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'A'}),
@@ -309,9 +309,10 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
             message: 'no',
           ),
         );
-        expect(await store.get('goals', uid(1)), isNull);
+        expect((await store.get('goals', uid(1)))!['title'], 'A');
         expect(await store.issueCount(), 1);
         expect((await store.issues()).single.state, OpState.rejected);
+        expect((await store.issues()).single.payload['title'], 'A');
 
         await store.applyPulled([
           pulled('goals', 5, {'id': uid(2), 'title': 'Server'}),
@@ -327,15 +328,32 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
             errorCode: 'validation_failed',
           ),
         );
-        expect((await store.get('goals', uid(2)))!['title'], 'Server');
+        // The local intent stays visible; the server's copy is kept next to it.
+        expect((await store.get('goals', uid(2)))!['title'], 'Mine');
+        final detail = (await store.issueDetail('op-2'))!;
+        expect(detail.cachedServer!['title'], 'Server');
+        expect(detail.cachedServerRev, 5);
 
         await store.dismissIssue('op-1');
         expect(await store.issueCount(), 1);
       },
     );
 
+    test('a pull never overwrites a record that has an unresolved issue, but updates the server copy', () async {
+      await store.applyPulled([pulled('goals', 5, {'id': uid(1), 'title': 'S1'})], 5);
+      final edit = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'Mine'}));
+      await store.recordResult(
+        edit,
+        const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'validation_failed'),
+      );
+      await store.applyPulled([pulled('goals', 9, {'id': uid(1), 'title': 'S2'})], 9);
+      expect((await store.get('goals', uid(1)))!['title'], 'Mine');
+      final d = (await store.issueDetail('op-1'))!;
+      expect((d.cachedServer!['title'], d.cachedServerRev), ('S2', 9));
+    });
+
     test(
-      'conflict: the server copy comes back and the change is kept as an issue',
+      'conflict: the local change is kept as an issue and the server copy is cached beside it',
       () async {
         await store.applyPulled([
           pulled('goals', 5, {'id': uid(1), 'title': 'Server'}),
@@ -351,37 +369,185 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
             errorCode: 'conflict_stale_rev',
           ),
         );
-        expect((await store.get('goals', uid(1)))!['title'], 'Server');
+        expect((await store.get('goals', uid(1)))!['title'], 'Mine');
+        expect((await store.issueDetail('op-1'))!.cachedServer!['title'], 'Server');
         expect((await store.issues()).single.state, OpState.conflict);
+        expect((await store.issueCounts()).conflict, 1);
       },
     );
 
-    test('reference_missing stays queued until the retry limit', () async {
-      var current = await store.saveLocal(
-        op('op-1', 'goals', uid(1), {'id': uid(1)}),
-      );
-      for (var i = 0; i < 4; i++) {
-        await store.recordResult(
-          current,
-          const OpResult(
-            opId: 'op-1',
-            result: 'rejected',
-            errorCode: 'reference_missing',
-          ),
-        );
-        current = (await store.pendingOps()).single;
-      }
-      expect(current.attempts, 4);
+    test('reference_missing is refused at once and never sent again with the same operation id', () async {
+      final created = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1)}));
       await store.recordResult(
-        current,
-        const OpResult(
-          opId: 'op-1',
-          result: 'rejected',
-          errorCode: 'reference_missing',
-        ),
+        created,
+        const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'reference_missing'),
       );
-      expect(await store.pendingCount(), 0);
+      expect(await store.pendingOps(), isEmpty);
       expect(await store.issueCount(), 1);
+      expect((await store.issues()).single.errorCode, 'reference_missing');
+    });
+
+    test('a replay of a refusal keeps the message stored the first time', () async {
+      final created = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1)}));
+      await store.recordResult(
+        created,
+        const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'validation_failed', message: 'first reason'),
+      );
+      await store.recordResult(
+        created,
+        const OpResult(opId: 'op-1', result: 'duplicate', originalResult: 'rejected', errorCode: 'validation_failed'),
+      );
+      expect((await store.issues()).single.message, 'first reason');
+    });
+
+    group('recovering an issue', () {
+      Future<OutboxOp> refused(String opId, String id, String code, {Map<String, dynamic>? payload, String entity = 'goals'}) async {
+        final o = await store.saveLocal(op(opId, entity, id, payload ?? {'id': id, 'title': 'A'}));
+        await store.recordResult(o, OpResult(opId: opId, result: 'rejected', errorCode: code, message: 'm'));
+        return o;
+      }
+
+      test('a retry is a new operation linked to the refused one, which stays as history until accepted', () async {
+        await refused('op-1', uid(1), 'internal_error');
+        final replacement = await store.resubmitIssue('op-1', newOpId: 'op-2');
+        expect((replacement.opId, replacement.replacesOpId), ('op-2', 'op-1'));
+        // While the retry is pending the original is not counted twice.
+        expect(await store.issueCount(), 0);
+        expect((await store.pendingOps()).single.opId, 'op-2');
+        await store.recordResult(replacement, const OpResult(opId: 'op-2', result: 'applied', rev: 3));
+        expect(await store.issueCount(), 0);
+        expect(await store.pendingCount(), 0);
+        expect((await store.get('goals', uid(1)))!['title'], 'A');
+      });
+
+      test('a second retry of the same issue is refused (no duplicate replacements)', () async {
+        await refused('op-1', uid(1), 'internal_error');
+        await store.resubmitIssue('op-1', newOpId: 'op-2');
+        await expectLater(store.resubmitIssue('op-1', newOpId: 'op-3'), throwsStateError);
+        expect(await store.pendingCount(), 1);
+      });
+
+      test('a failed retry keeps the original, and the newest attempt is the one shown', () async {
+        await refused('op-1', uid(1), 'internal_error');
+        final r = await store.resubmitIssue('op-1', newOpId: 'op-2');
+        await store.recordResult(r, const OpResult(opId: 'op-2', result: 'rejected', errorCode: 'internal_error'));
+        final shown = (await store.issues()).single;
+        expect((shown.opId, shown.replacesOpId), ('op-2', 'op-1'));
+        expect((await store.issueDetail('op-2'))!.history.single.opId, 'op-1');
+        // Settling the newest attempt settles the chain.
+        await store.discardIssue('op-2');
+        expect(await store.issueCount(), 0);
+        expect((await store.issueDetail('op-1'))!.op.resolvedAt, isNotNull);
+      });
+
+      test('an invalid value is not resent unchanged; a corrected one is', () async {
+        await refused('op-1', uid(1), 'validation_failed');
+        await expectLater(store.resubmitIssue('op-1'), throwsStateError);
+        await expectLater(store.resubmitIssue('op-1', payload: {'id': uid(1), 'title': 7}), throwsStateError);
+        await expectLater(store.resubmitIssue('op-1', payload: {'id': uid(1), 'extra': 'x'}), throwsStateError);
+        final r = await store.resubmitIssue('op-1', payload: {'id': uid(1), 'title': 'Fixed'}, newOpId: 'op-2');
+        expect(r.payload['title'], 'Fixed');
+        expect((await store.get('goals', uid(1)))!['title'], 'Fixed');
+      });
+
+      test('keep my version after a conflict uses the newest server revision', () async {
+        await store.applyPulled([pulled('goals', 5, {'id': uid(1), 'title': 'S'})], 5);
+        final e = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'Mine'}));
+        await store.recordResult(e, const OpResult(opId: 'op-1', result: 'conflict', errorCode: 'conflict_stale_rev'));
+        await store.applyPulled([pulled('goals', 9, {'id': uid(1), 'title': 'S2'})], 9);
+        final r = await store.resubmitIssue('op-1', newOpId: 'op-2');
+        expect(r.baseRev, 9);
+        expect((await store.get('goals', uid(1)))!['title'], 'Mine');
+      });
+
+      test('keep server version restores the server copy and settles the issue', () async {
+        await store.applyPulled([pulled('goals', 5, {'id': uid(1), 'title': 'S'})], 5);
+        final e = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'Mine'}));
+        await store.recordResult(e, const OpResult(opId: 'op-1', result: 'conflict', errorCode: 'conflict_stale_rev'));
+        await store.discardIssue('op-1', resolution: 'server_version');
+        expect((await store.get('goals', uid(1)))!['title'], 'S');
+        expect(await store.issueCount(), 0);
+        expect((await store.issueDetail('op-1'))!.op.resolution, 'server_version');
+      });
+
+      test('discarding a create the server never had removes it, with later changes to it', () async {
+        await refused('op-1', uid(1), 'validation_failed');
+        await store.saveLocal(op('op-2', 'goals', uid(1), {'id': uid(1), 'title': 'Edited'}));
+        await store.discardIssue('op-1');
+        expect(await store.get('goals', uid(1)), isNull);
+        expect(await store.pendingCount(), 0);
+        expect(await store.issueCount(), 0);
+        // The payloads are still there as history.
+        expect((await store.issueDetail('op-2'))!.op.payload['title'], 'Edited');
+      });
+
+      test('settled history does not block clearing the synced copy', () async {
+        await refused('op-1', uid(1), 'validation_failed');
+        await store.discardIssue('op-1');
+        await store.clearSyncedData();
+        expect(await store.recordCount(), 0);
+      });
+    });
+
+    group('dependencies', () {
+      test('later changes to a record are held behind its refused change, and go out after it is settled', () async {
+        final c = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'A'}));
+        await store.saveLocal(op('op-2', 'goals', uid(1), {'id': uid(1), 'title': 'B'}));
+        await store.saveLocal(op('op-3', 'goals', uid(2), {'id': uid(2), 'title': 'Other'}));
+        await store.recordResult(c, const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'internal_error'));
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-3']);
+        expect((await store.heldOps()).map((o) => o.opId), ['op-2']);
+        final counts = await store.issueCounts();
+        expect((counts.pending, counts.held, counts.rejected), (1, 1, 1));
+      });
+
+      test('a retry goes out before the later edits of the same record', () async {
+        final c = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'A'}));
+        await store.saveLocal(op('op-2', 'goals', uid(1), {'id': uid(1), 'title': 'B'}));
+        await store.recordResult(c, const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'internal_error'));
+        await store.resubmitIssue('op-1', newOpId: 'op-3');
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-3', 'op-2']);
+      });
+
+      test('a child that points at a refused parent (not on the server) is held, unrelated changes are not', () async {
+        final parent = await store.saveLocal(op('op-1', 'sessions', uid(1), {'id': uid(1)}));
+        await store.saveLocal(op('op-2', 'sets', uid(2), {'id': uid(2), 'session_id': uid(1)}));
+        await store.saveLocal(op('op-3', 'sets', uid(3), {'id': uid(3), 'session_id': uid(9)}));
+        await store.recordResult(parent, const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'validation_failed'));
+        expect((await store.heldOps()).map((o) => o.opId), ['op-2']);
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-3']);
+      });
+
+      test('reference_missing is recovered by itself once the record it points to is known, at most five times', () async {
+        await store.applyPulled([pulled('sessions', 4, {'id': uid(1)})], 4);
+        var cur = await store.saveLocal(op('op-0', 'sets', uid(2), {'id': uid(2), 'session_id': uid(1)}));
+        var made = 0;
+        for (var i = 0; i < 8; i++) {
+          await store.recordResult(cur, OpResult(opId: cur.opId, result: 'rejected', errorCode: 'reference_missing'));
+          final n = await store.autoRecoverIssues();
+          made += n;
+          final next = await store.pendingOps();
+          if (next.isEmpty) break;
+          cur = next.single;
+        }
+        expect(made, 4); // five attempts in all, then it stays as an issue
+        expect(await store.issueCount(), 1);
+        expect(await store.autoRecoverIssues(), 0);
+      });
+
+      test('reference_missing is not recovered while the record it points to is missing', () async {
+        final cur = await store.saveLocal(op('op-0', 'sets', uid(2), {'id': uid(2), 'session_id': uid(7)}));
+        await store.recordResult(cur, const OpResult(opId: 'op-0', result: 'rejected', errorCode: 'reference_missing'));
+        expect(await store.autoRecoverIssues(), 0);
+        await expectLater(store.resubmitIssue('op-0'), throwsStateError);
+      });
+    });
+
+    test('the last fully successful sync time is kept separately', () async {
+      expect(await store.lastFullSyncAt(), isNull);
+      final t = DateTime.utc(2026, 12, 9, 6);
+      await store.setLastFullSyncAt(t);
+      expect((await store.lastFullSyncAt())!.toUtc(), t);
     });
 
     test('the pull cursor and last sync time are kept', () async {
@@ -397,7 +563,7 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
     });
 
     test(
-      'a new version of a versioned record is shown at once as the next version, and goes away if refused',
+      'a new version of a versioned record is shown at once as the next version, and goes away if the owner discards the refusal',
       () async {
         await store.applyPulled([
           pulled('personal_targets', 2, {
@@ -445,6 +611,9 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
             errorCode: 'validation_failed',
           ),
         );
+        // A refused version stays visible as entered until the owner settles it.
+        expect(await store.get('personal_targets', uid(3)), isNotNull);
+        await store.discardIssue('op-2');
         expect(await store.get('personal_targets', uid(3)), isNull);
         await store.recordResult(
           first,

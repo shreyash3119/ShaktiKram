@@ -97,4 +97,62 @@ void main() {
       await store.close();
     },
   );
+
+  test(
+    'a version 4 database with historical refused changes upgrades to 5 and keeps every row and payload',
+    () async {
+      final path = await _freshPath();
+      final old = await openDatabase(
+        path,
+        version: 4,
+        onCreate: (db, v) async {
+          for (final statement in [...schemaV1, ...migrationV2, ...migrationV3, ...migrationV4]) {
+            await db.execute(statement);
+          }
+        },
+      );
+      await old.insert('records', {
+        'entity': 'goals',
+        'id': uid(1),
+        'server_rev': 4,
+        'server_data': '{"id":"${uid(1)}","title":"S"}',
+        'data': '{"id":"${uid(1)}","title":"S"}',
+        'dirty': 0,
+        'deleted': 0,
+      });
+      for (final row in [
+        {'op_id': 'old-rej', 'state': 'rejected', 'error_code': 'validation_failed', 'message': 'bad'},
+        {'op_id': 'old-con', 'state': 'conflict', 'error_code': 'conflict_stale_rev', 'message': null},
+        {'op_id': 'old-pen', 'state': 'pending', 'error_code': null, 'message': null},
+      ]) {
+        await old.insert('outbox', {
+          ...row,
+          'entity': 'goals',
+          'action': 'upsert',
+          'record_id': uid(row['op_id'] == 'old-pen' ? 3 : 2),
+          'client_updated_at': '2026-11-10T07:00:00Z',
+          'payload': '{"id":"x","title":"kept payload"}',
+        });
+      }
+      await old.close();
+
+      final store = await SqfliteLocalStore.open(path: path);
+      expect(await store.recordCount(), 1);
+      expect(await store.pendingCount(), 1);
+      // Both historical issues are still there, still counted, with their original payload and message.
+      final issues = await store.issues();
+      expect(issues.map((o) => o.opId), ['old-rej', 'old-con']);
+      expect(issues.first.payload['title'], 'kept payload');
+      expect(issues.first.message, 'bad');
+      expect(issues.every((o) => o.resolvedAt == null && o.replacesOpId == null), isTrue);
+      expect(await store.issueCount(), 2);
+      await store.close();
+
+      // Opening again (for example after an interrupted first start) changes nothing.
+      final again = await SqfliteLocalStore.open(path: path);
+      expect(await again.issueCount(), 2);
+      expect(await again.pendingCount(), 1);
+      await again.close();
+    },
+  );
 }
