@@ -42,7 +42,11 @@ class _SyncRunnerState extends ConsumerState<SyncRunner>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _sync();
+    if (state == AppLifecycleState.resumed && _ready) {
+      // Coming back to the app (for example after the laptop was switched on) is a good moment to try again.
+      ref.read(syncStatusProvider.notifier).resetBackoff();
+      _sync();
+    }
   }
 
   @override
@@ -57,6 +61,7 @@ class _SyncRunnerState extends ConsumerState<SyncRunner>
     ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
       if (next.phase == SessionPhase.ready &&
           previous?.phase != SessionPhase.ready) {
+        ref.read(syncStatusProvider.notifier).resetBackoff();
         _sync();
       }
     });

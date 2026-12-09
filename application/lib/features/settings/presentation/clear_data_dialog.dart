@@ -47,7 +47,7 @@ class _ClearDataDialogState extends ConsumerState<ClearDataDialog> {
       }
       // Everything on the phone must be on the laptop first.
       final sync = ref.read(syncStatusProvider.notifier);
-      await sync.syncNow();
+      await sync.syncNow(force: true);
       final status = ref.read(syncStatusProvider);
       if (status.phase != SyncPhase.synced || status.pendingCount > 0 || status.issueCount > 0) {
         _fail('The phone could not confirm that everything is on the laptop (turn it on and sync first). Nothing was deleted.');
@@ -57,7 +57,7 @@ class _ClearDataDialogState extends ConsumerState<ClearDataDialog> {
       await sync.refresh();
       messenger.showSnackBar(const SnackBar(content: Text('This phone\'s copy was cleared. It will download again from the laptop.')));
       nav.pop();
-      await sync.syncNow();
+      await sync.syncNow(force: true);
     } on StateError catch (e) {
       _fail(e.message);
     } catch (_) {

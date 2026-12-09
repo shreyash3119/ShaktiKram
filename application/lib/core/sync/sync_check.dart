@@ -168,7 +168,7 @@ final syncCheckProvider = Provider<SyncCheck>((ref) {
     store: ref.read(localStoreProvider),
     writer: ref.read(changeWriterProvider),
     sync: () async {
-      await ref.read(syncStatusProvider.notifier).syncNow();
+      await ref.read(syncStatusProvider.notifier).syncNow(force: true);
       final status = ref.read(syncStatusProvider);
       return switch (status.phase) {
         SyncPhase.offline => 'No connection to the server.',

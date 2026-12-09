@@ -20,6 +20,9 @@ enum SyncOutcome {
   /// The server does not know this device. The app registers it again and tries once more.
   notRegistered,
 
+  /// The server refused the sign-in even after renewing it. Changes stay queued; retrying quickly will not help.
+  authRequired,
+
   /// A sync is already running.
   busy,
 }
@@ -158,6 +161,14 @@ class SyncEngine {
       }
       if (e.isUnreachable) {
         return SyncReport(SyncOutcome.offline, pushed: pushed, pulled: pulled);
+      }
+      if (e.isAuthRejected) {
+        return SyncReport(
+          SyncOutcome.authRequired,
+          pushed: pushed,
+          pulled: pulled,
+          message: '${e.authCause} Your data is safe on this phone.',
+        );
       }
       return SyncReport(
         SyncOutcome.error,

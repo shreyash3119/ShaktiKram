@@ -261,7 +261,7 @@ class _HeaderButtons extends ConsumerWidget {
         ),
         const SizedBox(width: 10),
         button(const Key('home-refresh'), Icons.sync, 'Sync and refresh', () {
-          ref.read(syncStatusProvider.notifier).syncNow();
+          ref.read(syncStatusProvider.notifier).syncNow(force: true);
           ref
               .read(insightProvider(dailyBriefingSpec(_today())).notifier)
               .refresh();

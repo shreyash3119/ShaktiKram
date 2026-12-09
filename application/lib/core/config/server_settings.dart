@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -85,13 +86,22 @@ class ConnectionResult {
   final String message;
 }
 
-Future<ConnectionResult> _probe(Uri uri, {Map<String, String> headers = const {}, http.Client? client}) async {
+/// Asks [uri] and, when it answers 200, hands the body to [recognise], which says whether it is the right service.
+Future<ConnectionResult> _probe(
+  Uri uri, {
+  Map<String, String> headers = const {},
+  required bool Function(String body) recognise,
+  required String wrongService,
+  http.Client? client,
+}) async {
   final c = client ?? http.Client();
   try {
     final r = await c.get(uri, headers: headers).timeout(const Duration(seconds: 8));
-    if (r.statusCode >= 200 && r.statusCode < 300) return const ConnectionResult(true, 'Reachable');
+    if (r.statusCode == 200) {
+      return recognise(r.body) ? const ConnectionResult(true, 'Reachable') : ConnectionResult(false, wrongService);
+    }
     if (r.statusCode == 401 || r.statusCode == 403) {
-      return const ConnectionResult(true, 'Reachable (the server asked for a key; sign-in still works)');
+      return ConnectionResult(false, 'The server answered but did not accept the request (${r.statusCode}).');
     }
     return ConnectionResult(false, 'The server answered with an error (${r.statusCode}).');
   } on TimeoutException {
@@ -103,7 +113,8 @@ Future<ConnectionResult> _probe(Uri uri, {Map<String, String> headers = const {}
   }
 }
 
-/// Checks that the data service answers at [url]. Sends only the public key.
+/// Checks that the data service (Supabase Auth behind the gateway) answers at [url]. Sends only the public key.
+/// This proves the address and the service are right; it does not prove the owner is signed in (see Check sign-in).
 Future<ConnectionResult> testDataServer(String url, {http.Client? client}) {
   final base = Uri.tryParse(_trim(url));
   if (base == null || !base.hasScheme || base.host.isEmpty) {
@@ -112,14 +123,28 @@ Future<ConnectionResult> testDataServer(String url, {http.Client? client}) {
   return _probe(
     base.replace(path: '${base.path}/auth/v1/health'),
     headers: {'apikey': AppConfig.supabasePublishableKey},
+    recognise: (body) => body.contains('GoTrue'),
+    wrongService: 'Something answered, but it is not the Supabase data service.',
     client: client,
   );
 }
 
-/// Checks that the reporting service answers at [url].
+/// Checks that the ShaktiKram reporting service (not just any web server) answers at [url].
 Future<ConnectionResult> testReportServer(String url, {http.Client? client}) {
   final check = AppConfig.checkReportUrl(url);
   final base = check.baseUrl;
   if (base == null) return Future.value(ConnectionResult(false, check.problem ?? 'Not a valid address.'));
-  return _probe(base.replace(path: '${base.path}/api/v1/health'), client: client);
+  return _probe(
+    base.replace(path: '${base.path}/api/v1/health'),
+    recognise: (body) {
+      try {
+        final j = jsonDecode(body);
+        return j is Map && j['status'] == 'healthy' && j['application'] == 'ShaktiKram API';
+      } catch (_) {
+        return false;
+      }
+    },
+    wrongService: 'Something answered, but it is not the ShaktiKram reporting service.',
+    client: client,
+  );
 }

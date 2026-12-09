@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/auth_service.dart';
+import '../../../core/backend/backend_error.dart';
+import '../../../core/backend/backend_gateway.dart';
 import '../../../core/config/server_settings.dart';
+import '../../../core/sync/sync_status.dart';
 import '../../../core/theme/app_theme.dart';
 import 'settings_common.dart';
 
@@ -22,6 +26,8 @@ class _ServerCardState extends ConsumerState<ServerCard> {
   String? _reportResult;
   bool _reportOk = false;
   String? _saveResult;
+  String? _signInResult;
+  bool _signInOk = false;
   bool _busy = false;
 
   @override
@@ -54,6 +60,41 @@ class _ServerCardState extends ConsumerState<ServerCard> {
       _dataResult = d.message;
       _reportOk = r.ok;
       _reportResult = r.message;
+    });
+  }
+
+  /// Asks the running data service whether it accepts the saved sign-in, and says why not when it does not.
+  /// Sends no token anywhere except to the data service itself, and changes nothing.
+  Future<void> _checkSignIn() async {
+    setState(() {
+      _busy = true;
+      _signInResult = 'Checking…';
+    });
+    String text;
+    var ok = false;
+    final auth = ref.read(authServiceProvider);
+    if (!auth.hasSession) {
+      text = 'No saved sign-in on this phone.';
+    } else {
+      final token = await auth.accessToken(forceRefresh: true);
+      if (token == null) {
+        text = 'The saved sign-in could not be renewed (expired, or the server refused it, or it is offline).';
+      } else {
+        try {
+          await ref.read(backendGatewayProvider).listDevices();
+          ok = true;
+          text = 'The server accepted the sign-in.';
+        } on BackendError catch (e) {
+          text = e.isUnreachable ? 'Cannot reach the data server.' : (e.isAuthRejected ? e.authCause : e.userMessage);
+        }
+      }
+    }
+    if (!mounted) return;
+    if (ok) ref.read(syncStatusProvider.notifier).resetBackoff();
+    setState(() {
+      _busy = false;
+      _signInOk = ok;
+      _signInResult = '$text (checked against ${Uri.tryParse(ref.read(startedSupabaseUrlProvider))?.host ?? 'the running address'})';
     });
   }
 
@@ -117,10 +158,16 @@ class _ServerCardState extends ConsumerState<ServerCard> {
           spacing: 8,
           children: [
             OutlinedButton(key: const Key('server-test'), onPressed: _busy ? null : _test, child: const Text('Test connection')),
+            OutlinedButton(key: const Key('server-check-signin'), onPressed: _busy ? null : _checkSignIn, child: const Text('Check sign-in')),
             FilledButton(key: const Key('server-save'), onPressed: _busy ? null : _save, child: const Text('Save')),
             TextButton(key: const Key('server-builtin'), onPressed: _busy ? null : _builtIn, child: const Text('Use built-in')),
           ],
         ),
+        if (_signInResult != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_signInResult!, key: const Key('server-signin-result'), style: TextStyle(color: _signInOk ? p.link : p.muted, fontSize: 14)),
+          ),
         if (_saveResult != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),

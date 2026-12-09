@@ -307,7 +307,7 @@ class _UnsyncedNotice extends ConsumerWidget {
             const SizedBox(height: 6),
             LinkText(
               'Sync now',
-              onTap: () => ref.read(syncStatusProvider.notifier).syncNow(),
+              onTap: () => ref.read(syncStatusProvider.notifier).syncNow(force: true),
             ),
           ],
         ),

@@ -11,19 +11,40 @@ class SupabaseBackendGateway implements BackendGateway {
   final SupabaseClient _client;
 
   /// Calls an RPC and returns the `data` part of the response envelope.
+  ///
+  /// Without a saved sign-in nothing is sent (the client would fall back to the public key). When the server refuses
+  /// the token the session is renewed once and the call is repeated once; if that fails the refusal is reported.
   Future<dynamic> _rpc(String function, [Map<String, dynamic>? params]) async {
-    try {
-      final response = await _client.rpc(function, params: params);
-      if (response is Map && response.containsKey('data')) {
-        return response['data'];
+    if (_client.auth.currentSession == null) {
+      throw const BackendError('unauthorized', 'sign in first: no saved sign-in on this phone');
+    }
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final response = await _client.rpc(function, params: params);
+        if (response is Map && response.containsKey('data')) {
+          return response['data'];
+        }
+        return response;
+      } on PostgrestException catch (e) {
+        final error = BackendError.fromRaw(httpCode: e.code, message: e.message);
+        if (attempt == 0 && error.isAuthRejected && await _renewSession()) continue;
+        throw error;
+      } on AuthException catch (e) {
+        throw BackendError('unauthorized', e.message);
+      } catch (_) {
+        throw const BackendError.unreachable();
       }
-      return response;
-    } on PostgrestException catch (e) {
-      throw BackendError.fromRaw(httpCode: e.code, message: e.message);
-    } on AuthException catch (e) {
-      throw BackendError('unauthorized', e.message);
+    }
+  }
+
+  /// Asks the server for a new access token. False when that did not work (offline or the refresh token was refused);
+  /// the saved session is left as it is either way, so local data and the sign-in are never discarded here.
+  Future<bool> _renewSession() async {
+    try {
+      final r = await _client.auth.refreshSession();
+      return r.session != null;
     } catch (_) {
-      throw const BackendError.unreachable();
+      return false;
     }
   }
 

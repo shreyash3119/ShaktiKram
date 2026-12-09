@@ -291,7 +291,7 @@ class SyncCard extends ConsumerWidget {
             ],
           ),
     );
-    void syncNow() => ref.read(syncStatusProvider.notifier).syncNow();
+    void syncNow() => ref.read(syncStatusProvider.notifier).syncNow(force: true);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

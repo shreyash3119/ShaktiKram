@@ -41,6 +41,23 @@ class BackendError implements Exception {
   /// The server has no record of this device (for example after the server data was reset).
   bool get isDeviceNotRegistered =>
       code == 'unauthorized' && message.contains('not registered');
+  /// The server refused the sign-in itself (expired or invalid token, or an account that is not the owner), as
+  /// opposed to this device being unknown.
+  bool get isAuthRejected => code == 'unauthorized' && !isDeviceNotRegistered && !isNotOwner;
+
+  /// Why the sign-in was refused, in plain words. Uses only the server's own message, never a token.
+  String get authCause {
+    final m = message.toLowerCase();
+    if (m.contains('expired')) return 'The saved sign-in has expired and could not be renewed.';
+    if (m.contains('owner sign-in required')) {
+      return 'The server does not recognise this account as the owner. The server database may have been reset, '
+          'or a different account is signed in.';
+    }
+    if (m.contains('sign in first')) return 'There is no valid sign-in on this phone.';
+    if (m.contains('jw') || m.contains('key')) return 'The server rejected the sign-in token ($message).';
+    return 'The server refused the sign-in ($message).';
+  }
+
   bool get isNotOwner =>
       code == 'unauthorized' && message.contains('already has an owner');
 

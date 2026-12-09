@@ -80,6 +80,16 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
   bool _again = false;
   bool _alive = true;
 
+  /// Consecutive rounds the server refused the sign-in, and the earliest time an automatic round may try again.
+  /// One minute, doubling up to 30 minutes. A manual sync ignores it, and any success or new sign-in clears it.
+  int _authFailures = 0;
+  DateTime? _retryAfter;
+
+  void resetBackoff() {
+    _authFailures = 0;
+    _retryAfter = null;
+  }
+
   @override
   SyncStatus build() {
     _alive = true;
@@ -114,7 +124,12 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
 
   /// Runs a sync round now. A call made during a round makes it run once more afterwards, and the returned future
   /// completes when all of it is done.
-  Future<void> syncNow() {
+  ///
+  /// Automatic callers (the timer, saving a record) leave [force] false and are skipped while the sign-in is being
+  /// refused and the back-off has not passed; the Sync now button passes true.
+  Future<void> syncNow({bool force = false}) {
+    final wait = _retryAfter;
+    if (!force && wait != null && DateTime.now().isBefore(wait)) return Future.value();
     final running = _current;
     if (running != null) {
       _again = true;
@@ -148,11 +163,19 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
         final issues = await store.issueCount();
         final last = await store.lastSyncAt();
         if (!_alive) return;
+        if (report.outcome == SyncOutcome.authRequired) {
+          _authFailures++;
+          final minutes = 1 << (_authFailures - 1).clamp(0, 5); // 1, 2, 4, 8, 16, 32
+          _retryAfter = DateTime.now().add(Duration(minutes: minutes > 30 ? 30 : minutes));
+        } else if (report.outcome == SyncOutcome.ok) {
+          resetBackoff();
+        }
         if (report.changedData) ref.read(dataRevisionProvider.notifier).bump();
         final phase = switch (report.outcome) {
           SyncOutcome.ok || SyncOutcome.busy =>
             pending > 0 ? SyncPhase.pending : _idlePhase(issues),
           SyncOutcome.offline => SyncPhase.offline,
+          SyncOutcome.authRequired ||
           SyncOutcome.error ||
           SyncOutcome.revoked ||
           SyncOutcome.notRegistered => SyncPhase.error,

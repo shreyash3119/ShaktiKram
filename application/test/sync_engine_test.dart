@@ -392,11 +392,15 @@ void main() {
   );
 
   test(
-    'a plain unauthorized answer is an error, not a re-registration',
+    'a refused sign-in is reported as such, keeps the queue, and is not a re-registration',
     () async {
       await store.saveLocal(_create('a'));
-      gateway.applyError = const BackendError('unauthorized', 'sign in first');
-      expect((await engine.syncOnce()).outcome, SyncOutcome.error);
+      gateway.applyError = const BackendError('unauthorized', 'JWT expired');
+      final report = await engine.syncOnce();
+      expect(report.outcome, SyncOutcome.authRequired);
+      expect(report.message, contains('expired'));
+      expect(report.message, contains('safe on this phone'));
+      expect(await store.pendingCount(), 1);
     },
   );
 
