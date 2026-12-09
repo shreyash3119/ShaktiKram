@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -210,7 +211,32 @@ class HttpReportingGateway implements ReportingGateway {
       }
       final request = await build();
       request.headers['Authorization'] = 'Bearer $bearer';
+
+      final stopwatch = Stopwatch()..start();
+
+      if (kDebugMode) {
+        debugPrint('[Reporting] ${request.method} ${request.url}');
+        debugPrint(
+          '[Reporting] Attempt ${attempt + 1}, '
+          'timeout: ${timeout.inSeconds}s',
+        );
+      }
+
       final response = await _client.send(request).timeout(timeout);
+
+      stopwatch.stop();
+
+      if (kDebugMode) {
+        debugPrint(
+          '[Reporting] HTTP ${response.statusCode} '
+          'after ${stopwatch.elapsedMilliseconds}ms',
+        );
+        debugPrint(
+          '[Reporting] Content-Type: '
+          '${response.headers['content-type']}',
+        );
+        debugPrint('[Reporting] Content-Length: ${response.contentLength}');
+      }
       if (response.statusCode == 401 && attempt == 0) {
         await response.stream.drain<void>();
         continue;
@@ -227,38 +253,77 @@ class HttpReportingGateway implements ReportingGateway {
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
       return await body();
-    } on ReportError {
+    } on ReportError catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[Reporting] ReportError: '
+          '${e.kind.name}, status: ${e.statusCode}',
+        );
+      }
       rethrow;
-    } on TimeoutException {
+    } on TimeoutException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] TimeoutException: $e');
+      }
+
       throw const ReportError(
         ReportErrorKind.timeout,
         'The reporting service took too long to answer. Try again.',
       );
-    } on SocketException {
+    } on SocketException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] SocketException: $e');
+        debugPrint('[Reporting] OS error: ${e.osError}');
+        debugPrint('[Reporting] Address: ${e.address}');
+        debugPrint('[Reporting] Port: ${e.port}');
+      }
+
       throw const ReportError(
         ReportErrorKind.unreachable,
         'Cannot reach the reporting service. Check your connection and that the service is running.',
       );
-    } on HandshakeException {
+    } on HandshakeException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] HandshakeException: $e');
+      }
+
       throw const ReportError(
         ReportErrorKind.unreachable,
         'Could not make a secure connection to the reporting service.',
       );
-    } on http.ClientException {
+    } on http.ClientException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] ClientException: $e');
+      }
+
       throw const ReportError(
         ReportErrorKind.unreachable,
         'Cannot reach the reporting service. Check your connection and that the service is running.',
       );
     } on FileSystemException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] FileSystemException: $e');
+      }
+
       throw ReportError(
         ReportErrorKind.fileProblem,
         'The file could not be saved or read on this phone${e.osError == null ? '' : ' (${e.osError!.message})'}.',
       );
-    } on FormatException {
+    } on FormatException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] FormatException: ${e.message}');
+      }
+
       throw const ReportError(
         ReportErrorKind.badResponse,
         'The reporting service sent an answer the app could not read.',
       );
+    } catch (e, stack) {
+      if (kDebugMode) {
+        debugPrint('[Reporting] Unexpected exception: ${e.runtimeType}');
+        debugPrintStack(stackTrace: stack);
+      }
+      rethrow;
     }
   }
 
@@ -468,7 +533,9 @@ class HttpReportingGateway implements ReportingGateway {
 /// says the service is not set up, and the rest of the app is unaffected.
 final reportingGatewayProvider = Provider<ReportingGateway>((ref) {
   // Watched, so a new address saved in Settings is used straight away.
-  final check = AppConfig.checkReportUrl(ref.watch(serverSettingsProvider).reportUrl);
+  final check = AppConfig.checkReportUrl(
+    ref.watch(serverSettingsProvider).reportUrl,
+  );
   final base = check.baseUrl;
   if (base == null) return NotConfiguredReportingGateway(check.problem);
   final auth = ref.read(authServiceProvider);

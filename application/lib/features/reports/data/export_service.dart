@@ -165,7 +165,7 @@ final exportDirectoryProvider = Provider<ExportDirectory>(
 final exportServiceProvider = Provider<ExportService>((ref) {
   return ExportService(
     store: ref.read(localStoreProvider),
-    gateway: ref.read(reportingGatewayProvider),
+    gateway: ref.watch(reportingGatewayProvider),
     directory: ref.read(exportDirectoryProvider),
   );
 });

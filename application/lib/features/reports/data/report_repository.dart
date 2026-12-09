@@ -130,7 +130,7 @@ class ReportRepository {
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   return ReportRepository(
     store: ref.read(localStoreProvider),
-    gateway: ref.read(reportingGatewayProvider),
+    gateway: ref.watch(reportingGatewayProvider),
   );
 });
 

@@ -230,10 +230,10 @@ class _IssueDetailState extends ConsumerState<_IssueDetail> {
 
   Future<void> _load() async {
     final d = await ref.read(localStoreProvider).issueDetail(widget.opId);
-    if (mounted) setState(() {
+    if (mounted){ setState(() {
       _detail = d;
       _loaded = true;
-    });
+    });}
   }
 
   Future<void> _checkServer() async {
@@ -264,10 +264,10 @@ class _IssueDetailState extends ConsumerState<_IssueDetail> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
     } on StateError catch (e) {
-      if (mounted) setState(() {
+      if (mounted){ setState(() {
         _busy = false;
         _message = e.message;
-      });
+      });}
     }
   }
 
