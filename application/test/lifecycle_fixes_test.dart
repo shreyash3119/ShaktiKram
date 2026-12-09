@@ -9,9 +9,9 @@ import 'package:shaktikram/features/lifestyle/data/health_import_service.dart';
 import 'package:shaktikram/features/lifestyle/data/health_records_source.dart';
 import 'package:shaktikram/features/lifestyle/data/lifestyle_models.dart';
 import 'package:shaktikram/features/lifestyle/data/lifestyle_repository.dart';
+import 'package:shaktikram/features/lifestyle/data/lifestyle_service.dart';
 import 'package:shaktikram/features/lifestyle/data/step_source.dart';
 import 'package:shaktikram/features/lifestyle/presentation/checkin_history.dart';
-import 'package:shaktikram/features/lifestyle/data/lifestyle_service.dart';
 
 import 'support/fake_server.dart';
 import 'support/fakes.dart';
@@ -81,6 +81,20 @@ Future<_World> _ready() async {
   addTearDown(w.container.dispose);
   await w.start();
   return w;
+}
+
+/// The call must be refused with an [ArgumentError], whether it throws at once or through its Future.
+Future<void> _refused(Object? Function() call) async {
+  try {
+    final result = call();
+    if (result is Future) {
+      await result;
+    }
+  } on ArgumentError {
+    return;
+  }
+  fail('expected the call to be refused');
+}
 
 class _FakeRecords implements HealthRecordsSource {
   final List<HcSleepSession> sleep = [];

@@ -267,7 +267,7 @@ class NotificationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
+    // final p = context.pal;
     final s = ref.watch(reminderSettingsProvider);
     final n = ref.read(reminderSettingsProvider.notifier);
     final prefs = ref.watch(appPrefsProvider);
@@ -390,7 +390,7 @@ class NotificationsPage extends ConsumerWidget {
           children: [
             RowList([
               const _ExactAlarmRow(),
-              PlainRow(
+              const PlainRow(
                 'Keep reminders working',
                 sub: 'In the phone\'s Settings > Apps > ShaktiKram > Battery, choose Unrestricted so reminders still arrive when the app has not been opened for days.',
               ),

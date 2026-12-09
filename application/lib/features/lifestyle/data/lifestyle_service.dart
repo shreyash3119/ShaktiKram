@@ -14,6 +14,7 @@ const cardioActivities = [
   'custom',
 ];
 const mealCategories = ['breakfast', 'lunch', 'dinner', 'snack'];
+const _measurementCorrectionPrefix = 'correction:';
 
 /// Everything Lifestyle writes. Each call is one atomic local step queued through the outbox, so it works offline and
 /// survives a restart. Values are checked here against the same limits as the database so the server never has to
@@ -288,11 +289,14 @@ class LifestyleService {
     if (date != null && day == null) {
       throw ArgumentError('That date is not valid.');
     }
-    if (day != null && localStampOf(day).localDate.compareTo(localStampOf(now).localDate) > 0) {
+    if (day != null &&
+        localStampOf(day).localDate.compareTo(localStampOf(now).localDate) >
+            0) {
       throw ArgumentError('A reading cannot be in the future.');
     }
     final at =
-        day == null || localStampOf(day).localDate == localStampOf(now).localDate
+        day == null ||
+                localStampOf(day).localDate == localStampOf(now).localDate
             ? now
             : DateTime(day.year, day.month, day.day, 12);
     return writer.upsert('body_measurements', {
@@ -305,7 +309,7 @@ class LifestyleService {
       if (type == 'custom') 'custom_unit': customUnit!.trim(),
       if (side != null) 'side': side,
       if (correctsId != null)
-        'notes': '${BodyMeasurement.correctionPrefix}$correctsId'
+        'notes': '$_measurementCorrectionPrefix$correctsId'
       else if (notes != null && notes.trim().isNotEmpty)
         'notes': notes.trim(),
     });
@@ -327,17 +331,20 @@ class LifestyleService {
     }
     _oneOf('Side', side, bodySides);
     _oneOf('Severity', severity, const ['mild', 'moderate', 'severe']);
-    return _confirmed('injuries', writer.upsert('injuries', {
-      'name': name.trim(),
-      'body_region_id': bodyRegionId,
-      'side': side,
-      'start_date': startDate ?? today,
-      'status': 'active',
-      if (injuryType != null && injuryType.trim().isNotEmpty)
-        'injury_type': injuryType.trim(),
-      if (severity != null) 'severity': severity,
-      if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-    }));
+    return _confirmed(
+      'injuries',
+      writer.upsert('injuries', {
+        'name': name.trim(),
+        'body_region_id': bodyRegionId,
+        'side': side,
+        'start_date': startDate ?? today,
+        'status': 'active',
+        if (injuryType != null && injuryType.trim().isNotEmpty)
+          'injury_type': injuryType.trim(),
+        if (severity != null) 'severity': severity,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      }),
+    );
   }
 
   /// Adds a dated update to an injury and moves the injury's own status/severity to match. Resolving sets the
@@ -398,18 +405,21 @@ class LifestyleService {
       'limited_movement',
       'stopped_training',
     ]);
-    return _confirmed('pain_entries', writer.upsert('pain_entries', {
-      ...localStampOf(_clock()).toPayload(),
-      'body_region_id': bodyRegionId,
-      'side': side,
-      'level': level,
-      'effect_on_training': effectOnTraining,
-      if (painType != null && painType.trim().isNotEmpty)
-        'pain_type': painType.trim(),
-      if (injuryId != null) 'injury_id': injuryId,
-      if (checkinId != null) 'checkin_id': checkinId,
-      if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-    }));
+    return _confirmed(
+      'pain_entries',
+      writer.upsert('pain_entries', {
+        ...localStampOf(_clock()).toPayload(),
+        'body_region_id': bodyRegionId,
+        'side': side,
+        'level': level,
+        'effect_on_training': effectOnTraining,
+        if (painType != null && painType.trim().isNotEmpty)
+          'pain_type': painType.trim(),
+        if (injuryId != null) 'injury_id': injuryId,
+        if (checkinId != null) 'checkin_id': checkinId,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      }),
+    );
   }
 
   Future<String> addRestriction({
@@ -431,17 +441,20 @@ class LifestyleService {
     if (activeTo != null && activeTo.compareTo(from) < 0) {
       throw ArgumentError('The end date cannot be before the start date.');
     }
-    return _confirmed('exercise_restrictions', writer.upsert('exercise_restrictions', {
-      'kind': kind,
-      'source': source,
-      'active_from': from,
-      if (activeTo != null) 'active_to': activeTo,
-      if (exerciseId != null) 'exercise_id': exerciseId,
-      if (movement != null && movement.trim().isNotEmpty)
-        'movement': movement.trim(),
-      if (injuryId != null) 'injury_id': injuryId,
-      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-    }));
+    return _confirmed(
+      'exercise_restrictions',
+      writer.upsert('exercise_restrictions', {
+        'kind': kind,
+        'source': source,
+        'active_from': from,
+        if (activeTo != null) 'active_to': activeTo,
+        if (exerciseId != null) 'exercise_id': exerciseId,
+        if (movement != null && movement.trim().isNotEmpty)
+          'movement': movement.trim(),
+        if (injuryId != null) 'injury_id': injuryId,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      }),
+    );
   }
 
   /// Ends a restriction today (it stays in the record).

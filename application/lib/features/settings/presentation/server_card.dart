@@ -78,14 +78,18 @@ class _ServerCardState extends ConsumerState<ServerCard> {
     } else {
       final token = await auth.accessToken(forceRefresh: true);
       if (token == null) {
-        text = 'The saved sign-in could not be renewed (expired, or the server refused it, or it is offline).';
+        text =
+            'The saved sign-in could not be renewed (expired, or the server refused it, or it is offline).';
       } else {
         try {
           await ref.read(backendGatewayProvider).listDevices();
           ok = true;
           text = 'The server accepted the sign-in.';
         } on BackendError catch (e) {
-          text = e.isUnreachable ? 'Cannot reach the data server.' : (e.isAuthRejected ? e.authCause : e.userMessage);
+          text =
+              e.isUnreachable
+                  ? 'Cannot reach the data server.'
+                  : (e.isAuthRejected ? e.authCause : e.userMessage);
         }
       }
     }
@@ -94,7 +98,8 @@ class _ServerCardState extends ConsumerState<ServerCard> {
     setState(() {
       _busy = false;
       _signInOk = ok;
-      _signInResult = '$text (checked against ${Uri.tryParse(ref.read(startedSupabaseUrlProvider))?.host ?? 'the running address'})';
+      _signInResult =
+          '$text (checked against ${Uri.tryParse(ref.read(startedSupabaseUrlProvider))?.host ?? 'the running address'})';
     });
   }
 
@@ -103,7 +108,11 @@ class _ServerCardState extends ConsumerState<ServerCard> {
         .read(serverSettingsProvider.notifier)
         .save(supabaseUrl: _data.text, reportUrl: _report.text);
     if (!mounted) return;
-    setState(() => _saveResult = problem ?? 'Saved. Restart the app to use the new data address.');
+    setState(
+      () =>
+          _saveResult =
+              problem ?? 'Saved. Restart the app to use the new data address.',
+    );
   }
 
   Future<void> _builtIn() async {
@@ -128,12 +137,16 @@ class _ServerCardState extends ConsumerState<ServerCard> {
             ? const SizedBox.shrink()
             : Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(text, key: key, style: TextStyle(color: ok ? p.link : p.muted, fontSize: 14)),
+              child: Text(
+                text,
+                key: key,
+                style: TextStyle(color: ok ? p.link : p.muted, fontSize: 14),
+              ),
             );
     return SettingsCard(
       title: 'Server address',
       children: [
-        const FieldCaption(
+        const Text(
           'Use the laptop’s Tailscale address to sync from anywhere. The app works fully without a connection.',
         ),
         TextField(
@@ -141,7 +154,9 @@ class _ServerCardState extends ConsumerState<ServerCard> {
           controller: _data,
           keyboardType: TextInputType.url,
           autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Data server (Supabase)'),
+          decoration: const InputDecoration(
+            labelText: 'Data server (Supabase)',
+          ),
         ),
         result(_dataResult, _dataOk, const Key('server-data-result')),
         const SizedBox(height: 10),
@@ -157,21 +172,48 @@ class _ServerCardState extends ConsumerState<ServerCard> {
         Wrap(
           spacing: 8,
           children: [
-            OutlinedButton(key: const Key('server-test'), onPressed: _busy ? null : _test, child: const Text('Test connection')),
-            OutlinedButton(key: const Key('server-check-signin'), onPressed: _busy ? null : _checkSignIn, child: const Text('Check sign-in')),
-            FilledButton(key: const Key('server-save'), onPressed: _busy ? null : _save, child: const Text('Save')),
-            TextButton(key: const Key('server-builtin'), onPressed: _busy ? null : _builtIn, child: const Text('Use built-in')),
+            OutlinedButton(
+              key: const Key('server-test'),
+              onPressed: _busy ? null : _test,
+              child: const Text('Test connection'),
+            ),
+            OutlinedButton(
+              key: const Key('server-check-signin'),
+              onPressed: _busy ? null : _checkSignIn,
+              child: const Text('Check sign-in'),
+            ),
+            FilledButton(
+              key: const Key('server-save'),
+              onPressed: _busy ? null : _save,
+              child: const Text('Save'),
+            ),
+            TextButton(
+              key: const Key('server-builtin'),
+              onPressed: _busy ? null : _builtIn,
+              child: const Text('Use built-in'),
+            ),
           ],
         ),
         if (_signInResult != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_signInResult!, key: const Key('server-signin-result'), style: TextStyle(color: _signInOk ? p.link : p.muted, fontSize: 14)),
+            child: Text(
+              _signInResult!,
+              key: const Key('server-signin-result'),
+              style: TextStyle(
+                color: _signInOk ? p.link : p.muted,
+                fontSize: 14,
+              ),
+            ),
           ),
         if (_saveResult != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_saveResult!, key: const Key('server-save-result'), style: TextStyle(color: p.muted, fontSize: 14)),
+            child: Text(
+              _saveResult!,
+              key: const Key('server-save-result'),
+              style: TextStyle(color: p.muted, fontSize: 14),
+            ),
           ),
         if (needsRestart && _saveResult == null)
           Padding(

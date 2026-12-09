@@ -9,7 +9,7 @@ import 'biometric_gateway.dart';
 
 /// Hashes a PIN with a random salt, many rounds, so the PIN itself is never stored.
 String hashPin(String pin, String salt) {
-  var bytes = utf8.encode('$salt:$pin');
+  List<int> bytes = utf8.encode('$salt:$pin');
   for (var i = 0; i < 4000; i++) {
     bytes = sha256.convert(bytes).bytes;
   }
@@ -82,6 +82,11 @@ class AppLockController extends Notifier<AppLockState> {
   DateTime? _quietUntil;
 
   ReminderStore get _store => ref.read(reminderStoreProvider);
+
+  bool get hasPin => state.pinSet;
+
+  /// Whether a PIN has been chosen.
+  bool get pinSet => state.pinSet;
 
   @override
   AppLockState build() {
@@ -192,7 +197,7 @@ Future<String?> verifyOwner({
   required BiometricGateway biometric,
   required String? pin,
 }) async {
-  if (!lock.state.pinSet) return 'Set a PIN under Settings > Security first.';
+  if (!lock.hasPin) return 'Set a PIN under Settings > Security first.';
   final fingerprint = await biometric.authenticate(
     'Confirm it is you to clear data',
     // No fingerprint enrolled: the phone's own screen lock stands in for it, so there are still two checks.

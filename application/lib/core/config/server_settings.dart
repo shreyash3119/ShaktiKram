@@ -68,7 +68,7 @@ class ServerSettingsController extends Notifier<ServerAddress> {
     final s = ref.read(reminderStoreProvider);
     await s.remove(_kSupabase);
     await s.remove(_kReport);
-    state = ServerAddress(supabaseUrl: AppConfig.supabaseUrl, reportUrl: AppConfig.reportApiUrl);
+    state = const ServerAddress(supabaseUrl: AppConfig.supabaseUrl, reportUrl: AppConfig.reportApiUrl);
   }
 }
 

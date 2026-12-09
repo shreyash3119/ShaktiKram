@@ -8,7 +8,6 @@ import '../../../core/widgets/controls.dart';
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/lifestyle_models.dart';
 import '../data/lifestyle_providers.dart';
-import '../data/lifestyle_service.dart';
 
 const _methods = ['manual', 'smart_scale_bia', 'skinfold', 'circumference_estimate'];
 const _methodNames = ['Manual', 'Smart scale', 'Skinfold', 'Tape estimate'];

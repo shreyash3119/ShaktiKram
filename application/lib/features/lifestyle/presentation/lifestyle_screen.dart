@@ -1114,7 +1114,9 @@ class _PainCardState extends ConsumerState<_PainCard> {
           onPressed: () async {
             if (_region < 0 || _region >= regions.length || _level < 0) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Pick the body area and the level.')),
+                const SnackBar(
+                  content: Text('Pick the body area and the level.'),
+                ),
               );
               return;
             }
@@ -1303,8 +1305,14 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
     final regions =
         ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
     final names = {for (final r in regions) r.id: r.name};
-    final active = [for (final i in all) if (!i.isResolved) i];
-    final resolved = [for (final i in all) if (i.isResolved) i];
+    final active = [
+      for (final i in all)
+        if (!i.isResolved) i,
+    ];
+    final resolved = [
+      for (final i in all)
+        if (i.isResolved) i,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1312,7 +1320,11 @@ class _InjuriesBodyState extends ConsumerState<_InjuriesBody> {
         _list(active, names, 'No active injuries.'),
         _gap(),
         const FieldLabel('Resolved'),
-        _list(resolved, names, 'Nothing resolved yet. Resolved injuries stay here.'),
+        _list(
+          resolved,
+          names,
+          'Nothing resolved yet. Resolved injuries stay here.',
+        ),
         _gap(),
         const FieldLabel('Add an injury'),
         _field(
@@ -1434,7 +1446,14 @@ class PlainDateRow extends StatelessWidget {
           children: [
             Text(label, style: TextStyle(color: p.muted, fontSize: 16)),
             const Spacer(),
-            Text(value, style: TextStyle(color: p.text, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              value,
+              style: TextStyle(
+                color: p.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(width: 6),
             Icon(Icons.calendar_today_outlined, size: 18, color: p.muted),
           ],
@@ -1476,7 +1495,9 @@ class _InjuryDetailState extends ConsumerState<_InjuryDetail> {
     }
     Future<void> change(String status) => _save(
       context,
-      () => ref.read(lifestyleServiceProvider).updateInjury(injury.id, status: status),
+      () => ref
+          .read(lifestyleServiceProvider)
+          .updateInjury(injury.id, status: status),
     ).then((_) {});
     return ModalCard(
       title: injury.name,
@@ -1485,20 +1506,30 @@ class _InjuryDetailState extends ConsumerState<_InjuryDetail> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (injury.injuryType != null)
-            Text('Type: ${injury.injuryType}', style: TextStyle(color: p.muted, fontSize: 15)),
+            Text(
+              'Type: ${injury.injuryType}',
+              style: TextStyle(color: p.muted, fontSize: 15),
+            ),
           if (injury.notes != null) ...[
             const SizedBox(height: 4),
             Text(injury.notes!, style: TextStyle(color: p.muted, fontSize: 15)),
           ],
           if (injury.isResolved && injury.resolvedOn != null) ...[
             const SizedBox(height: 4),
-            Text('Resolved on ${injury.resolvedOn}', style: TextStyle(color: p.green, fontSize: 15)),
+            Text(
+              'Resolved on ${injury.resolvedOn}',
+              style: TextStyle(color: p.green, fontSize: 15),
+            ),
           ],
           _gap(),
           const FieldLabel('Status'),
           PillTabs(
             labels: const ['Active', 'Recovering', 'Resolved'],
-            index: const ['active', 'recovering', 'resolved'].indexOf(injury.status),
+            index: const [
+              'active',
+              'recovering',
+              'resolved',
+            ].indexOf(injury.status),
             container: true,
             layout: PillLayout.scroll,
             onChanged:
@@ -1517,16 +1548,20 @@ class _InjuryDetailState extends ConsumerState<_InjuryDetail> {
                     .read(lifestyleServiceProvider)
                     .updateInjury(injury.id, note: _note),
               );
-              if (ok && mounted) setState(() {
-                _note = '';
-                _reset++;
-              });
+              if (ok && mounted) {
+                setState(() {
+                  _note = '';
+                  _reset++;
+                });
+              }
             },
           ),
           _gap(),
           const FieldLabel('History'),
           if (updates.isEmpty)
-            const MutedText('No updates yet. Changes of status, severity and notes are kept here.')
+            const MutedText(
+              'No updates yet. Changes of status, severity and notes are kept here.',
+            )
           else
             RowList([
               for (final u in updates)
@@ -1536,7 +1571,10 @@ class _InjuryDetailState extends ConsumerState<_InjuryDetail> {
                     if (u.severity != null) _cap(u.severity!),
                     if (u.status == null && u.severity == null) 'Note',
                   ].join(' · '),
-                  subtitle: [u.localDate, if (u.note != null) u.note!].join(' · '),
+                  subtitle: [
+                    u.localDate,
+                    if (u.note != null) u.note!,
+                  ].join(' · '),
                 ),
             ]),
         ],
@@ -1572,15 +1610,26 @@ class _RestrictionsBodyState extends ConsumerState<_RestrictionsBody> {
       builder:
           (ctx) => AlertDialog(
             title: Text('End “${r.movement ?? 'restriction'}”?'),
-            content: const Text('It stays in the history with today as its end date.'),
+            content: const Text(
+              'It stays in the history with today as its end date.',
+            ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-              TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('End it')),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('End it'),
+              ),
             ],
           ),
     );
     if (yes != true || !mounted) return;
-    await _save(context, () => ref.read(lifestyleServiceProvider).endRestriction(r.id));
+    await _save(
+      context,
+      () => ref.read(lifestyleServiceProvider).endRestriction(r.id),
+    );
   }
 
   @override
@@ -1596,11 +1645,19 @@ class _RestrictionsBodyState extends ConsumerState<_RestrictionsBody> {
         ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
     final regionNames = {for (final r in regions) r.id: r.name};
     final injuryById = {
-      for (final i in ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[]) i.id: i,
+      for (final i
+          in ref.watch(allInjuriesProvider).valueOrNull ?? const <Injury>[])
+        i.id: i,
     };
     final today = _today();
-    final inForce = [for (final r in all) if (r.isActiveOn(today)) r];
-    final ended = [for (final r in all) if (!r.isActiveOn(today)) r];
+    final inForce = [
+      for (final r in all)
+        if (r.isActiveOn(today)) r,
+    ];
+    final ended = [
+      for (final r in all)
+        if (!r.isActiveOn(today)) r,
+    ];
     String line(ExerciseRestriction r) {
       final inj = r.injuryId == null ? null : injuryById[r.injuryId];
       return [
