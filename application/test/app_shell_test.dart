@@ -94,7 +94,7 @@ void main() {
 
   testWidgets('the Home header shows the sync status', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Up to date'), findsOneWidget);
   });
 
   testWidgets('the sync indicator shows the waiting count', (tester) async {

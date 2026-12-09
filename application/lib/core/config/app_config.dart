@@ -92,7 +92,8 @@ class AppConfig {
   }
 
   static bool _isLocalHost(String host) {
-    if (host == 'localhost' || host == '10.0.2.2' || host.endsWith('.local')) {
+    // .ts.net is a Tailscale name: traffic to it is already encrypted end to end by Tailscale.
+    if (host == 'localhost' || host == '10.0.2.2' || host.endsWith('.local') || host.endsWith('.ts.net')) {
       return true;
     }
     final m = RegExp(r'^(\d+)\.(\d+)\.(\d+)\.(\d+)$').firstMatch(host);
@@ -101,6 +102,7 @@ class AppConfig {
     final b = int.parse(m.group(2)!);
     return a == 10 ||
         a == 127 ||
+        (a == 100 && b >= 64 && b <= 127) || // Tailscale addresses
         (a == 192 && b == 168) ||
         (a == 172 && b >= 16 && b <= 31);
   }

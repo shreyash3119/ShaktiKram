@@ -7,6 +7,9 @@ abstract class ReminderStore {
   int? getInt(String key);
   Future<void> setBool(String key, bool value);
   Future<void> setInt(String key, int value);
+  String? getString(String key);
+  Future<void> setString(String key, String value);
+  Future<void> remove(String key);
 }
 
 class MemoryReminderStore implements ReminderStore {
@@ -23,6 +26,15 @@ class MemoryReminderStore implements ReminderStore {
 
   @override
   Future<void> setInt(String key, int value) async => _values[key] = value;
+
+  @override
+  String? getString(String key) => _values[key] as String?;
+
+  @override
+  Future<void> setString(String key, String value) async => _values[key] = value;
+
+  @override
+  Future<void> remove(String key) async => _values.remove(key);
 }
 
 class SharedPrefsReminderStore implements ReminderStore {
@@ -41,9 +53,21 @@ class SharedPrefsReminderStore implements ReminderStore {
 
   @override
   Future<void> setInt(String key, int value) => _prefs.setInt(key, value);
+
+  @override
+  String? getString(String key) => _prefs.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) => _prefs.setString(key, value);
+
+  @override
+  Future<void> remove(String key) => _prefs.remove(key);
 }
 
 final reminderStoreProvider = Provider<ReminderStore>((ref) => MemoryReminderStore());
+
+/// How often the sync reminder repeats: every day, one day a week, or several chosen days a week.
+enum SyncReminderMode { daily, weekly, custom }
 
 /// Which reminders are on, and at what time of day (minutes after midnight, phone time).
 class ReminderSettings {
@@ -55,7 +79,15 @@ class ReminderSettings {
     this.reassessment = true,
     this.workoutMinutes = 18 * 60,
     this.supplementMinutes = 9 * 60,
+    this.trainingDays = defaultTrainingDays,
+    this.syncReminder = true,
+    this.syncMode = SyncReminderMode.weekly,
+    this.syncDays = 1 << 6, // Sunday
+    this.syncMinutes = 20 * 60,
   });
+
+  /// Monday, Wednesday and Friday. Bit 0 is Monday, bit 6 is Sunday.
+  static const defaultTrainingDays = 1 | 4 | 16;
 
   final bool workout;
   final bool leaveForGym;
@@ -65,6 +97,18 @@ class ReminderSettings {
   final int workoutMinutes;
   final int supplementMinutes;
 
+  /// The days you train, as a bit mask (bit 0 Monday ... bit 6 Sunday). Workout and leave-for-gym reminders repeat on them.
+  final int trainingDays;
+
+  /// "Turn on your laptop and sync" reminder. Only sent while changes are waiting to be synced.
+  final bool syncReminder;
+  final SyncReminderMode syncMode;
+  final int syncDays;
+  final int syncMinutes;
+
+  bool trains(int weekday) => trainingDays & (1 << (weekday - 1)) != 0;
+  bool syncOn(int weekday) => syncDays & (1 << (weekday - 1)) != 0;
+
   ReminderSettings copyWith({
     bool? workout,
     bool? leaveForGym,
@@ -73,6 +117,11 @@ class ReminderSettings {
     bool? reassessment,
     int? workoutMinutes,
     int? supplementMinutes,
+    int? trainingDays,
+    bool? syncReminder,
+    SyncReminderMode? syncMode,
+    int? syncDays,
+    int? syncMinutes,
   }) => ReminderSettings(
     workout: workout ?? this.workout,
     leaveForGym: leaveForGym ?? this.leaveForGym,
@@ -81,9 +130,14 @@ class ReminderSettings {
     reassessment: reassessment ?? this.reassessment,
     workoutMinutes: workoutMinutes ?? this.workoutMinutes,
     supplementMinutes: supplementMinutes ?? this.supplementMinutes,
+    trainingDays: trainingDays ?? this.trainingDays,
+    syncReminder: syncReminder ?? this.syncReminder,
+    syncMode: syncMode ?? this.syncMode,
+    syncDays: syncDays ?? this.syncDays,
+    syncMinutes: syncMinutes ?? this.syncMinutes,
   );
 
-  bool get anyOn => workout || leaveForGym || supplements || water || reassessment;
+  bool get anyOn => workout || leaveForGym || supplements || water || reassessment || syncReminder;
 }
 
 /// The settings keys double as the toggle names used on the Notifications page.
@@ -95,6 +149,11 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
   static const kReassess = 'rem_reassess';
   static const kWorkoutTime = 'rem_workout_min';
   static const kSupplementTime = 'rem_supplement_min';
+  static const kTrainingDays = 'rem_training_days';
+  static const kSyncOn = 'rem_sync';
+  static const kSyncMode = 'rem_sync_mode';
+  static const kSyncDays = 'rem_sync_days';
+  static const kSyncTime = 'rem_sync_min';
 
   @override
   ReminderSettings build() {
@@ -108,6 +167,11 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
       reassessment: s.getBool(kReassess) ?? d.reassessment,
       workoutMinutes: s.getInt(kWorkoutTime) ?? d.workoutMinutes,
       supplementMinutes: s.getInt(kSupplementTime) ?? d.supplementMinutes,
+      trainingDays: s.getInt(kTrainingDays) ?? d.trainingDays,
+      syncReminder: s.getBool(kSyncOn) ?? d.syncReminder,
+      syncMode: SyncReminderMode.values[(s.getInt(kSyncMode) ?? d.syncMode.index).clamp(0, 2)],
+      syncDays: s.getInt(kSyncDays) ?? d.syncDays,
+      syncMinutes: s.getInt(kSyncTime) ?? d.syncMinutes,
     );
   }
 
@@ -146,6 +210,31 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
   void setSupplementMinutes(int v) {
     state = state.copyWith(supplementMinutes: v);
     _store.setInt(kSupplementTime, v);
+  }
+
+  void setTrainingDays(int mask) {
+    state = state.copyWith(trainingDays: mask);
+    _store.setInt(kTrainingDays, mask);
+  }
+
+  void setSyncReminder(bool v) {
+    state = state.copyWith(syncReminder: v);
+    _store.setBool(kSyncOn, v);
+  }
+
+  void setSyncMode(SyncReminderMode v) {
+    state = state.copyWith(syncMode: v);
+    _store.setInt(kSyncMode, v.index);
+  }
+
+  void setSyncDays(int mask) {
+    state = state.copyWith(syncDays: mask);
+    _store.setInt(kSyncDays, mask);
+  }
+
+  void setSyncMinutes(int v) {
+    state = state.copyWith(syncMinutes: v);
+    _store.setInt(kSyncTime, v);
   }
 }
 

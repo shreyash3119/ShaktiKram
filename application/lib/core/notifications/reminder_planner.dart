@@ -26,6 +26,7 @@ enum ReminderChannel {
   supplements('supplement_reminders', 'Supplements', 'When a supplement dose is due'),
   water('water_reminders', 'Water', 'Hydration reminders through the day'),
   progress('progress_reminders', 'Progress check-in', 'Periodic progress check-in'),
+  sync('sync_reminders', 'Sync reminder', 'Reminds you to sync when changes are waiting'),
   test('test_notifications', 'Test', 'Test notification from Settings');
 
   const ReminderChannel(this.id, this.label, this.description);
@@ -35,22 +36,12 @@ enum ReminderChannel {
   final String description;
 }
 
-/// A training day still to do: its date and what to call it.
-class PlannedWorkout {
-  const PlannedWorkout({required this.date, required this.name});
-
-  final DateTime date; // the calendar day (time of day ignored)
-  final String name;
-}
-
-/// How many days ahead one-off (training day) reminders are set. The list is rebuilt every time the app opens or leaves
-/// the screen, so it keeps rolling forward.
-const reminderHorizonDays = 14;
-
 /// Leave-for-gym nudge: this long before the workout reminder time.
 const leaveBeforeMinutes = 45;
 
 const waterHours = [9, 11, 13, 15, 17, 19, 21];
+
+const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 String reminderClock(int minutes) {
   final h = minutes ~/ 60, m = minutes % 60;
@@ -58,12 +49,16 @@ String reminderClock(int minutes) {
   return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? 'am' : 'pm'}';
 }
 
-/// Works out every notification that should be pending, from the choices in Settings and the planned training days.
-/// Pure: nothing is scheduled here, so it is easy to test.
+/// Works out every notification that should be pending, from the choices in Settings. Pure: nothing is scheduled
+/// here, so it is easy to test.
+///
+/// Every reminder repeats (daily or weekly), so each one keeps coming even if the app is not opened for weeks.
+/// Training-day reminders repeat on the days chosen under Workout & training. The sync reminder is only planned
+/// while [pendingChanges] is above zero.
 List<PlannedReminder> planReminders({
   required ReminderSettings settings,
-  required List<PlannedWorkout> workouts,
   required DateTime now,
+  int pendingChanges = 0,
 }) {
   final out = <PlannedReminder>[];
   final today = DateTime(now.year, now.month, now.day);
@@ -76,33 +71,40 @@ List<PlannedReminder> planReminders({
     return t.isAfter(now) ? t : at(today.add(const Duration(days: 1)), minutes);
   }
 
-  final sorted = [...workouts]..sort((a, b) => a.date.compareTo(b.date));
-  var n = 0;
-  for (final w in sorted) {
-    final day = DateTime(w.date.year, w.date.month, w.date.day);
-    final offset = day.difference(today).inDays;
-    if (offset < 0 || offset >= reminderHorizonDays) continue;
-    final start = at(day, settings.workoutMinutes);
-    if (settings.workout && start.isAfter(now)) {
+  /// The next [weekday] (1 = Monday) at [minutes] that is still ahead of [now].
+  DateTime nextWeekly(int weekday, int minutes) {
+    var d = today;
+    while (d.weekday != weekday || !at(d, minutes).isAfter(now)) {
+      d = d.add(const Duration(days: 1));
+    }
+    return at(d, minutes);
+  }
+
+  for (var weekday = 1; weekday <= 7; weekday++) {
+    if (!settings.trains(weekday)) continue;
+    final name = weekdayNames[weekday - 1];
+    if (settings.workout) {
       out.add(PlannedReminder(
-        id: 1000 + n,
+        id: 1000 + weekday,
         channel: ReminderChannel.workout,
         title: 'Time to train',
-        body: '${w.name} is planned for ${offset == 0 ? 'today' : 'this day'}. Open ShaktiKram to start.',
-        at: start,
+        body: '$name is a training day. Open ShaktiKram to start.',
+        at: nextWeekly(weekday, settings.workoutMinutes),
+        repeat: ReminderRepeat.weekly,
       ));
     }
-    final leave = start.subtract(const Duration(minutes: leaveBeforeMinutes));
-    if (settings.leaveForGym && leave.isAfter(now)) {
+    if (settings.leaveForGym) {
+      // A day earlier when the nudge falls before midnight; subtracting from the first date handles that.
+      final leave = nextWeekly(weekday, settings.workoutMinutes).subtract(const Duration(minutes: leaveBeforeMinutes));
       out.add(PlannedReminder(
-        id: 2000 + n,
+        id: 2000 + weekday,
         channel: ReminderChannel.workout,
         title: 'Time to leave for the gym',
-        body: '${w.name} starts at ${reminderClock(settings.workoutMinutes)}.',
-        at: leave,
+        body: 'Training starts at ${reminderClock(settings.workoutMinutes)}.',
+        at: leave.isAfter(now) ? leave : leave.add(const Duration(days: 7)),
+        repeat: ReminderRepeat.weekly,
       ));
     }
-    n++;
   }
 
   if (settings.supplements) {
@@ -130,19 +132,44 @@ List<PlannedReminder> planReminders({
   }
 
   if (settings.reassessment) {
-    // Sundays, 10:00.
-    var d = today;
-    while (d.weekday != DateTime.sunday || !at(d, 10 * 60).isAfter(now)) {
-      d = d.add(const Duration(days: 1));
-    }
     out.add(PlannedReminder(
       id: 5000,
       channel: ReminderChannel.progress,
       title: 'Weekly check-in',
       body: 'Take a minute to log your measurements and review your progress.',
-      at: at(d, 10 * 60),
+      at: nextWeekly(DateTime.sunday, 10 * 60),
       repeat: ReminderRepeat.weekly,
     ));
+  }
+
+  if (settings.syncReminder && pendingChanges > 0) {
+    const title = 'Time to sync';
+    final body =
+        '$pendingChanges change${pendingChanges == 1 ? ' is' : 's are'} saved only on this phone. '
+        'Turn on your laptop and sync.';
+    switch (settings.syncMode) {
+      case SyncReminderMode.daily:
+        out.add(PlannedReminder(
+          id: 6000,
+          channel: ReminderChannel.sync,
+          title: title,
+          body: body,
+          at: nextDaily(settings.syncMinutes),
+          repeat: ReminderRepeat.daily,
+        ));
+      case SyncReminderMode.weekly || SyncReminderMode.custom:
+        for (var weekday = 1; weekday <= 7; weekday++) {
+          if (!settings.syncOn(weekday)) continue;
+          out.add(PlannedReminder(
+            id: 6000 + weekday,
+            channel: ReminderChannel.sync,
+            title: title,
+            body: body,
+            at: nextWeekly(weekday, settings.syncMinutes),
+            repeat: ReminderRepeat.weekly,
+          ));
+        }
+    }
   }
   return out;
 }

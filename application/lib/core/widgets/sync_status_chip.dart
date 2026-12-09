@@ -15,11 +15,11 @@ class SyncStatusChip extends ConsumerWidget {
     final p = context.pal;
 
     final (String label, Color color) = switch (status.phase) {
-      SyncPhase.synced => ('Synced', p.link),
+      SyncPhase.synced => ('Up to date', p.link),
       SyncPhase.syncing => ('Syncing', p.link),
       SyncPhase.pending => ('${status.pendingCount} waiting', p.amber),
       SyncPhase.offline => ('Offline', p.muted),
-      SyncPhase.error => ('Sync problem', p.red),
+      SyncPhase.error => ('Sync failed', p.red),
     };
 
     return Semantics(

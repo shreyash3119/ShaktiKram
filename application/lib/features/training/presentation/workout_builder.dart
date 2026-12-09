@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_router.dart';
+import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
@@ -275,9 +276,9 @@ class _WorkoutBuilderState extends ConsumerState<WorkoutBuilder> {
                 TemplateExerciseDraft(
                   exerciseId: i.exerciseId,
                   targetSets: i.line?.targetSets ?? 3,
-                  repMin: i.line?.repMin,
-                  repMax: i.line?.repMax,
-                  restSeconds: i.line?.restSeconds,
+                  repMin: i.line?.repMin ?? ref.read(appPrefsProvider).repMin,
+                  repMax: i.line?.repMax ?? ref.read(appPrefsProvider).repMax,
+                  restSeconds: i.line?.restSeconds ?? ref.read(appPrefsProvider).restSeconds,
                   startWeightKg: i.line?.startWeightKg,
                 ),
             ],

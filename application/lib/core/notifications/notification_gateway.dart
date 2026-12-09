@@ -19,6 +19,12 @@ abstract class NotificationGateway {
   Future<void> replaceAll(List<PlannedReminder> reminders);
 
   Future<void> showNow(String title, String body);
+
+  /// Whether Android lets the app fire reminders at the exact minute (Android 12+ needs "Alarms & reminders").
+  Future<bool> canScheduleExact();
+
+  /// Opens Android's "Alarms & reminders" screen for the app. Returns whether exact reminders are now allowed.
+  Future<bool> requestExactAlarms();
 }
 
 class NoNotificationGateway implements NotificationGateway {
@@ -33,6 +39,12 @@ class NoNotificationGateway implements NotificationGateway {
 
   @override
   Future<void> showNow(String title, String body) async {}
+
+  @override
+  Future<bool> canScheduleExact() async => false;
+
+  @override
+  Future<bool> requestExactAlarms() async => false;
 }
 
 final notificationGatewayProvider = Provider<NotificationGateway>((ref) => NoNotificationGateway());
@@ -101,6 +113,9 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<void> replaceAll(List<PlannedReminder> reminders) async {
     await init();
     await _plugin.cancelAll();
+    // Exact, even in battery saver / Doze, when Android allows it; otherwise the phone may deliver a few minutes (or, in
+    // deep sleep, much) later. Either way the reminders are repeating alarms the phone keeps without the app.
+    final mode = await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final r in reminders) {
       try {
         await _plugin.zonedSchedule(
@@ -109,8 +124,7 @@ class LocalNotificationGateway implements NotificationGateway {
           r.body,
           tz.TZDateTime.from(r.at, tz.local),
           _details(r.channel),
-          // Not exact: no special "alarms" permission is needed; Android may deliver a few minutes late.
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: mode,
           matchDateTimeComponents: switch (r.repeat) {
             ReminderRepeat.none => null,
             ReminderRepeat.daily => DateTimeComponents.time,
@@ -127,5 +141,25 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<void> showNow(String title, String body) async {
     await init();
     await _plugin.show(9000, title, body, _details(ReminderChannel.test));
+  }
+
+  @override
+  Future<bool> canScheduleExact() async {
+    await init();
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestExactAlarms() async {
+    await init();
+    try {
+      return await _android?.requestExactAlarmsPermission() ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 }

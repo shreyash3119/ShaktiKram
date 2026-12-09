@@ -34,6 +34,10 @@ abstract class LocalStore {
 
   Future<int> recordCount();
 
+  /// Empties this phone's copy of the synced data so the next sync downloads it again. Refuses (throws [StateError])
+  /// while any change is waiting to be sent or was refused, so unsynced work can never be lost this way.
+  Future<void> clearSyncedData();
+
   // ---- Writing from the app ----
 
   /// Applies the change to the local copy and queues it for the server, together.

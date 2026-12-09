@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../auth/auth_service.dart';
 import '../config/app_config.dart';
+import '../config/server_settings.dart';
 import 'report_error.dart';
 
 /// File formats of a report export.
@@ -466,7 +467,8 @@ class HttpReportingGateway implements ReportingGateway {
 /// The gateway the app uses. Built from `REPORT_API_URL`; tests override it. Without a valid address every call
 /// says the service is not set up, and the rest of the app is unaffected.
 final reportingGatewayProvider = Provider<ReportingGateway>((ref) {
-  final check = AppConfig.checkReportUrl(AppConfig.reportApiUrl);
+  // Watched, so a new address saved in Settings is used straight away.
+  final check = AppConfig.checkReportUrl(ref.watch(serverSettingsProvider).reportUrl);
   final base = check.baseUrl;
   if (base == null) return NotConfiguredReportingGateway(check.problem);
   final auth = ref.read(authServiceProvider);

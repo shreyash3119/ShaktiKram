@@ -7,7 +7,6 @@ environment:
   sdk: ^3.7.0
 
 # Version numbers are minimum floors: run `flutter pub upgrade` for the newest compatible ones.
-# Later steps add: local_auth.
 dependencies:
   flutter:
     sdk: flutter
@@ -28,6 +27,9 @@ dependencies:
   flutter_local_notifications: ^19.5.0
   timezone: ^0.10.0
   flutter_timezone: ^5.0.1
+  # App lock: fingerprint (and the phone's own unlock as a fallback), and hashing the PIN.
+  local_auth: ^2.3.0
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

@@ -71,6 +71,16 @@ class MemoryLocalStore implements LocalStore {
       _records.values.where((r) => !isDeleted(r.data)).length;
 
   @override
+  Future<void> clearSyncedData() async {
+    if (_outbox.isNotEmpty) {
+      throw StateError('Changes are still waiting to sync. Nothing was cleared.');
+    }
+    _records.clear();
+    _lastRev = 0;
+    _lastSync = null;
+  }
+
+  @override
   Future<OutboxOp> saveLocal(OutboxOp op) async {
     final id = op.recordId;
     final existing = id == null ? null : _records[_key(op.entity, id)];

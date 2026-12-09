@@ -3,18 +3,16 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/training/data/training_providers.dart';
 import '../auth/session_controller.dart';
+import '../sync/sync_status.dart';
 import 'notification_gateway.dart';
 import 'reminder_planner.dart';
 import 'reminder_settings.dart';
 
-String _ymd(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-/// Keeps the phone's pending notifications in line with Settings and the training schedule: when the app is ready, when a
-/// reminder switch or time changes, and whenever the app comes forward or goes away (so a schedule edited in the app is
-/// picked up). Wrapped around the app in `main.dart` only, so tests never start it.
+/// Keeps the phone's pending notifications in line with Settings: when the app is ready, when a reminder switch, day or
+/// time changes, when changes start or stop waiting to be synced (for the sync reminder), and whenever the app comes
+/// forward or goes away. Every reminder repeats, so the phone keeps firing them even if the app is not opened again for
+/// a long time. Wrapped around the app in `main.dart` only, so tests never start it.
 class ReminderRunner extends ConsumerStatefulWidget {
   const ReminderRunner({super.key, required this.child});
 
@@ -63,26 +61,8 @@ class _ReminderRunnerState extends ConsumerState<ReminderRunner> with WidgetsBin
         _asked = true;
         await gateway.requestPermission();
       }
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final repo = ref.read(trainingRepositoryProvider);
-      final entries = await repo.scheduleBetween(
-        _ymd(today),
-        _ymd(today.add(const Duration(days: reminderHorizonDays))),
-      );
-      final workouts = <PlannedWorkout>[];
-      for (final e in entries) {
-        if (e.isRestDay || e.status != 'planned') continue;
-        final day = e.splitDayId == null ? null : await repo.splitDay(e.splitDayId!);
-        if (day?.isRest == true) continue;
-        final p = e.localDate.split('-');
-        if (p.length != 3) continue;
-        workouts.add(PlannedWorkout(
-          date: DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2])),
-          name: day?.label ?? 'Your workout',
-        ));
-      }
-      await gateway.replaceAll(planReminders(settings: settings, workouts: workouts, now: now));
+      final pending = ref.read(syncStatusProvider).pendingCount;
+      await gateway.replaceAll(planReminders(settings: settings, now: DateTime.now(), pendingChanges: pending));
     } catch (e) {
       debugPrint('Reminders were not updated: $e');
     } finally {
@@ -103,6 +83,8 @@ class _ReminderRunnerState extends ConsumerState<ReminderRunner> with WidgetsBin
         if (next == SessionPhase.ready) _refresh();
       },
     );
+    // The sync reminder exists only while something is waiting, so it is added or removed when that changes.
+    ref.listen<bool>(syncStatusProvider.select((s) => s.pendingCount > 0), (_, __) => _refresh());
     return widget.child;
   }
 }

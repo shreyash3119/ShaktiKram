@@ -14,6 +14,7 @@ import '../../features/reports/presentation/backup_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/devices_screen.dart';
 import '../../features/training/presentation/workout_session_screen.dart';
+import '../../features/settings/presentation/security_page.dart';
 import '../../features/settings/presentation/settings_pages.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/training/presentation/training_screen.dart';
@@ -40,6 +41,7 @@ class AppRoutes {
   static const settingsAppearance = '/settings/appearance';
   static const settingsData = '/settings/data';
   static const settingsAccount = '/settings/account';
+  static const settingsSecurity = '/settings/security';
   static const session = '/workout'; // full screen, outside the bottom bar
 
   // Outside the main navigation: shown while there is no usable session.
@@ -203,6 +205,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'account',
                     builder: (context, state) => const AccountPage(),
+                  ),
+                  GoRoute(
+                    path: 'security',
+                    builder: (context, state) => const SecurityPage(),
                   ),
                   GoRoute(
                     path: 'backup',

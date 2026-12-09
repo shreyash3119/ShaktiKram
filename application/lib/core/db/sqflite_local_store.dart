@@ -208,6 +208,22 @@ class SqfliteLocalStore implements LocalStore {
     return Sqflite.firstIntValue(rows) ?? 0;
   }
 
+  @override
+  Future<void> clearSyncedData() async {
+    await _db.transaction((txn) async {
+      final waiting = Sqflite.firstIntValue(
+        await txn.rawQuery('SELECT COUNT(*) FROM outbox'),
+      );
+      if ((waiting ?? 0) > 0) {
+        throw StateError('Changes are still waiting to sync. Nothing was cleared.');
+      }
+      await txn.delete('records');
+      await txn.delete('record_refs');
+      await txn.delete('sync_state');
+      await txn.delete('insight_cache');
+    });
+  }
+
   // ---- writing from the app ----
 
   @override

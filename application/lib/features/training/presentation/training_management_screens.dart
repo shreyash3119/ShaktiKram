@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
@@ -173,7 +174,13 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
       context,
       exclude: {for (final l in _lines) l.exerciseId},
     );
-    if (id != null && mounted) setState(() => _lines.add(_Line(id)));
+    if (id == null || !mounted) return;
+    final d = ref.read(appPrefsProvider);
+    setState(
+      () => _lines.add(
+        _Line(id, repMin: '${d.repMin}', repMax: '${d.repMax}', rest: '${d.restSeconds}'),
+      ),
+    );
   }
 
   List<TemplateExerciseDraft> _drafts() => [

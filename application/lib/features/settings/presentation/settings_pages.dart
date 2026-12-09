@@ -7,25 +7,99 @@ import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/reminder_planner.dart';
 import '../../../core/notifications/reminder_settings.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
+import 'server_card.dart';
 import 'settings_common.dart';
 
-/// Workout & training: where splits and equipment are managed, the training days and the defaults for new exercises.
-/// The days, reminder time and defaults only change the screen until the settings table is synced locally.
-final trainingDaysProvider = StateProvider<List<bool>>(
-  (ref) => [true, false, true, false, true, false, false],
-);
+/// Opens the clock and returns minutes after midnight, or null when cancelled.
+Future<void> _pickMinutes(BuildContext context, int minutes, void Function(int) save) async {
+  final t = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+  );
+  if (t != null) save(t.hour * 60 + t.minute);
+}
+
+/// Seven day buttons, Monday first. [mask] has bit 0 for Monday. With [single] picking a day replaces the choice.
+class DaysRow extends StatelessWidget {
+  const DaysRow({super.key, required this.mask, required this.onChanged, this.single = false, this.keyPrefix = 'day'});
+
+  final int mask;
+  final ValueChanged<int> onChanged;
+  final bool single;
+  final String keyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              key: Key('$keyPrefix-$i'),
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => onChanged(single ? (1 << i) : (mask ^ (1 << i))),
+              child: Container(
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: mask & (1 << i) != 0 ? p.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: mask & (1 << i) != 0 ? p.primary : p.divider),
+                ),
+                child: Text(
+                  letters[i],
+                  style: TextStyle(
+                    color: mask & (1 << i) != 0 ? p.onPrimary : p.muted,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+Future<int?> _chooseNumber(BuildContext context, String title, List<int> values, int current, String Function(int) label) {
+  return showDialog<int>(
+    context: context,
+    builder: (_) => SimpleDialog(
+      title: Text(title),
+      children: [
+        for (final v in values)
+          SimpleDialogOption(
+            key: Key('choice-$v'),
+            onPressed: () => Navigator.of(context).pop(v),
+            child: Text(label(v), style: TextStyle(fontWeight: v == current ? FontWeight.w800 : FontWeight.w400)),
+          ),
+      ],
+    ),
+  );
+}
 
 class TrainingSettingsPage extends ConsumerWidget {
   const TrainingSettingsPage({super.key});
 
+  static const _restChoices = [30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
+  static const _ranges = [(3, 5), (5, 8), (6, 10), (8, 12), (10, 15), (12, 15), (15, 20)];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
-    final days = ref.watch(trainingDaysProvider);
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final s = ref.watch(reminderSettingsProvider);
+    final n = ref.read(reminderSettingsProvider.notifier);
+    final prefs = ref.watch(appPrefsProvider);
+    final prefsN = ref.read(appPrefsProvider.notifier);
     return SettingsPage(
       title: 'Workout & training',
       subtitle: 'Splits, schedule, equipment',
@@ -51,62 +125,57 @@ class TrainingSettingsPage extends ConsumerWidget {
         SettingsCard(
           title: 'Training schedule',
           children: [
-            Row(
-              children: [
-                for (var i = 0; i < 7; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: InkWell(
-                      key: Key('day-$i'),
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        final next = [...days];
-                        next[i] = !next[i];
-                        ref.read(trainingDaysProvider.notifier).state = next;
-                      },
-                      child: Container(
-                        height: 52,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: days[i] ? p.primary : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: days[i] ? p.primary : p.divider,
-                          ),
-                        ),
-                        child: Text(
-                          letters[i],
-                          style: TextStyle(
-                            color: days[i] ? p.onPrimary : p.muted,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            DaysRow(mask: s.trainingDays, onChanged: n.setTrainingDays),
             const SizedBox(height: 8),
             Divider(color: p.divider),
-            const PlainRow('Reminder time', value: '6:30 pm'),
+            PlainRow(
+              'Reminder time',
+              key: const Key('workout-reminder-time'),
+              sub: 'Workout reminders repeat on these days',
+              value: reminderClock(s.workoutMinutes),
+              chevron: true,
+              onTap: () => _pickMinutes(context, s.workoutMinutes, n.setWorkoutMinutes),
+            ),
           ],
         ),
-        const SettingsCard(
+        SettingsCard(
           children: [
-            _SectionLabel('Defaults for new exercises'),
+            const _SectionLabel('Defaults for new exercises'),
             RowList([
-              PlainRow('Default rest', sub: 'Between sets', value: '90 s'),
+              PlainRow(
+                'Default rest',
+                key: const Key('default-rest'),
+                sub: 'Between sets',
+                value: '${prefs.restSeconds} s',
+                chevron: true,
+                onTap: () async {
+                  final v = await _chooseNumber(context, 'Default rest', _restChoices, prefs.restSeconds, (v) => '$v s');
+                  if (v != null) prefsN.setRestSeconds(v);
+                },
+              ),
               PlainRow(
                 'Rep range',
+                key: const Key('default-reps'),
                 sub: 'Default for new exercises',
-                value: '8–12',
+                value: prefs.repRangeText,
+                chevron: true,
+                onTap: () async {
+                  final v = await _chooseNumber(
+                    context,
+                    'Rep range',
+                    [for (var i = 0; i < _ranges.length; i++) i],
+                    _ranges.indexWhere((r) => r.$1 == prefs.repMin && r.$2 == prefs.repMax),
+                    (i) => '${_ranges[i].$1}–${_ranges[i].$2}',
+                  );
+                  if (v != null) prefsN.setRepRange(_ranges[v].$1, _ranges[v].$2);
+                },
               ),
-              PrefToggle(
-                'Warm-up sets',
+              ToggleRow(
+                key: const Key('toggle-warmup'),
                 title: 'Warm-up sets',
-                sub: 'Add sets by default',
+                subtitle: 'Start each workout with the warm-up switch on',
+                value: prefs.warmupDefault,
+                onChanged: prefsN.setWarmupDefault,
               ),
             ]),
           ],
@@ -133,21 +202,52 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Notifications and the rest timer. Only changes the screen until the settings table is synced locally.
+/// Whether Android lets reminders arrive on the exact minute; a tap opens the system screen that allows it.
+class _ExactAlarmRow extends ConsumerStatefulWidget {
+  const _ExactAlarmRow();
+
+  @override
+  ConsumerState<_ExactAlarmRow> createState() => _ExactAlarmRowState();
+}
+
+class _ExactAlarmRowState extends ConsumerState<_ExactAlarmRow> {
+  bool? _exact;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final v = await ref.read(notificationGatewayProvider).canScheduleExact();
+    if (mounted) setState(() => _exact = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PlainRow(
+      'Exact reminder timing',
+      key: const Key('exact-alarm-row'),
+      sub: _exact == true
+          ? 'On. Reminders arrive on the minute, even when the phone is resting.'
+          : 'Off. Android may delay reminders. Tap to allow "Alarms & reminders" for ShaktiKram.',
+      chevron: _exact != true,
+      onTap: _exact == true
+          ? null
+          : () async {
+              await ref.read(notificationGatewayProvider).requestExactAlarms();
+              await _load();
+              // Re-plan so the reminders are set again with exact timing.
+              ref.read(reminderSettingsProvider.notifier).setWorkoutMinutes(ref.read(reminderSettingsProvider).workoutMinutes);
+            },
+    );
+  }
+}
+
+/// Notifications and the rest timer. Every choice is saved on the phone and used by the reminders and the workout screen.
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
-
-  Future<void> _pickTime(
-    BuildContext context,
-    int minutes,
-    void Function(int) save,
-  ) async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-    );
-    if (t != null) save(t.hour * 60 + t.minute);
-  }
 
   Future<void> _test(BuildContext context, WidgetRef ref) async {
     final gateway = ref.read(notificationGatewayProvider);
@@ -167,8 +267,11 @@ class NotificationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
     final s = ref.watch(reminderSettingsProvider);
     final n = ref.read(reminderSettingsProvider.notifier);
+    final prefs = ref.watch(appPrefsProvider);
+    final prefsN = ref.read(appPrefsProvider.notifier);
     return SettingsPage(
       title: 'Notifications',
       subtitle: 'Reminders and timers',
@@ -179,7 +282,7 @@ class NotificationsPage extends ConsumerWidget {
               ToggleRow(
                 key: const Key('toggle-Workout reminders'),
                 title: 'Workout reminders',
-                subtitle: 'On your planned training days',
+                subtitle: 'On your training days (set under Workout & training)',
                 value: s.workout,
                 onChanged: n.setWorkout,
               ),
@@ -223,24 +326,73 @@ class NotificationsPage extends ConsumerWidget {
                 sub: 'When your training day reminder arrives',
                 value: reminderClock(s.workoutMinutes),
                 chevron: true,
-                onTap:
-                    () => _pickTime(
-                      context,
-                      s.workoutMinutes,
-                      n.setWorkoutMinutes,
-                    ),
+                onTap: () => _pickMinutes(context, s.workoutMinutes, n.setWorkoutMinutes),
               ),
               PlainRow(
                 'Supplement time',
                 sub: 'Daily supplement reminder',
                 value: reminderClock(s.supplementMinutes),
                 chevron: true,
-                onTap:
-                    () => _pickTime(
-                      context,
-                      s.supplementMinutes,
-                      n.setSupplementMinutes,
-                    ),
+                onTap: () => _pickMinutes(context, s.supplementMinutes, n.setSupplementMinutes),
+              ),
+            ]),
+          ],
+        ),
+        SettingsCard(
+          title: 'Sync reminder',
+          children: [
+            ToggleRow(
+              key: const Key('toggle-Sync reminder'),
+              title: 'Remind me to sync',
+              subtitle: 'Only when changes are saved on the phone and not yet on the laptop',
+              value: s.syncReminder,
+              onChanged: n.setSyncReminder,
+            ),
+            if (s.syncReminder) ...[
+              const SizedBox(height: 10),
+              PillTabs(
+                labels: const ['Daily', 'Weekly', 'Custom'],
+                index: s.syncMode.index,
+                container: true,
+                onChanged: (i) {
+                  final mode = SyncReminderMode.values[i];
+                  n.setSyncMode(mode);
+                  // Weekly is exactly one day: keep the first chosen day.
+                  if (mode == SyncReminderMode.weekly && s.syncDays != 0) {
+                    final lowest = s.syncDays & -s.syncDays;
+                    n.setSyncDays(lowest);
+                  }
+                  if (mode != SyncReminderMode.daily && s.syncDays == 0) n.setSyncDays(1 << 6);
+                },
+              ),
+              if (s.syncMode != SyncReminderMode.daily) ...[
+                const SizedBox(height: 12),
+                DaysRow(
+                  keyPrefix: 'sync-day',
+                  mask: s.syncDays,
+                  single: s.syncMode == SyncReminderMode.weekly,
+                  onChanged: (m) => n.setSyncDays(m == 0 ? s.syncDays : m),
+                ),
+              ],
+              const SizedBox(height: 8),
+              PlainRow(
+                'Reminder time',
+                key: const Key('sync-reminder-time'),
+                value: reminderClock(s.syncMinutes),
+                chevron: true,
+                onTap: () => _pickMinutes(context, s.syncMinutes, n.setSyncMinutes),
+              ),
+            ],
+          ],
+        ),
+        SettingsCard(
+          title: 'Reliability',
+          children: [
+            RowList([
+              const _ExactAlarmRow(),
+              PlainRow(
+                'Keep reminders working',
+                sub: 'In the phone\'s Settings > Apps > ShaktiKram > Battery, choose Unrestricted so reminders still arrive when the app has not been opened for days.',
               ),
               PlainRow(
                 'Send a test notification',
@@ -252,18 +404,22 @@ class NotificationsPage extends ConsumerWidget {
           ],
         ),
         const _SectionLabel('Rest timer'),
-        const SettingsCard(
+        SettingsCard(
           children: [
             RowList([
-              PrefToggle(
-                'Rest sound',
+              ToggleRow(
+                key: const Key('toggle-rest-sound'),
                 title: 'Sound',
-                sub: 'Play a sound when rest ends',
+                subtitle: 'Play a sound when rest ends',
+                value: prefs.restSound,
+                onChanged: prefsN.setRestSound,
               ),
-              PrefToggle(
-                'Rest vibration',
+              ToggleRow(
+                key: const Key('toggle-rest-vibration'),
                 title: 'Vibration',
-                sub: 'Vibrate when rest ends',
+                subtitle: 'Vibrate when rest ends',
+                value: prefs.restVibration,
+                onChanged: prefsN.setRestVibration,
               ),
             ]),
           ],
@@ -273,7 +429,7 @@ class NotificationsPage extends ConsumerWidget {
   }
 }
 
-/// Theme, units and app lock. The theme works now; units are metric only and app lock only changes the screen.
+/// Theme and units. The theme works now; units are metric only. The lock is under Security.
 class AppearancePage extends ConsumerWidget {
   const AppearancePage({super.key});
 
@@ -285,7 +441,7 @@ class AppearancePage extends ConsumerWidget {
     const modes = [ThemeMode.dark, ThemeMode.light, ThemeMode.system];
     return SettingsPage(
       title: 'Appearance',
-      subtitle: 'Theme, units and security',
+      subtitle: 'Theme and units',
       children: [
         SettingsCard(
           title: 'Theme',
@@ -320,15 +476,6 @@ class AppearancePage extends ConsumerWidget {
             Text('kg, cm, km', style: TextStyle(color: p.muted, fontSize: 15)),
           ],
         ),
-        const SettingsCard(
-          children: [
-            PrefToggle(
-              'App lock',
-              title: 'App lock',
-              sub: 'Fingerprint or face unlock on this device',
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -345,6 +492,7 @@ class DataSyncPage extends StatelessWidget {
       subtitle: 'Sync, export and backup',
       children: [
         const SyncCard(detailed: true),
+        const ServerCard(),
         debugSyncCheck(),
         const BackupBanner(),
         SettingsCard(

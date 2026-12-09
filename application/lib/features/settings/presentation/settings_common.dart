@@ -12,6 +12,7 @@ import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/section_widgets.dart';
 import '../../reports/presentation/backup_screen.dart' show lastBackupProvider;
+import 'clear_data_dialog.dart';
 import 'sync_check_card.dart';
 
 /// Pieces shared by the Settings hub and its pages.
@@ -202,6 +203,12 @@ class PrefToggle extends ConsumerWidget {
   );
 }
 
+/// "8 Dec 2026, 6:42 pm".
+String dateTimeText(DateTime t) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${t.day} ${months[t.month - 1]} ${t.year}, ${clockText(t)}';
+}
+
 String clockText(DateTime t) {
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   final m = t.minute.toString().padLeft(2, '0');
@@ -229,13 +236,13 @@ class SyncCard extends ConsumerWidget {
     final lastSync =
         sync.lastSyncAt == null
             ? 'Not synced yet'
-            : 'Last sync ${clockText(sync.lastSyncAt!.toLocal())}';
+            : 'Last sync ${dateTimeText(sync.lastSyncAt!.toLocal())}';
     final issueNote =
         sync.issueCount > 0
             ? '${sync.issueCount} change${sync.issueCount == 1 ? ' was' : 's were'} not accepted by the server.'
             : null;
     final (String title, String right, String? problem) = switch (sync.phase) {
-      SyncPhase.synced => ('Synced', lastSync, null),
+      SyncPhase.synced => ('Up to date', lastSync, null),
       SyncPhase.syncing => (
         'Syncing',
         sync.pulledCount > 0
@@ -245,16 +252,16 @@ class SyncCard extends ConsumerWidget {
       ),
       SyncPhase.pending => (
         '${sync.pendingCount} waiting',
-        'Will send when online',
+        'Sends when the laptop is reachable',
         null,
       ),
       SyncPhase.offline => (
         'Offline',
-        'Saved on this device',
-        'Offline: your changes are saved on this device and will send later.',
+        lastSync,
+        'Cannot reach the server. Your changes are saved on this phone and will send when it can.',
       ),
       SyncPhase.error => (
-        'Sync problem',
+        'Sync failed',
         lastSync,
         sync.message ??
             issueNote ??
@@ -413,25 +420,6 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
   }
 }
 
-Future<void> _confirmClear(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    builder:
-        (context) => AlertDialog(
-          title: const Text('Clear data?'),
-          content: const Text(
-            'Clearing data is not available yet. It will need you to type DELETE to confirm.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-  );
-}
-
 /// Sign out and the danger zone, at the bottom of the Account page.
 class SignOutAndDanger extends ConsumerWidget {
   const SignOutAndDanger({super.key, this.title = 'Danger zone'});
@@ -471,7 +459,7 @@ class SignOutAndDanger extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Delete selected data or reset the app. You type DELETE to confirm. This cannot be undone.',
+                'Empties this phone\'s copy of your data after a fingerprint check, your PIN and typing DELETE. Only works when everything is already on the laptop.',
                 style: TextStyle(color: p.muted, fontSize: 16, height: 1.3),
               ),
               const SizedBox(height: 14),
@@ -479,7 +467,7 @@ class SignOutAndDanger extends ConsumerWidget {
                 'Clear data…',
                 kind: ButtonKind.danger,
                 height: 56,
-                onPressed: () => _confirmClear(context),
+                onPressed: () => showClearDataDialog(context),
               ),
             ],
           ),

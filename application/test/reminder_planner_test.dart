@@ -5,75 +5,88 @@ import 'package:shaktikram/core/notifications/reminder_settings.dart';
 
 void main() {
   final now = DateTime(2026, 11, 19, 10, 0); // a Thursday
-  PlannedWorkout day(int offset, [String name = 'Push']) =>
-      PlannedWorkout(date: DateTime(2026, 11, 19 + offset), name: name);
+  const off = ReminderSettings(
+    workout: false,
+    leaveForGym: false,
+    supplements: false,
+    water: false,
+    reassessment: false,
+    syncReminder: false,
+  );
 
   group('planReminders', () {
-    test('a training day gets a workout reminder and a leave-for-gym nudge before it', () {
-      final r = planReminders(settings: const ReminderSettings(supplements: false, reassessment: false), workouts: [day(0)], now: now);
-      expect(r.map((e) => e.title), ['Time to train', 'Time to leave for the gym']);
-      expect(r[0].at, DateTime(2026, 11, 19, 18, 0));
-      expect(r[1].at, DateTime(2026, 11, 19, 17, 15));
-      expect(r.every((e) => e.repeat == ReminderRepeat.none), isTrue);
-    });
-
-    test('past days, and days beyond the horizon, are left out', () {
+    test('training days repeat weekly at the chosen time, with a leave-for-gym nudge 45 minutes before', () {
       final r = planReminders(
-        settings: const ReminderSettings(supplements: false, reassessment: false),
-        workouts: [day(-1), day(reminderHorizonDays), day(1)],
+        settings: const ReminderSettings(supplements: false, reassessment: false, syncReminder: false),
         now: now,
       );
-      expect(r.length, 2);
-      expect(r.first.at.day, 20);
+      final train = r.where((e) => e.title == 'Time to train').toList();
+      expect(train.map((e) => e.at.weekday).toSet(), {DateTime.monday, DateTime.wednesday, DateTime.friday});
+      expect(train.every((e) => e.repeat == ReminderRepeat.weekly), isTrue);
+      expect(train.firstWhere((e) => e.at.weekday == DateTime.friday).at, DateTime(2026, 11, 20, 18, 0));
+      final leave = r.firstWhere((e) => e.title == 'Time to leave for the gym' && e.at.weekday == DateTime.friday);
+      expect(leave.at, DateTime(2026, 11, 20, 17, 15));
     });
 
-    test('a workout time that has already passed today is skipped', () {
-      final late = DateTime(2026, 11, 19, 17, 30);
-      final r = planReminders(settings: const ReminderSettings(supplements: false, reassessment: false), workouts: [day(0)], now: late);
-      expect(r.map((e) => e.title), ['Time to train']); // the 17:15 nudge has passed
+    test('a changed workout time moves every workout reminder', () {
+      final r = planReminders(
+        settings: const ReminderSettings(workoutMinutes: 19 * 60 + 30, supplements: false, reassessment: false),
+        now: now,
+      );
+      final train = r.where((e) => e.title == 'Time to train');
+      expect(train.every((e) => e.at.hour == 19 && e.at.minute == 30), isTrue);
+    });
+
+    test('today counts only when the time is still ahead', () {
+      final thursdayDays = ReminderSettings(trainingDays: 1 << 3, supplements: false, reassessment: false);
+      final early = planReminders(settings: thursdayDays, now: now);
+      expect(early.first.at, DateTime(2026, 11, 19, 18, 0));
+      final late = planReminders(settings: thursdayDays, now: DateTime(2026, 11, 19, 19, 0));
+      expect(late.first.at, DateTime(2026, 11, 26, 18, 0));
     });
 
     test('switched-off reminders are not planned', () {
-      final r = planReminders(
-        settings: const ReminderSettings(workout: false, leaveForGym: false, supplements: false, water: false, reassessment: false),
-        workouts: [day(0), day(1)],
-        now: now,
-      );
-      expect(r, isEmpty);
+      expect(planReminders(settings: off, now: now), isEmpty);
     });
 
     test('supplements repeat daily from the next time that is still ahead', () {
-      final r = planReminders(settings: const ReminderSettings(workout: false, leaveForGym: false, reassessment: false), workouts: const [], now: now);
+      final r = planReminders(settings: const ReminderSettings(workout: false, leaveForGym: false, reassessment: false, syncReminder: false), now: now);
       expect(r.single.repeat, ReminderRepeat.daily);
-      expect(r.single.at, DateTime(2026, 11, 20, 9, 0)); // 9:00 today has passed
+      expect(r.single.at, DateTime(2026, 11, 20, 9, 0));
     });
 
     test('water gives seven daily reminders between 9 am and 9 pm', () {
-      final r = planReminders(
-        settings: const ReminderSettings(workout: false, leaveForGym: false, supplements: false, reassessment: false, water: true),
-        workouts: const [],
-        now: now,
-      );
+      final r = planReminders(settings: const ReminderSettings(workout: false, leaveForGym: false, supplements: false, reassessment: false, syncReminder: false, water: true), now: now);
       expect(r.length, 7);
       expect(r.map((e) => e.at.hour).toList()..sort(), [9, 11, 13, 15, 17, 19, 21]);
-      expect(r.first.at, DateTime(2026, 11, 20, 9)); // already past today
-      expect(r[1].at, DateTime(2026, 11, 19, 11));
-      expect(r.map((e) => e.id).toSet().length, 7);
+      expect(r.every((e) => e.repeat == ReminderRepeat.daily), isTrue);
     });
 
     test('the weekly check-in is the coming Sunday at 10:00', () {
-      final r = planReminders(settings: const ReminderSettings(workout: false, leaveForGym: false, supplements: false), workouts: const [], now: now);
+      final r = planReminders(settings: const ReminderSettings(workout: false, leaveForGym: false, supplements: false, syncReminder: false), now: now);
       expect(r.single.repeat, ReminderRepeat.weekly);
       expect(r.single.at, DateTime(2026, 11, 22, 10));
-      expect(r.single.at.weekday, DateTime.sunday);
+    });
+
+    test('the sync reminder is planned only while changes are waiting', () {
+      const s = ReminderSettings(workout: false, leaveForGym: false, supplements: false, reassessment: false);
+      expect(planReminders(settings: s, now: now), isEmpty);
+      final r = planReminders(settings: s, now: now, pendingChanges: 3);
+      expect(r.single.channel, ReminderChannel.sync);
+      expect(r.single.at, DateTime(2026, 11, 22, 20, 0)); // Sunday 8 pm
+      expect(r.single.body, contains('3 changes'));
+    });
+
+    test('daily and custom sync reminders follow their settings', () {
+      final daily = planReminders(settings: off.copyWith(syncReminder: true, syncMode: SyncReminderMode.daily, syncMinutes: 21 * 60), now: now, pendingChanges: 1);
+      expect(daily.single.repeat, ReminderRepeat.daily);
+      expect(daily.single.at, DateTime(2026, 11, 19, 21, 0));
+      final custom = planReminders(settings: off.copyWith(syncReminder: true, syncMode: SyncReminderMode.custom, syncDays: 1 | 8), now: now, pendingChanges: 1);
+      expect(custom.map((e) => e.at.weekday).toSet(), {DateTime.monday, DateTime.thursday});
     });
 
     test('ids are unique', () {
-      final r = planReminders(
-        settings: const ReminderSettings(water: true),
-        workouts: [day(0), day(1), day(2)],
-        now: now,
-      );
+      final r = planReminders(settings: const ReminderSettings(water: true), now: now, pendingChanges: 2);
       expect(r.map((e) => e.id).toSet().length, r.length);
     });
   });

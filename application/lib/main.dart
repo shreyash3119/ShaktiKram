@@ -13,6 +13,8 @@ import 'core/auth/supabase_auth_service.dart';
 import 'core/backend/backend_gateway.dart';
 import 'core/backend/supabase_backend_gateway.dart';
 import 'core/config/app_config.dart';
+import 'core/config/server_settings.dart';
+import 'core/security/biometric_gateway.dart';
 import 'core/db/local_store.dart';
 import 'core/db/sqflite_local_store.dart';
 import 'core/notifications/notification_gateway.dart';
@@ -64,17 +66,24 @@ class _LaunchState extends State<_Launch> {
   Future<void> _start() async {
     try {
       // The three set-up steps do not depend on each other, so they run together. Each does what it did before.
+      final prefs = await SharedPreferences.getInstance();
+      // The owner can change the data address in Settings (for example to the laptop's Tailscale address); it is used
+      // from the next start. The saved sign-in is kept under a fixed name made from the built-in address, so changing
+      // the address never signs the owner out.
+      final url = savedSupabaseUrl(SharedPrefsReminderStore(prefs));
+      final sessionKey = 'sb-${Uri.parse(AppConfig.supabaseUrl).host.split('.').first}-auth-token';
       final ready = await Future.wait<Object?>([
         Supabase.initialize(
-          url: AppConfig.supabaseUrl,
+          url: url,
           publishableKey: AppConfig.supabasePublishableKey,
+          authOptions: FlutterAuthClientOptions(
+            localStorage: SharedPreferencesLocalStorage(persistSessionKey: sessionKey),
+          ),
         ),
-        SharedPreferences.getInstance(),
         SqfliteLocalStore.open(),
       ]);
       final client = Supabase.instance.client;
-      final prefs = ready[1] as SharedPreferences;
-      final localStore = ready[2] as SqfliteLocalStore;
+      final localStore = ready[1] as SqfliteLocalStore;
       if (!mounted) return;
       setState(() {
         _overrides = [
@@ -88,6 +97,8 @@ class _LaunchState extends State<_Launch> {
           localStoreProvider.overrideWithValue(localStore),
           reminderStoreProvider.overrideWithValue(SharedPrefsReminderStore(prefs)),
           notificationGatewayProvider.overrideWithValue(LocalNotificationGateway()),
+          biometricGatewayProvider.overrideWithValue(LocalAuthBiometricGateway()),
+          startedSupabaseUrlProvider.overrideWithValue(url),
           stepSourceProvider.overrideWithValue(HealthConnectStepSource()),
           healthRecordsSourceProvider.overrideWithValue(HealthConnectRecordsSource()),
           importMarksProvider.overrideWithValue(PrefsImportMarks(prefs)),

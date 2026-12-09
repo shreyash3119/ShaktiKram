@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_router.dart';
+import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
@@ -104,13 +106,24 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   @override
   void initState() {
     super.initState();
+    _warmup = ref.read(appPrefsProvider).warmupDefault;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
         _now = DateTime.now();
-        if (_pausedAt == null && _restLeft > 0) _restLeft--;
+        if (_pausedAt == null && _restLeft > 0) {
+          _restLeft--;
+          if (_restLeft == 0) _restEnded();
+        }
       });
     });
+  }
+
+  /// The rest is over: the sound and the vibration chosen under Settings > Notifications > Rest timer.
+  void _restEnded() {
+    final prefs = ref.read(appPrefsProvider);
+    if (prefs.restVibration) HapticFeedback.vibrate();
+    if (prefs.restSound) SystemSound.play(SystemSoundType.alert);
   }
 
   @override
@@ -926,7 +939,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     final prescription = ex.prescription;
     final target =
         prescription == null ? null : _prescriptionText(prescription);
-    final restSeconds = (prescription?['rest_s'] as num?)?.toInt() ?? 90;
+    final restSeconds =
+        (prescription?['rest_s'] as num?)?.toInt() ??
+        ref.watch(appPrefsProvider).restSeconds;
     final prevWorking = previous?.workingSets ?? const <LoggedSet>[];
 
     final working = [
