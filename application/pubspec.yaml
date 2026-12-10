@@ -30,6 +30,8 @@ dependencies:
   # App lock: fingerprint (and the phone's own unlock as a fallback), and hashing the PIN.
   local_auth: ^2.3.0
   crypto: ^3.0.6
+  # Body map (Training exercise sheet, Progress muscles): parses the SVG paths in assets/anatomy/muscles.json.
+  path_drawing: ^1.0.1
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +48,7 @@ flutter:
   assets:
     - branding/splash_img.png
     - assets/branding/
+    - assets/anatomy/muscles.json
 
 # Run after adding the logo (icons) or branding/splash_img.png (launch screen, see branding/README.md):
 #   dart run flutter_launcher_icons
