@@ -353,20 +353,21 @@ class SqfliteLocalStore implements LocalStore {
     return out;
   }
 
-  /// Pending operations split into those that may be sent now and those held back behind an issue.
-  Future<({List<OutboxOp> ready, List<OutboxOp> held})> _splitPending(
-    DatabaseExecutor db,
-  ) async {
+  /// Pending operations split into those that may be sent now, those that wait for a record they point to, and
+  /// those held back behind an issue.
+  Future<PendingSplit> _splitPending(DatabaseExecutor db) async {
     final all = await _allOps(db);
     final issues = all.where((o) => isActiveIssue(o, all)).toList();
     final withServer = await _issuesWithServerCopy(db, issues);
-    final ready = <OutboxOp>[];
-    final held = <OutboxOp>[];
-    for (final o in all.where((o) => o.state == OpState.pending)) {
-      final why = heldReason(o, issues, (i) => withServer.contains(i.opId));
-      (why == null ? ready : held).add(o);
-    }
-    return (ready: ready, held: held);
+    final rows = await db.rawQuery(
+      'SELECT id FROM records WHERE server_rev IS NOT NULL',
+    );
+    final serverIds = {for (final r in rows) r['id'] as String};
+    return splitPendingOps(
+      all,
+      issueRecordOnServer: (i) => withServer.contains(i.opId),
+      onServer: serverIds.contains,
+    );
   }
 
   @override
@@ -664,7 +665,7 @@ class SqfliteLocalStore implements LocalStore {
     final active = all.where((o) => isActiveIssue(o, all)).toList();
     final split = await _splitPending(_db);
     return IssueCounts(
-      pending: split.ready.length,
+      pending: split.ready.length + split.waiting.length,
       held: split.held.length,
       rejected: active.where((o) => o.state == OpState.rejected).length,
       conflict: active.where((o) => o.state == OpState.conflict).length,

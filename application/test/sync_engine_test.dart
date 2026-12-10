@@ -29,6 +29,7 @@ OutboxOp _edit(String id, String opId, double value) => OutboxOp(
 );
 
 void main() {
+  _dependencyTests();
   late MemoryLocalStore store;
   late FakeGateway gateway;
   late SyncEngine engine;
@@ -489,5 +490,53 @@ void main() {
       deviceId: () => null,
     );
     expect((await noDevice.syncOnce()).outcome, SyncOutcome.error);
+  });
+}
+
+// Added with the dependency-order change: a parent and its children are not sent together.
+void _dependencyTests() {
+  const sid = '00000000-0000-4000-8000-0000000000a1';
+  const eid = '00000000-0000-4000-8000-0000000000b1';
+  late MemoryLocalStore store;
+  late FakeGateway gateway;
+  late SyncEngine engine;
+
+  OutboxOp op(String opId, String entity, String id, Map<String, dynamic> p) => OutboxOp(
+    opId: opId,
+    entity: entity,
+    action: 'upsert',
+    recordId: id,
+    clientUpdatedAt: DateTime.utc(2026, 12, 1),
+    payload: {'id': id, ...p},
+  );
+
+  setUp(() {
+    store = MemoryLocalStore();
+    gateway = FakeGateway();
+    engine = SyncEngine(store: store, gateway: gateway, deviceId: () => 'device-1');
+  });
+
+  group('dependency order', () {
+    test('a child goes out in the pass after its parent, not with it', () async {
+      await store.saveLocal(op('op-s', 'workout_sessions', sid, {}));
+      await store.saveLocal(op('op-e', 'session_exercises', eid, {'session_id': sid}));
+      await engine.syncOnce();
+      expect(gateway.sentBatches.map((b) => b.map((o) => o.opId).toList()), [
+        ['op-s'],
+        ['op-e'],
+      ]);
+      expect(await store.pendingCount(), 0);
+    });
+
+    test('a refused parent is not followed by its child in the same request', () async {
+      await store.saveLocal(op('op-s', 'workout_sessions', sid, {}));
+      await store.saveLocal(op('op-e', 'session_exercises', eid, {'session_id': sid}));
+      gateway.onApply = (o) => OpResult(opId: o.opId, result: 'rejected', errorCode: 'validation_failed');
+      await engine.syncOnce();
+      expect(gateway.sentBatches.expand((b) => b).map((o) => o.opId), ['op-s']);
+      expect((await store.heldOps()).single.opId, 'op-e');
+      final counts = await store.issueCounts();
+      expect((counts.pending, counts.held, counts.rejected), (0, 1, 1));
+    });
   });
 }

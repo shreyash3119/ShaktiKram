@@ -130,16 +130,14 @@ class MemoryLocalStore implements LocalStore {
     for (final op in ops) await saveLocal(op),
   ];
 
-  ({List<OutboxOp> ready, List<OutboxOp> held}) _split() {
-    final issues = _outbox.where((o) => isActiveIssue(o, _outbox)).toList();
+  PendingSplit _split() {
     bool serverHas(OutboxOp i) =>
         i.recordId != null && _records[_key(i.entity, i.recordId!)]?.serverRev != null;
-    final ready = <OutboxOp>[];
-    final held = <OutboxOp>[];
-    for (final o in _outbox.where((o) => o.state == OpState.pending)) {
-      (heldReason(o, issues, serverHas) == null ? ready : held).add(o);
-    }
-    return (ready: ready, held: held);
+    final serverIds = {
+      for (final e in _records.entries)
+        if (e.value.serverRev != null) e.key.substring(e.key.indexOf('/') + 1),
+    };
+    return splitPendingOps(_outbox, issueRecordOnServer: serverHas, onServer: serverIds.contains);
   }
 
   @override
@@ -330,7 +328,7 @@ class MemoryLocalStore implements LocalStore {
     final active = _outbox.where((o) => isActiveIssue(o, _outbox)).toList();
     final split = _split();
     return IssueCounts(
-      pending: split.ready.length,
+      pending: split.ready.length + split.waiting.length,
       held: split.held.length,
       rejected: active.where((o) => o.state == OpState.rejected).length,
       conflict: active.where((o) => o.state == OpState.conflict).length,

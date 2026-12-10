@@ -149,6 +149,97 @@ String? heldReason(
   return null;
 }
 
+/// Pending changes sorted by what may happen to them now.
+class PendingSplit {
+  const PendingSplit({
+    required this.ready,
+    required this.waiting,
+    required this.held,
+    required this.heldReasons,
+  });
+
+  /// May be sent now.
+  final List<OutboxOp> ready;
+
+  /// Point to a record that has no copy on the server yet but has a change queued. Sent in a later pass, after the
+  /// record they depend on is accepted (and held if it is refused). Never an issue: nothing is wrong yet.
+  final List<OutboxOp> waiting;
+
+  /// Kept back because something they depend on needs attention (see [heldReason]).
+  final List<OutboxOp> held;
+  final Map<String, String> heldReasons;
+
+  /// Pending changes of every kind.
+  int get total => ready.length + waiting.length + held.length;
+}
+
+/// Splits the pending changes in [all] (the whole outbox, oldest first).
+/// - [issueRecordOnServer] says whether the server has a copy of the record an issue is about.
+/// - [onServer] says whether the server has (a copy of) the record with that id.
+///
+/// A change is held when an earlier change to the same record needs attention, or when a record it points to is
+/// refused and not on the server, or (carried on to any depth) when a record it points to is itself held and not on
+/// the server. A change is waiting when a record it points to is not on the server yet but has its own change queued;
+/// sending both together would let the child arrive first. If everything left is waiting (a loop), the oldest waiting
+/// change is released so the queue can never stall.
+PendingSplit splitPendingOps(
+  List<OutboxOp> all, {
+  required bool Function(OutboxOp issue) issueRecordOnServer,
+  required bool Function(String recordId) onServer,
+}) {
+  final issues = all.where((o) => isActiveIssue(o, all)).toList();
+  final pending = all.where((o) => o.state == OpState.pending).toList();
+  final reasons = <String, String>{};
+  for (final o in pending) {
+    final why = heldReason(o, issues, issueRecordOnServer);
+    if (why != null) reasons[o.opId] = why;
+  }
+  // Carry the hold down to everything that depends on a held change (children, grandchildren, ...).
+  var changed = true;
+  while (changed) {
+    changed = false;
+    final blocked = <String>{
+      for (final o in pending)
+        if (reasons.containsKey(o.opId) &&
+            o.recordId != null &&
+            !onServer(o.recordId!))
+          o.recordId!,
+    };
+    if (blocked.isEmpty) break;
+    for (final o in pending) {
+      if (reasons.containsKey(o.opId)) continue;
+      if (refsOf(o).any(blocked.contains)) {
+        reasons[o.opId] =
+            'It depends on a change that is being held back.';
+        changed = true;
+      }
+    }
+  }
+  final live = [for (final o in pending) if (!reasons.containsKey(o.opId)) o];
+  final queuedRecords = <String, int>{};
+  for (final o in live) {
+    final id = o.recordId;
+    if (id != null) queuedRecords[id] = (queuedRecords[id] ?? 0) + 1;
+  }
+  final ready = <OutboxOp>[];
+  final waiting = <OutboxOp>[];
+  for (final o in live) {
+    final dependsOnQueued = refsOf(o).any(
+      (r) => r != o.recordId && !onServer(r) && (queuedRecords[r] ?? 0) > 0,
+    );
+    (dependsOnQueued ? waiting : ready).add(o);
+  }
+  if (ready.isEmpty && waiting.isNotEmpty) {
+    ready.add(waiting.removeAt(0));
+  }
+  return PendingSplit(
+    ready: ready,
+    waiting: waiting,
+    held: [for (final o in pending) if (reasons.containsKey(o.opId)) o],
+    heldReasons: reasons,
+  );
+}
+
 enum IssueKind { reference, conflict, duplicate, invalid, missing, unknown }
 
 IssueKind issueKind(OutboxOp op) {
