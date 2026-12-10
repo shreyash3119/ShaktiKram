@@ -54,7 +54,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   List<Widget> _content(int tab) {
     switch (tab) {
       case 1:
-        return const [_YourSplits(), _Templates()];
+        return const [_SplitBalance(), _YourSplits(), _Templates()];
       case 2:
         return const [_ExerciseLibrary()];
       case 3:
@@ -699,6 +699,81 @@ class _YourSplits extends ConsumerWidget {
   }
 }
 
+/// Push / Pull / Legs / Core share of the weekly working sets the active split plans, as one proportional bar.
+class _SplitBalance extends ConsumerWidget {
+  const _SplitBalance();
+
+  static const _labels = {
+    MovementGroup.push: 'Push',
+    MovementGroup.pull: 'Pull',
+    MovementGroup.legs: 'Legs',
+    MovementGroup.core: 'Core',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final split = ref.watch(activeSplitProvider).valueOrNull;
+    if (split == null) return const SizedBox.shrink();
+    final balance =
+        ref.watch(splitBalanceProvider(split.versionId)).valueOrNull;
+    final total = balance == null ? 0.0 : plannedWeeklySets(balance);
+    final colors = {
+      MovementGroup.push: p.primary,
+      MovementGroup.pull: p.green,
+      MovementGroup.legs: p.amber,
+      MovementGroup.core: p.link,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: AppCard(
+        key: const Key('split-balance'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CardTitle('Split balance · ${split.name}'),
+            const SizedBox(height: 12),
+            if (balance == null || total <= 0)
+              const MutedText(
+                'Add templates with exercises to the split days to see how its sets are shared.',
+              )
+            else ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  height: 14,
+                  child: Row(
+                    children: [
+                      for (final g in MovementGroup.values)
+                        if (balance[g]! > 0)
+                          Expanded(
+                            flex: (balance[g]! * 100).round().clamp(1, 1 << 30),
+                            child: Container(color: colors[g]),
+                          ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  for (final g in MovementGroup.values)
+                    Text(
+                      '${_labels[g]} ${(balance[g]! / total * 100).round()}% · ${balance[g]!.round()} sets',
+                      style: TextStyle(color: p.muted, fontSize: 13),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Templates extends ConsumerWidget {
   const _Templates();
 
@@ -722,7 +797,9 @@ class _Templates extends ConsumerWidget {
               for (final t in templates)
                 RowItem(
                   title: t.name,
-                  subtitle: 'Version ${t.version}',
+                  subtitle:
+                      ref.watch(templateStatsProvider(t.id)).valueOrNull?.text ??
+                      'Version ${t.version}',
                   chevron: true,
                   onTap:
                       () =>

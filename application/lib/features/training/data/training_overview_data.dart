@@ -77,3 +77,39 @@ final splitBalanceProvider =
 /// Planned working sets in a week of [split] (all movement groups together).
 double plannedWeeklySets(Map<MovementGroup, double> balance) =>
     balance.values.fold(0.0, (a, b) => a + b);
+
+/// What a template amounts to: how many exercises, planned working sets and roughly how long it takes. Time is
+/// estimated as 45 seconds under load per set plus the template's rest between sets (90 seconds when it has none).
+class TemplateStats {
+  const TemplateStats({
+    required this.exercises,
+    required this.workingSets,
+    required this.minutes,
+  });
+  final int exercises;
+  final int workingSets;
+  final int minutes;
+
+  String get text => '$exercises ${exercises == 1 ? 'exercise' : 'exercises'} · '
+      '~$minutes min · $workingSets working sets';
+}
+
+TemplateStats templateStatsOf(List<TemplateExercise> lines) {
+  var sets = 0;
+  var seconds = 0;
+  for (final e in lines) {
+    sets += e.targetSets;
+    seconds += e.targetSets * (45 + (e.restSeconds ?? 90));
+  }
+  return TemplateStats(
+    exercises: lines.length,
+    workingSets: sets,
+    minutes: (seconds / 60 / 5).round() * 5,
+  );
+}
+
+final templateStatsProvider = FutureProvider.family<TemplateStats, String>(
+  (ref, templateVersionId) async => templateStatsOf(
+    await ref.watch(templateExercisesProvider(templateVersionId).future),
+  ),
+);
