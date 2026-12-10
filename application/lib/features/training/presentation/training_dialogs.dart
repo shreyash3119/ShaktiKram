@@ -198,6 +198,9 @@ class _SessionDialog extends ConsumerWidget {
         e.id: e.name,
     };
     final session = detail.session;
+    final records =
+        ref.watch(personalRecordsProvider).valueOrNull?[session.id] ??
+        const <String>{};
     final counted = detail.summary.workingSets > 0;
     final finished = !session.isActive;
 
@@ -205,6 +208,40 @@ class _SessionDialog extends ConsumerWidget {
       final messenger = ScaffoldMessenger.of(screenContext);
       try {
         await ref.read(workoutSessionServiceProvider).reopenSession(sessionId);
+      } on SessionAlreadyActive {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Another workout is in progress. Finish or discard it first.',
+            ),
+          ),
+        );
+        return;
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(saveErrorText(e))));
+        return;
+      }
+      if (context.mounted) Navigator.of(context).pop();
+      if (screenContext.mounted) {
+        await startOrContinueWorkout(screenContext, ref);
+      }
+    }
+
+    Future<void> repeat() async {
+      final messenger = ScaffoldMessenger.of(screenContext);
+      try {
+        await ref.read(workoutSessionServiceProvider).startSessionWith(
+          [
+            for (final e in detail.exercises)
+              if (!e.exercise.isSkipped)
+                PlannedExercise(
+                  e.exercise.exerciseId,
+                  templateExerciseId: e.exercise.templateExerciseId,
+                ),
+          ],
+          name: session.name,
+          templateVersionId: session.templateVersionId,
+        );
       } on SessionAlreadyActive {
         messenger.showSnackBar(
           const SnackBar(
@@ -315,44 +352,123 @@ class _SessionDialog extends ConsumerWidget {
               ),
               Expanded(
                 child: StatBlock(
-                  '${kgText(detail.summary.volumeKg)} kg',
-                  'Volume',
+                  '${detail.summary.workingSets} sets',
+                  'Working sets',
                 ),
               ),
               Expanded(
-                child: StatBlock('${detail.summary.workingSets}', 'Sets'),
+                child: StatBlock(
+                  '${detail.exercises.where((e) => !e.exercise.isSkipped).length}',
+                  'Exercises',
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
           if (detail.exercises.isNotEmpty)
-            RowList([
-              for (final e in detail.exercises)
-                RowItem(
-                  title: names[e.exercise.exerciseId] ?? 'Exercise',
-                  subtitle:
-                      e.exercise.isSkipped
-                          ? 'Skipped'
-                          : (e.sets.isEmpty
-                              ? 'No sets'
-                              : [
-                                for (final s in e.sets)
-                                  if (s.isWorking)
-                                    '${s.weightKg == null ? '–' : kgText(s.weightKg!)}×${s.reps ?? '–'}',
-                              ].join(' · ')),
-                ),
-            ]),
+            for (final e in detail.exercises) ...[
+              Divider(color: p.divider, height: 1),
+              _ExerciseSets(
+                name: names[e.exercise.exerciseId] ?? 'Exercise',
+                detail: e,
+                recordSetIds: records,
+              ),
+            ],
           if (session.postNotes != null && session.postNotes!.isNotEmpty) ...[
             const SizedBox(height: 12),
             MutedText(session.postNotes!),
           ],
           if (finished) ...[
             const SizedBox(height: 16),
+            AppButton.primary('Repeat workout', onPressed: repeat),
+            const SizedBox(height: 12),
             AppButton(
               'Discard workout',
               kind: ButtonKind.danger,
               onPressed: discard,
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One exercise of a finished workout: its name with the number of working sets, then every set as weight x reps (a
+/// record set is tagged PR). Warm-ups are listed in muted text and are not counted.
+class _ExerciseSets extends StatelessWidget {
+  const _ExerciseSets({
+    required this.name,
+    required this.detail,
+    required this.recordSetIds,
+  });
+
+  final String name;
+  final SessionExerciseDetail detail;
+  final Set<String> recordSetIds;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final working = detail.sets.where((s) => s.isWorking && s.completed).toList();
+    final warmups = detail.sets.where((s) => !s.isWorking).toList();
+    String one(LoggedSet s) =>
+        '${s.weightKg == null ? '–' : '${kgText(s.weightKg!)} kg'} × ${s.reps ?? '–'}';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: TextStyle(
+                    color: p.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                detail.exercise.isSkipped
+                    ? 'Skipped'
+                    : '${working.length} working ${working.length == 1 ? 'set' : 'sets'}',
+                style: TextStyle(color: p.muted, fontSize: 14),
+              ),
+            ],
+          ),
+          if (!detail.exercise.isSkipped) ...[
+            const SizedBox(height: 4),
+            Text.rich(
+              TextSpan(
+                children: [
+                  for (var i = 0; i < working.length; i++) ...[
+                    if (i > 0) const TextSpan(text: ', '),
+                    TextSpan(text: one(working[i])),
+                    if (recordSetIds.contains(working[i].id))
+                      TextSpan(
+                        text: ' [PR]',
+                        style: TextStyle(
+                          color: p.green,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                  if (working.isEmpty) const TextSpan(text: 'No sets'),
+                ],
+              ),
+              style: TextStyle(color: p.text, fontSize: 15, height: 1.35),
+            ),
+            if (warmups.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  'Warm-up: ${warmups.map(one).join(', ')}',
+                  style: TextStyle(color: p.muted, fontSize: 13),
+                ),
+              ),
           ],
         ],
       ),

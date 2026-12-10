@@ -1,4 +1,5 @@
 import '../../../core/db/local_store.dart';
+import 'training_metrics.dart';
 import 'training_models.dart';
 import 'workout_calendar.dart';
 
@@ -459,6 +460,34 @@ class TrainingRepository {
       localDate: bestSession.localDate,
       sets: await sets(bestExercise.id),
     );
+  }
+
+  /// Every exercise of every finished workout with its completed working sets: the one read behind personal records
+  /// and "Best" on the Exercises tab.
+  Future<List<ExerciseLog>> completedLog() async {
+    final out = <ExerciseLog>[];
+    for (final s in await sessions()) {
+      if (s.status != 'completed') continue;
+      for (final e in await sessionExercises(s.id)) {
+        if (e.isSkipped) continue;
+        final sets = [
+          for (final x in await this.sets(e.id))
+            if (x.isWorking && x.completed) x,
+        ];
+        if (sets.isNotEmpty) {
+          out.add(
+            ExerciseLog(
+              sessionId: s.id,
+              startedAt: s.startedAt,
+              localDate: s.localDate,
+              exerciseId: e.exerciseId,
+              sets: sets,
+            ),
+          );
+        }
+      }
+    }
+    return out;
   }
 
   /// A session with its exercises, their sets and its totals, in one read (for the history and workout screens).

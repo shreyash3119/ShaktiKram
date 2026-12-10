@@ -5,6 +5,7 @@ import '../../../core/sync/change_writer.dart';
 import '../../../core/sync/sync_status.dart';
 import '../../../core/time/local_stamp.dart';
 import 'training_management_service.dart';
+import 'training_metrics.dart';
 import 'training_models.dart';
 import 'training_repository.dart';
 import 'workout_calendar.dart';
@@ -198,3 +199,19 @@ final workoutCalendarProvider =
       final today = localStampOf(DateTime.now()).localDate;
       return repo.calendarDays('$y-${two(m)}-01', '$y-${two(m)}-${two(last)}', today);
     });
+
+/// Every finished exercise with its working sets (see [TrainingRepository.completedLog]).
+final completedLogProvider = FutureProvider<List<ExerciseLog>>(
+  (ref) => _reload(ref, (r) => r.completedLog()),
+);
+
+/// Record sets by workout id (see [personalRecordSets]).
+final personalRecordsProvider = FutureProvider<Map<String, Set<String>>>(
+  (ref) async =>
+      personalRecordSets(await ref.watch(completedLogProvider.future)),
+);
+
+/// Best working set of each exercise, by exercise id.
+final bestSetsProvider = FutureProvider<Map<String, BestSet>>(
+  (ref) async => bestSets(await ref.watch(completedLogProvider.future)),
+);

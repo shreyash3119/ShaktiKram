@@ -1,3 +1,5 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +16,9 @@ import '../../../core/widgets/tab_slider.dart';
 import '../../../core/widgets/insight_status.dart' show ageText;
 import '../../progress/data/progress_insights.dart';
 import '../../progress/data/progress_providers.dart';
+import '../data/training_metrics.dart';
 import '../data/training_models.dart';
+import '../data/training_overview_data.dart';
 import '../data/training_providers.dart';
 import 'equipment_groups.dart';
 import 'training_dialogs.dart';
@@ -65,8 +69,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         return [
           _TodayCard(onOpenSchedule: () => _goTo(4)),
           const _ThisWeek(),
-          const _ActiveSplit(),
-          const _QuickActions(),
+          const _WeeklyPulse(),
           const _RecentActivity(),
         ];
     }
@@ -232,6 +235,7 @@ class _TodayCard extends ConsumerWidget {
           if (template != null && active == null && !plan.isRest) ...[
             const SizedBox(height: 10),
             Text(template.name, style: TextStyle(color: p.muted, fontSize: 16)),
+            _TargetMuscles(templateVersionId: template.id),
           ],
           if (!plan.hasPlan && active == null) ...[
             const SizedBox(height: 10),
@@ -314,6 +318,9 @@ class _ThisWeek extends ConsumerWidget {
         entries.whereType<ScheduleEntry>().where((e) => !e.isRestDay).toList();
     final doneCount =
         planned.where((e) => states[e.localDate] == _DayState.done).length;
+    final missedCount =
+        planned.where((e) => states[e.localDate] == _DayState.missed).length;
+    final leftCount = planned.length - doneCount - missedCount;
 
     Widget tile(int i) {
       final date = datePlus(monday, i);
@@ -396,19 +403,12 @@ class _ThisWeek extends ConsumerWidget {
               ],
             ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 14,
-            runSpacing: 4,
-            children: [
-              Text('✓ Done', style: TextStyle(color: p.muted, fontSize: 15)),
-              Text('✕ Missed', style: TextStyle(color: p.muted, fontSize: 15)),
-              Text(
-                planned.isEmpty
-                    ? 'Nothing planned yet'
-                    : '$doneCount of ${planned.length} planned done',
-                style: TextStyle(color: p.muted, fontSize: 15),
-              ),
-            ],
+          Text(
+            planned.isEmpty
+                ? 'Nothing planned yet'
+                : '$doneCount done · $missedCount missed · $leftCount of ${planned.length} planned left',
+            key: const Key('week-summary'),
+            style: TextStyle(color: p.muted, fontSize: 15),
           ),
         ],
       ),
@@ -416,65 +416,102 @@ class _ThisWeek extends ConsumerWidget {
   }
 }
 
-class _ActiveSplit extends ConsumerWidget {
-  const _ActiveSplit();
+/// Small pills under the Today title naming the muscles the planned template mainly trains.
+class _TargetMuscles extends ConsumerWidget {
+  const _TargetMuscles({required this.templateVersionId});
+  final String templateVersionId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
-    final split = ref.watch(activeSplitProvider).valueOrNull;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final names =
+        ref.watch(templateTargetMusclesProvider(templateVersionId)).valueOrNull ??
+        const <String>[];
+    if (names.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        key: const Key('target-muscles'),
+        spacing: 8,
+        runSpacing: 6,
         children: [
-          _CardTitle(
-            split == null ? 'Active split' : 'Active split · ${split.name}',
-          ),
-          const SizedBox(height: 10),
-          if (split == null) ...[
-            Text(
-              'You are not following a split yet.',
-              style: TextStyle(color: p.muted, fontSize: 17),
+          for (final n in names)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: p.tile,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(n, style: TextStyle(color: p.text, fontSize: 13)),
             ),
-            const SizedBox(height: 14),
-            AppButton(
-              'Create a split',
-              onPressed: () => showSplitEditor(context),
-            ),
-          ] else
-            RowList([
-              for (final d in split.days)
-                RowItem(
-                  title: 'Day ${d.position} · ${d.isRest ? 'Rest' : d.label}',
-                ),
-            ]),
         ],
       ),
     );
   }
 }
 
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
+/// One row: working sets done this week against what the active split plans, and today's readiness from the check-ins.
+class _WeeklyPulse extends ConsumerWidget {
+  const _WeeklyPulse();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final today = todayDate();
+    final monday = mondayOf(today);
+    final sunday = datePlus(monday, 6);
+    final split = ref.watch(activeSplitProvider).valueOrNull;
+    final log = ref.watch(completedLogProvider).valueOrNull ?? const [];
+    final done = [
+      for (final l in log)
+        if (l.localDate.compareTo(monday) >= 0 && l.localDate.compareTo(sunday) <= 0) l,
+    ].fold<int>(0, (a, l) => a + l.sets.length);
+    final balance =
+        split == null
+            ? null
+            : ref.watch(splitBalanceProvider(split.versionId)).valueOrNull;
+    final target = balance == null ? 0 : plannedWeeklySets(balance).round();
+    final score =
+        ref.watch(dailyBriefingProvider(today)).briefing?.readiness?.wellnessScore;
+    final ({String text, Color color})? badge =
+        score == null
+            ? null
+            : score >= 75
+            ? (text: 'Optimal · Ready to train', color: p.green)
+            : score >= 50
+            ? (text: 'Moderate', color: p.amber)
+            : (text: 'High fatigue', color: p.red);
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      key: const Key('weekly-pulse'),
+      child: Row(
         children: [
-          const _CardTitle('Quick actions'),
-          const SizedBox(height: 14),
-          ButtonPair(
-            AppButton(
-              'New template',
-              onPressed: () => showTemplateEditor(context),
-            ),
-            AppButton(
-              'Add exercise',
-              onPressed: () => showExerciseEditor(context),
+          Expanded(
+            child: Text(
+              target > 0 ? '$done / $target working sets' : '$done working sets',
+              style: TextStyle(
+                color: p.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
+          if (badge != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: badge.color.withAlpha(40),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                badge.text,
+                style: TextStyle(
+                  color: badge.color,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -539,6 +576,8 @@ class _RecentActivity extends ConsumerWidget {
             if (f.counted) f.session,
         ].take(3).toList();
     final snap = ref.watch(sessionSummariesProvider).snapshot;
+    final setsBySession = _workingSetsBySession(ref);
+    final prs = ref.watch(personalRecordsProvider).valueOrNull ?? const {};
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,7 +600,14 @@ class _RecentActivity extends ConsumerWidget {
             )
           else
             RowList([
-              for (final s in counted) _sessionRow(context, s, counted: true),
+              for (final s in counted)
+                _sessionRow(
+                  context,
+                  s,
+                  counted: true,
+                  workingSets: setsBySession[s.id],
+                  prs: prs[s.id]?.length ?? 0,
+                ),
             ]),
         ],
       ),
@@ -569,10 +615,21 @@ class _RecentActivity extends ConsumerWidget {
   }
 }
 
+/// Completed working sets of each finished workout, from the sets on the phone.
+Map<String, int> _workingSetsBySession(WidgetRef ref) {
+  final out = <String, int>{};
+  for (final l in ref.watch(completedLogProvider).valueOrNull ?? const []) {
+    out[l.sessionId] = (out[l.sessionId] ?? 0) + l.sets.length;
+  }
+  return out;
+}
+
 RowItem _sessionRow(
   BuildContext context,
   WorkoutSession s, {
   required bool counted,
+  int? workingSets,
+  int prs = 0,
 }) {
   final seconds =
       s.endedAt == null
@@ -583,7 +640,10 @@ RowItem _sessionRow(
     subtitle: [
       dateText(s.localDate),
       if (counted) minutesText(seconds) else 'No sets logged, not counted',
+      if (counted && workingSets != null) '⚡ $workingSets working sets',
     ].where((t) => t.isNotEmpty).join(' · '),
+    trailing: prs > 0 ? '$prs ${prs == 1 ? 'PR' : 'PRs'}' : null,
+    trailingColor: prs > 0 ? context.pal.green : null,
     chevron: true,
     onTap: () => showSessionDetail(context, s.id),
   );
@@ -1019,11 +1079,11 @@ class _HistoryState extends ConsumerState<_History> {
         ref.watch(finishedSessionsProvider).valueOrNull ??
         const <({WorkoutSession session, bool counted})>[];
     final summaries = ref.watch(sessionSummariesProvider);
-    final rows = [
-      for (final r in summaries.rows)
-        if (r.counts && r.localDate.compareTo(cutoff) >= 0) r,
-    ];
-    final volume = rows.fold<double>(0, (a, r) => a + r.volumeKg);
+    final log = ref.watch(completedLogProvider).valueOrNull ?? const [];
+    final periodSets = [
+      for (final l in log)
+        if (l.localDate.compareTo(cutoff) >= 0) l,
+    ].fold<int>(0, (a, l) => a + l.sets.length);
     final countedDates = {
       for (final r in summaries.rows)
         if (r.counts) r.localDate,
@@ -1035,7 +1095,10 @@ class _HistoryState extends ConsumerState<_History> {
       for (final f in finished)
         if (f.session.localDate.compareTo(cutoff) >= 0) f,
     ];
-    final hasStats = summaries.snapshot.hasData;
+    final workouts = [
+      for (final f in inPeriod)
+        if (f.counted) f,
+    ].length;
 
     Widget divider() => Container(width: 1, height: 56, color: p.divider);
     return Column(
@@ -1047,37 +1110,16 @@ class _HistoryState extends ConsumerState<_History> {
               IntrinsicHeight(
                 child: Row(
                   children: [
-                    Expanded(
-                      child: StatBlock(
-                        hasStats ? '${rows.length}' : '–',
-                        'Workouts',
-                      ),
-                    ),
+                    Expanded(child: StatBlock('$workouts', 'Workouts')),
                     divider(),
                     Expanded(
-                      child: StatBlock(
-                        hasStats ? kgText(volume) : '–',
-                        'Volume (kg)',
-                      ),
+                      child: StatBlock('$periodSets sets', 'Working sets'),
                     ),
                     divider(),
                     Expanded(child: StatBlock('$streak wk', 'Streak')),
                   ],
                 ),
               ),
-              if (!hasStats) ...[
-                const SizedBox(height: 10),
-                _SummaryStatus(
-                  snapshot: summaries.snapshot,
-                  onRefresh:
-                      () =>
-                          ref
-                              .read(
-                                insightProvider(sessionSummarySpec).notifier,
-                              )
-                              .refresh(),
-                ),
-              ],
             ],
           ),
         ),
@@ -1145,6 +1187,29 @@ class _HistoryState extends ConsumerState<_History> {
   }
 }
 
+/// Emerald "2 PRs" badge.
+class _PrBadge extends StatelessWidget {
+  const _PrBadge(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Container(
+      key: const Key('pr-badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: p.green.withAlpha(40),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        '$count ${count == 1 ? 'PR' : 'PRs'}',
+        style: TextStyle(color: p.green, fontSize: 12, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
 class _InfoPill extends StatelessWidget {
   const _InfoPill({required this.icon, required this.text});
   final IconData icon;
@@ -1204,6 +1269,8 @@ class _CountedWorkoutCard extends ConsumerWidget {
       }
     }
     final seconds = detail?.summary.durationSeconds;
+    final prCount =
+        ref.watch(personalRecordsProvider).valueOrNull?[session.id]?.length ?? 0;
     return InkWell(
       key: Key('workout-${session.id}'),
       borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -1230,6 +1297,10 @@ class _CountedWorkoutCard extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (prCount > 0) ...[
+                  _PrBadge(prCount),
+                  const SizedBox(width: 8),
+                ],
                 Text(
                   dateText(session.localDate),
                   style: TextStyle(color: p.muted, fontSize: 15),
@@ -1245,8 +1316,9 @@ class _CountedWorkoutCard extends ConsumerWidget {
                   _InfoPill(icon: Icons.schedule, text: minutesText(seconds)),
                 if (detail != null)
                   _InfoPill(
-                    icon: Icons.fitness_center,
-                    text: '${kgText(detail.summary.volumeKg)} kg',
+                    icon: Icons.bolt,
+                    text:
+                        '${detail.summary.workingSets} working sets',
                   ),
               ],
             ),

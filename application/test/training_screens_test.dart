@@ -95,9 +95,14 @@ void main() {
       expect(find.text('Start empty workout'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('Nothing planned yet'), findsOneWidget);
-      expect(find.text('You are not following a split yet.'), findsOneWidget);
-      expect(find.text('New template'), findsOneWidget);
-      expect(find.text('Add exercise'), findsOneWidget);
+      // The Active split list and the Quick actions card are gone (the Splits and Exercises tabs already have them).
+      expect(find.text('You are not following a split yet.'), findsNothing);
+      expect(find.text('Quick actions'), findsNothing);
+      expect(find.text('New template'), findsNothing);
+      expect(find.text('Add exercise'), findsNothing);
+      // The weekly volume row is one compact card.
+      expect(find.byKey(const Key('weekly-pulse')), findsOneWidget);
+      expect(find.text('0 working sets'), findsOneWidget);
       expect(find.text('Recent activity'), findsOneWidget);
       expect(
         find.text('Finished workouts with logged sets will show up here.'),
