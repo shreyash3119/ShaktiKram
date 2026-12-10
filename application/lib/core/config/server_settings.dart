@@ -130,11 +130,11 @@ Future<ConnectionResult> testDataServer(String url, {http.Client? client}) {
 }
 
 /// Checks that the ShaktiKram reporting service (not just any web server) answers at [url].
-Future<ConnectionResult> testReportServer(String url, {http.Client? client}) {
+Future<ConnectionResult> testReportServer(String url, {http.Client? client}) async {
   final check = AppConfig.checkReportUrl(url);
   final base = check.baseUrl;
-  if (base == null) return Future.value(ConnectionResult(false, check.problem ?? 'Not a valid address.'));
-  return _probe(
+  if (base == null) return ConnectionResult(false, check.problem ?? 'Not a valid address.');
+  final alive = await _probe(
     base.replace(path: '${base.path}/api/v1/health'),
     recognise: (body) {
       try {
@@ -147,4 +147,38 @@ Future<ConnectionResult> testReportServer(String url, {http.Client? client}) {
     wrongService: 'Something answered, but it is not the ShaktiKram reporting service.',
     client: client,
   );
+  if (!alive.ok) return alive;
+  // The service is up. Can it also check sign-ins? (Health says yes even when its Supabase address or key is wrong.)
+  final c = client ?? http.Client();
+  try {
+    final r = await c
+        .get(base.replace(path: '${base.path}/api/v1/health/auth'))
+        .timeout(const Duration(seconds: 8));
+    if (r.statusCode != 200) return alive;
+    final j = jsonDecode(r.body);
+    final status = j is Map ? j['status'] : null;
+    return switch (status) {
+      'key_rejected' => const ConnectionResult(
+        false,
+        'The reporting service is running, but Supabase rejects its key. Fix SUPABASE_PUBLISHABLE_KEY on the laptop and restart it.',
+      ),
+      'unreachable' => const ConnectionResult(
+        false,
+        'The reporting service is running, but cannot reach Supabase. Check SUPABASE_URL on the laptop.',
+      ),
+      'wrong_service' => const ConnectionResult(
+        false,
+        'The reporting service is running, but its SUPABASE_URL does not point at Supabase Auth.',
+      ),
+      'not_configured' => const ConnectionResult(
+        false,
+        'The reporting service is running, but SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is not set on the laptop.',
+      ),
+      _ => alive,
+    };
+  } catch (_) {
+    return alive;
+  } finally {
+    if (client == null) c.close();
+  }
 }

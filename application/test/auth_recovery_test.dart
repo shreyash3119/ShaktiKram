@@ -94,6 +94,18 @@ void main() {
       expect(denied.ok, isFalse);
     });
 
+    test('the reporting service says when it cannot check sign-ins', () async {
+      const url = 'https://laptop.tail1.ts.net:8443';
+      http.Client routed(String authBody) => MockClient((req) async {
+        if (req.url.path.endsWith('/health/auth')) return http.Response(authBody, 200);
+        return http.Response('{"status":"healthy","application":"ShaktiKram API"}', 200);
+      });
+      final bad = await testReportServer(url, client: routed('{"status":"key_rejected"}'));
+      expect(bad.ok, isFalse);
+      expect(bad.message, contains('SUPABASE_PUBLISHABLE_KEY'));
+      expect((await testReportServer(url, client: routed('{"status":"ok"}'))).ok, isTrue);
+    });
+
     test('the data service must be Supabase Auth', () async {
       const url = 'https://laptop.tail1.ts.net';
       expect((await testDataServer(url, client: answer(200, '{"name":"GoTrue","version":"x"}'))).ok, isTrue);

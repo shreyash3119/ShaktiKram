@@ -222,6 +222,48 @@ void main() {
       );
     });
 
+    test('a failed secure handshake is reported as TLS, not as offline', () async {
+      final g = gateway(
+        MockClient((r) async => throw const HandshakeException('bad cert')),
+      );
+      try {
+        await g.summary({'period': 'complete'});
+        fail('should throw');
+      } on ReportError catch (e) {
+        expect(e.kind, ReportErrorKind.tls);
+        expect(e.isOffline, isFalse);
+      }
+    });
+
+    test('a 401 with a reason does not tell the owner to sign out', () async {
+      final g = gateway(
+        MockClient(
+          (r) async => http.Response(
+            '{"detail":"token_rejected: session_not_found"}',
+            401,
+          ),
+        ),
+      );
+      try {
+        await g.summary({'period': 'complete'});
+        fail('should throw');
+      } on ReportError catch (e) {
+        expect(e.kind, ReportErrorKind.unauthorized);
+        expect(e.message, contains('Check sign-in'));
+        expect(e.message, isNot(contains('Sign out')));
+      }
+    });
+
+    test('a laptop key problem (503) is explained as the laptop\'s', () {
+      final e = ReportError.fromResponse(
+        503,
+        '{"detail":"service_misconfigured: Supabase did not accept this service\'s SUPABASE_PUBLISHABLE_KEY"}',
+      );
+      expect(e.kind, ReportErrorKind.serviceUnavailable);
+      expect(e.message, contains('SUPABASE_PUBLISHABLE_KEY'));
+      expect(e.message, contains('sign-in on this phone is fine'));
+    });
+
     test('a slow service is a timeout', () async {
       final g = HttpReportingGateway(
         baseUrl: base,

@@ -245,7 +245,7 @@ class HttpReportingGateway implements ReportingGateway {
     }
     throw const ReportError(
       ReportErrorKind.unauthorized,
-      'The reporting service did not accept this sign-in. Sign out and sign in again.',
+      'The reporting service did not accept this sign-in. Use Settings > Check sign-in, then try again.',
       statusCode: 401,
     );
   }
@@ -288,8 +288,9 @@ class HttpReportingGateway implements ReportingGateway {
       }
 
       throw const ReportError(
-        ReportErrorKind.unreachable,
-        'Could not make a secure connection to the reporting service.',
+        ReportErrorKind.tls,
+        'Could not make a secure connection to the reporting service. '
+        'Check the address in Settings (https and the right port) and that the laptop\'s Tailscale HTTPS is on.',
       );
     } on http.ClientException catch (e) {
       if (kDebugMode) {
@@ -431,12 +432,31 @@ class HttpReportingGateway implements ReportingGateway {
       }
       await sink.flush();
       await sink.close();
-    } catch (_) {
+    } catch (e) {
       try {
         await sink.close();
       } catch (_) {}
       if (await part.exists()) await part.delete();
+      // A break while the file was arriving is not the same as never reaching the service.
+      if (e is TimeoutException ||
+          e is SocketException ||
+          e is http.ClientException) {
+        throw const ReportError(
+          ReportErrorKind.interrupted,
+          'The download was interrupted before it finished, so nothing was saved. Try again.',
+        );
+      }
       rethrow;
+    }
+    final encoded = streamed.headers['content-encoding'];
+    if (encoded == null &&
+        streamed.contentLength != null &&
+        received < streamed.contentLength!) {
+      if (await part.exists()) await part.delete();
+      throw const ReportError(
+        ReportErrorKind.interrupted,
+        'The file arrived incomplete, so nothing was saved. Try again.',
+      );
     }
     if (received == 0) {
       if (await part.exists()) await part.delete();

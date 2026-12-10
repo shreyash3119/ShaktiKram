@@ -33,6 +33,12 @@ enum ReportErrorKind {
 
   /// The file could not be saved or read on this phone.
   fileProblem,
+
+  /// The secure (TLS) connection could not be made: a bad certificate or a wrong address scheme.
+  tls,
+
+  /// The connection broke part-way through a download. Nothing partial is kept.
+  interrupted,
 }
 
 /// An error from the reporting service (FastAPI). Its messages are written for the person using the app.
@@ -63,7 +69,7 @@ class ReportError implements UserFacingError {
       case 401:
         return ReportError(
           ReportErrorKind.unauthorized,
-          'The reporting service did not accept this sign-in. Sign out and sign in again.',
+          _unauthorizedMessage(detail),
           statusCode: status,
         );
       case 403:
@@ -89,9 +95,7 @@ class ReportError implements UserFacingError {
       case 503:
         return ReportError(
           ReportErrorKind.serviceUnavailable,
-          detail == null
-              ? 'The reporting service is not ready yet.'
-              : 'The reporting service is not ready: $detail',
+          _unavailableMessage(detail),
           statusCode: status,
         );
       default:
@@ -101,6 +105,37 @@ class ReportError implements UserFacingError {
           statusCode: status,
         );
     }
+  }
+
+  /// 401. The reporting service now says why (`token_rejected: <code>`). Signing out is only the last resort: a
+  /// stale token is refreshed by the app, and a refused session can often be renewed with Check sign-in.
+  static String _unauthorizedMessage(String? detail) {
+    if (detail == null || detail == 'Sign in required') {
+      return 'The reporting service did not receive a sign-in. Open Settings and use Check sign-in, then try again.';
+    }
+    if (detail.contains('session_not_found')) {
+      return 'Supabase no longer recognises this sign-in session. Use Settings > Check sign-in; if that fails, sign in again.';
+    }
+    if (detail.contains('token_rejected')) {
+      return 'The reporting service could not accept this sign-in (${detail.replaceFirst('token_rejected: ', '')}). '
+          'Use Settings > Check sign-in, then try again.';
+    }
+    return 'The reporting service did not accept this sign-in. Use Settings > Check sign-in, then try again.';
+  }
+
+  /// 503. These come from the laptop's own setup, not from the phone, so say that.
+  static String _unavailableMessage(String? detail) {
+    if (detail == null) return 'The reporting service is not ready yet.';
+    if (detail.startsWith('service_misconfigured')) {
+      return 'The reporting service on the laptop cannot check sign-ins: its Supabase address or key is wrong. '
+          'Fix SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the reporting service settings and restart it. '
+          'Your sign-in on this phone is fine.';
+    }
+    if (detail.startsWith('auth_unreachable')) {
+      return 'The reporting service on the laptop cannot reach Supabase to check your sign-in. '
+          'Check that Supabase is running on the laptop.';
+    }
+    return 'The reporting service is not ready: $detail';
   }
 
   /// The text FastAPI put in `detail`, or null.
