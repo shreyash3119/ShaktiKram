@@ -23,3 +23,30 @@ mobile_web/.dart_tool/
 
 backups/
 *.dump
+
+# ========================================
+# Private database backups and utilities
+# ========================================
+
+/private_db/
+
+# Private environment configurations
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Database backup files
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# Database credentials
+.pgpass
+pgpass.conf
