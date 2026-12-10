@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.auth import check_auth_backend
 from app.database.connection import check_database_connection
 
 
@@ -13,6 +14,12 @@ def health_check():
         "status": "healthy",
         "application": "ShaktiKram API"
     }
+
+
+@router.get("/health/auth")
+async def auth_health_check():
+    """Whether this service can verify the app's sign-in with Supabase (no secrets in the answer)."""
+    return await check_auth_backend()
 
 
 @router.get("/health/database")
