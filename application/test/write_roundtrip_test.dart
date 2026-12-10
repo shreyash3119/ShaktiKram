@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaktikram/core/auth/session_controller.dart';
+import 'package:shaktikram/core/db/local_store.dart';
 import 'package:shaktikram/core/db/sync_models.dart';
 import 'package:shaktikram/core/sync/sync_check.dart';
 import 'package:shaktikram/core/sync/sync_engine.dart';
@@ -394,6 +395,32 @@ void main() {
         expect(steps.last.detail, 'No connection to the server.');
       },
     );
+
+    test('an old refused change of another record does not fail the check or get touched', () async {
+      final c = await start();
+      final store = c.read(localStoreProvider);
+      const other = '00000000-0000-4000-8000-0000000000f1';
+      final op = await store.saveLocal(
+        OutboxOp(
+          opId: 'old-1',
+          entity: 'sets',
+          action: 'upsert',
+          recordId: other,
+          clientUpdatedAt: DateTime.utc(2026, 12, 1),
+          payload: {'id': other, 'session_exercise_id': '00000000-0000-4000-8000-0000000000f2'},
+        ),
+      );
+      await store.recordResult(
+        op,
+        const OpResult(opId: 'old-1', result: 'rejected', errorCode: 'reference_missing', message: 'fk'),
+      );
+      final steps = await c.read(syncCheckProvider).run();
+      expect(steps.every((s) => s.passed), isTrue, reason: steps.map((s) => s.detail).join(' | '));
+      final issue = (await store.issues()).single;
+      expect(issue.opId, 'old-1');
+      expect(await store.issueDetail('old-1'), isNotNull);
+      expect((await store.get('sets', other))!['session_exercise_id'], isNotNull);
+    });
 
     test(
       'a server that refuses the record is reported with its reason',

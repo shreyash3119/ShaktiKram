@@ -283,8 +283,15 @@ class _UnsyncedNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(syncStatusProvider.select((s) => s.pendingCount));
-    if (pending == 0) return const SizedBox.shrink();
+    // Refused and conflicting changes are not in pending (held ones are), so the two never overlap.
+    final refused = ref.watch(syncStatusProvider.select((s) => s.issueCount));
+    if (pending == 0 && refused == 0) return const SizedBox.shrink();
     final p = context.pal;
+    String n(int c, String one, String many) => '$c ${c == 1 ? one : many}';
+    final parts = [
+      if (pending > 0) '${n(pending, 'change', 'changes')} not synced yet',
+      if (refused > 0) '${n(refused, 'change', 'changes')} the server did not accept',
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 6),
       child: AppCard(
@@ -292,7 +299,7 @@ class _UnsyncedNotice extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '$pending ${pending == 1 ? 'change' : 'changes'} on this phone ${pending == 1 ? 'has' : 'have'} not synced yet',
+              'On this phone: ${parts.join(' and ')}',
               style: TextStyle(
                 color: p.amber,
                 fontSize: 14,
@@ -301,7 +308,8 @@ class _UnsyncedNotice extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             const MutedText(
-              'Reports are calculated on the server, so they do not include these changes until they sync.',
+              'Reports and server exports are calculated on the server, so they do not include these changes. '
+              'Refused changes stay on the phone until you settle them in Settings > Sync issues.',
               size: 13,
             ),
             const SizedBox(height: 6),

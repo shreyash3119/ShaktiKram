@@ -923,13 +923,48 @@ class SqfliteLocalStore implements LocalStore {
 
   @override
   Future<String?> backupDatabase() async {
-    try {
-      await _db.rawQuery('PRAGMA wal_checkpoint(FULL)');
-    } catch (_) {}
     final dir = await getTemporaryDirectory();
     final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(RegExp(r'[^0-9]'), '').substring(0, 14);
     final target = p.join(dir.path, 'shaktikram-phone-database-$stamp.db');
-    await File(_db.path).copy(target);
+    final file = File(target);
+    if (await file.exists()) await file.delete();
+    // 1. VACUUM INTO writes one consistent file that already includes anything still in the write-ahead log.
+    var made = false;
+    try {
+      await _db.execute("VACUUM INTO '${target.replaceAll("'", "''")}'");
+      made = true;
+    } catch (_) {
+      // Older SQLite: fall back to flushing the log and copying the files (below).
+    }
+    if (!made) {
+      try {
+        await _db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+      } catch (_) {}
+      await File(_db.path).copy(target);
+      final wal = File('${_db.path}-wal');
+      if (await wal.exists() && await wal.length() > 0) {
+        await wal.copy('$target-wal');
+      }
+    }
+    // 2. Prove the copy: open it on its own, check its integrity and that it holds as many records and changes.
+    Database? copy;
+    try {
+      copy = await openDatabase(target, readOnly: false, singleInstance: false);
+      final check = await copy.rawQuery('PRAGMA integrity_check');
+      final ok = check.length == 1 && check.first.values.first == 'ok';
+      final rec = Sqflite.firstIntValue(await copy.rawQuery('SELECT COUNT(*) FROM records')) ?? -1;
+      final ops = Sqflite.firstIntValue(await copy.rawQuery('SELECT COUNT(*) FROM outbox')) ?? -1;
+      final liveRec = Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM records')) ?? -2;
+      final liveOps = Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM outbox')) ?? -2;
+      if (!ok || rec != liveRec || ops != liveOps) {
+        throw StateError('The database copy did not match the live database.');
+      }
+    } finally {
+      await copy?.close();
+    }
+    // The copy is complete on its own; a leftover -wal from the fallback has been merged by opening it.
+    final leftover = File('$target-wal');
+    if (await leftover.exists() && await leftover.length() == 0) await leftover.delete();
     return target;
   }
 }

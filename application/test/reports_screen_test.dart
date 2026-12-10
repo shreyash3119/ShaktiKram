@@ -357,7 +357,7 @@ void main() {
     );
     await _open(tester, s, 'Reports');
     expect(
-      find.text('3 changes on this phone have not synced yet'),
+      find.text('On this phone: 3 changes not synced yet'),
       findsOneWidget,
     );
     expect(find.textContaining('do not include these changes'), findsOneWidget);
@@ -366,7 +366,7 @@ void main() {
   testWidgets('no notice when everything is synced', (tester) async {
     final s = _Setup();
     await _open(tester, s, 'Reports');
-    expect(find.textContaining('have not synced yet'), findsNothing);
+    expect(find.textContaining('not synced yet'), findsNothing);
   });
 
   testWidgets(

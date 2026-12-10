@@ -46,7 +46,8 @@ class _SyncCheckCardState extends ConsumerState<SyncCheckCard> {
       children: [
         Text(
           'Creates a meal called "SYNC CHECK ...", edits it, then deletes it, checking each step with the server. '
-          'Run it only against a development Supabase project.',
+          'It only touches its own test meal and never other records or refused changes. '
+          'Run it only on an emulator or test phone with a development Supabase project, never on the phone that holds your real data.',
           style: TextStyle(color: p.muted, fontSize: 14),
         ),
         const SizedBox(height: 12),

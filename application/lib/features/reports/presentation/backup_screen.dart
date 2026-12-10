@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/backend/reporting_gateway.dart';
 import '../../../core/db/export_log.dart';
+import '../../../core/db/local_store.dart';
+import '../../../core/sync/sync_status.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
@@ -28,6 +31,32 @@ class BackupScreen extends ConsumerStatefulWidget {
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   BackupKind? _busy;
   double? _progress;
+  bool _copying = false;
+  String? _copyMessage;
+
+  Future<void> _phoneCopy() async {
+    setState(() {
+      _copying = true;
+      _copyMessage = null;
+    });
+    String message;
+    try {
+      final path = await ref.read(localStoreProvider).backupDatabase();
+      if (path == null) {
+        message = 'This build cannot save a database copy.';
+      } else {
+        message = 'The copy was made and checked. Nothing on the phone was changed.';
+        await Share.shareXFiles([XFile(path)], text: 'ShaktiKram phone database copy');
+      }
+    } catch (_) {
+      message = 'The copy could not be made or did not pass the check. Nothing on the phone was changed.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _copying = false;
+      _copyMessage = message;
+    });
+  }
   String? _error;
   ExportLogEntry? _done;
   bool _includeMedia = false;
@@ -117,6 +146,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   'Backups are never made automatically. This date only covers backups made with this app on this phone; it does not know about backups made elsewhere.',
                   size: 13,
                 ),
+                const SizedBox(height: 6),
+                const MutedText(
+                  'This backup is made by the reporting service from what the server holds. '
+                  'It does not contain changes that are still only on this phone. '
+                  'For a complete copy of this phone, use "Phone database copy" below.',
+                  size: 13,
+                ),
+                const _UnsyncedBackupWarning(),
                 const SizedBox(height: 12),
                 if (!configured)
                   const MutedText(
@@ -142,6 +179,27 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   ),
                 ],
                 if (_busy == BackupKind.fullZip) _progressBlock(),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TitledCard(
+              title: 'Phone database copy',
+              children: [
+                const MutedText(
+                  'A copy of everything stored on this phone, including changes not yet synced and changes the server '
+                  'refused. It is checked after it is made. Choose where to keep it (Drive, Downloads, another device) '
+                  'in the share sheet. It works without the laptop.',
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  _copying ? 'Making the copy…' : 'Save a phone database copy',
+                  key: const Key('phone-copy'),
+                  onPressed: _copying ? null : _phoneCopy,
+                ),
+                if (_copyMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_copyMessage!, style: TextStyle(color: p.muted, fontSize: 13)),
+                ],
               ],
             ),
             const SizedBox(height: 16),
@@ -327,6 +385,31 @@ class _ValidationResult extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Reminds that the server-made backup leaves out what is only on this phone.
+class _UnsyncedBackupWarning extends ConsumerWidget {
+  const _UnsyncedBackupWarning();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pending = ref.watch(syncStatusProvider.select((s) => s.pendingCount));
+    final refused = ref.watch(syncStatusProvider.select((s) => s.issueCount));
+    if (pending == 0 && refused == 0) return const SizedBox.shrink();
+    final parts = [
+      if (pending > 0) '$pending not synced yet',
+      if (refused > 0) '$refused refused or in conflict',
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        'Not in this backup: ${parts.join(', ')}.',
+        key: const Key('backup-unsynced'),
+        style: TextStyle(color: context.pal.amber, fontSize: 13, fontWeight: FontWeight.w700),
       ),
     );
   }
