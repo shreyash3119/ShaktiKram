@@ -493,6 +493,22 @@ class TrainingRepository {
     return out;
   }
 
+  /// Like [completedLog], but with EVERY completed set (warm-ups included), for the Progress charts.
+  Future<List<ExerciseLog>> fullLog() async {
+    final out = <ExerciseLog>[];
+    for (final s in await sessions()) {
+      if (s.status != 'completed') continue;
+      for (final e in await sessionExercises(s.id)) {
+        if (e.isSkipped) continue;
+        final sets = [for (final x in await this.sets(e.id)) if (x.completed) x];
+        if (sets.isNotEmpty) {
+          out.add(ExerciseLog(sessionId: s.id, startedAt: s.startedAt, localDate: s.localDate, exerciseId: e.exerciseId, sets: sets));
+        }
+      }
+    }
+    return out;
+  }
+
   /// A session with its exercises, their sets and its totals, in one read (for the history and workout screens).
   Future<SessionDetail?> sessionDetail(String sessionId) async {
     final s = await session(sessionId);

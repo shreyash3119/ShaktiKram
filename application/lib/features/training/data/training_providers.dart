@@ -205,6 +205,11 @@ final completedLogProvider = FutureProvider<List<ExerciseLog>>(
   (ref) => _reload(ref, (r) => r.completedLog()),
 );
 
+/// Every finished exercise with ALL its completed sets (see [TrainingRepository.fullLog]).
+final fullLogProvider = FutureProvider<List<ExerciseLog>>(
+  (ref) => _reload(ref, (r) => r.fullLog()),
+);
+
 /// Record sets by workout id (see [personalRecordSets]).
 final personalRecordsProvider = FutureProvider<Map<String, Set<String>>>(
   (ref) async =>

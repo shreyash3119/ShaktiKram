@@ -666,6 +666,7 @@ class LifestyleService {
     double? caloriesKcal,
     int? waterMl,
     int? stepTarget,
+    Map<String, MuscleTarget>? muscleTargets,
     String? reason,
   }) async {
     _positive('Protein', proteinG);
@@ -678,12 +679,14 @@ class LifestyleService {
     final calories = caloriesKcal ?? current?.caloriesKcal;
     final water = waterMl ?? current?.waterMl;
     final steps = stepTarget ?? current?.stepTarget;
+    final muscles = muscleTargets ?? current?.muscleTargets ?? const <String, MuscleTarget>{};
     return writer.newVersion('personal_targets', {
       'entity_id': current?.entityId ?? newUuidV7(),
       if (protein != null) 'protein_g': protein,
       if (calories != null) 'calories_kcal': calories,
       if (water != null) 'water_ml': water,
       if (steps != null) 'step_target': steps,
+      if (muscles.isNotEmpty) 'muscle_targets': {for (final e in muscles.entries) e.key: e.value.toJson()},
     }, reason: reason);
   }
 }

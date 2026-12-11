@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Typed views over the Lifestyle records the screens use. Each `fromRecord` reads a server-shaped row (the maps the
 /// local store holds). Numbers may arrive as numbers or as text, so they are read defensively.
 library;
@@ -591,6 +593,7 @@ class PersonalTargets {
     this.caloriesKcal,
     this.waterMl,
     this.stepTarget,
+    this.muscleTargets = const {},
   });
 
   final String id;
@@ -601,6 +604,9 @@ class PersonalTargets {
   final int? waterMl;
   final int? stepTarget;
 
+  /// Saved 4-week set targets and modes by body-map group id (empty: the built-in defaults apply).
+  final Map<String, MuscleTarget> muscleTargets;
+
   factory PersonalTargets.fromRecord(Map<String, dynamic> r) => PersonalTargets(
     id: r['id'] as String,
     entityId: r['entity_id'] as String,
@@ -609,7 +615,55 @@ class PersonalTargets {
     caloriesKcal: _double(r['calories_kcal']),
     waterMl: _int(r['water_ml']),
     stepTarget: _int(r['step_target']),
+    muscleTargets: MuscleTarget.mapFrom(r['muscle_targets']),
   );
+}
+
+/// How a muscle group is treated on the Muscles screen.
+enum MuscleMode {
+  normal('normal', 'Normal'),
+  priority('priority', 'Priority'),
+  notAGoal('not_a_goal', 'Not a goal');
+
+  const MuscleMode(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static MuscleMode of(Object? w) => values.firstWhere((m) => m.wire == w, orElse: () => normal);
+}
+
+/// A body-map group's 4-week effective-set target and mode.
+class MuscleTarget {
+  const MuscleTarget(this.min, this.max, this.mode);
+  final double min;
+  final double max;
+  final MuscleMode mode;
+
+  Map<String, Object?> toJson() => {'min': min, 'max': max, 'mode': mode.wire};
+
+  /// Reads the stored value (a map, or the JSON text of one). Anything unreadable gives an empty map.
+  static Map<String, MuscleTarget> mapFrom(Object? raw) {
+    Object? v = raw;
+    if (v is String) {
+      try {
+        v = jsonDecode(v);
+      } catch (_) {
+        return const {};
+      }
+    }
+    if (v is! Map) return const {};
+    final out = <String, MuscleTarget>{};
+    v.forEach((k, e) {
+      if (e is Map) {
+        final lo = (e['min'] as num?)?.toDouble();
+        final hi = (e['max'] as num?)?.toDouble();
+        if (lo != null && hi != null && lo >= 0 && hi >= lo) {
+          out['$k'] = MuscleTarget(lo, hi, MuscleMode.of(e['mode']));
+        }
+      }
+    });
+    return out;
+  }
 }
 
 /// What one day looks like, worked out from the records held on the phone. Display only: nothing here is a

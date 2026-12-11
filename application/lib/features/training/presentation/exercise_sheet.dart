@@ -193,6 +193,7 @@ class _ExerciseSheetBodyState extends ConsumerState<_ExerciseSheetBody> {
           trailing: Icon(Icons.chevron_right, color: p.muted),
           onTap: () {
             ref.read(strengthFocusProvider.notifier).state = exercise.id;
+            ref.read(progressTabRequestProvider.notifier).state = 1;
             Navigator.of(context).pop();
             GoRouter.of(widget.screenContext).go(AppRoutes.progress);
           },

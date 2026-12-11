@@ -25,7 +25,7 @@ Supabase REST under row level security. Record classes follow `docs/TECHNICAL_CO
 | `supplement_logs` | append_only | Event. Outcome taken, missed or skipped. |
 | `meals`, `meal_ingredients`, `meal_components` | editable | Library. Nutrition is optional. |
 | `meal_plan_entries` | editable | `replaced` needs `replaced_by_meal_id`. |
-| `personal_targets` | versioned | `new_version` only. One set of targets: protein, calories, water, steps. |
+| `personal_targets` | versioned | `new_version` only. One set of targets: protein, calories, water, steps, and `muscle_targets` (jsonb, per body-map group min/max sets and mode). |
 | `water_logs` | append_only | Event. |
 
 ## Views (REST: `GET /rest/v1/<view>`)

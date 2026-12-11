@@ -26,30 +26,25 @@ Future<void> _pill(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('an empty phone shows empty states, not sample numbers', (
-    tester,
-  ) async {
+  testWidgets('an empty phone shows empty states, not sample numbers', (tester) async {
     final h = Harness.ready();
 
     await _open(tester, h);
 
-    // Overview: four tiles and two cards, all empty.
-    expect(find.text('None yet'), findsOneWidget);
-    expect(find.text('Log two sessions of an exercise to see a trend.'), findsOneWidget);
-    expect(find.text('No counted working sets yet.'), findsOneWidget);
-    expect(find.text('Calculated by the server. Not medical advice.'), findsOneWidget);
+    expect(find.byKey(const Key('strength-change')), findsOneWidget);
+    expect(find.textContaining('Log a lift in at least two workouts'), findsOneWidget);
+    expect(find.text('Log a few workouts to see which regions you train.'), findsOneWidget);
+    expect(find.textContaining('Set a weight goal with a target date'), findsOneWidget);
 
     await _pill(tester, 'Strength');
-    expect(find.text('No data'), findsNWidgets(2));
-    expect(find.text('No records'), findsOneWidget);
-    expect(find.text('Nothing to show yet'), findsOneWidget);
-    expect(find.text('Estimates are from your records, not direct measurements.'), findsOneWidget);
+    expect(find.text('Finish a workout to see how an exercise is progressing.'), findsOneWidget);
+    expect(find.text('PR history'), findsOneWidget);
 
     await _pill(tester, 'Goals');
+    expect(find.text('Set a weight goal and log your weight to see where you are heading.'), findsOneWidget);
     expect(find.text('No goals yet. Create one to track it here.'), findsOneWidget);
     expect(find.text('New goal'), findsOneWidget);
     expect(find.text('Archived goals (0)'), findsOneWidget);
-    expect(find.text('None yet. Open a goal to add one.'), findsOneWidget);
   });
 
   testWidgets('Body and Muscles show their empty states and actions', (tester) async {
@@ -57,19 +52,19 @@ void main() {
     await _open(tester, h);
 
     await _pill(tester, 'Body');
-    expect(find.text('Log your weight on at least two days to see a line.'), findsOneWidget);
-    expect(find.text('Log weight'), findsOneWidget);
+    expect(find.text('Log your weight on at least two days to see a chart.'), findsOneWidget);
+    expect(find.byKey(const Key('progress-log-weight')), findsOneWidget);
+    expect(find.byKey(const Key('measure-body-fat')), findsOneWidget);
     expect(find.text('Add in Lifestyle'), findsOneWidget);
 
     await _pill(tester, 'Muscles');
+    expect(find.byKey(const Key('muscle-map')), findsOneWidget);
+    expect(find.byKey(const Key('muscle-gaps')), findsOneWidget);
     expect(find.text('Your ratings'), findsOneWidget);
     expect(find.text('Rate your muscles'), findsOneWidget);
-    expect(find.text('No counted sets yet.'), findsOneWidget);
-    expect(find.text('Darker bar = more direct sets.'), findsOneWidget);
-    expect(find.text('Muscles with little direct work'), findsOneWidget);
   });
 
-  testWidgets('a logged weight shows on the Overview tile and the Body tab', (tester) async {
+  testWidgets('a logged weight shows on the Body tab', (tester) async {
     final h = Harness.ready();
     await h.local.applyPulled([
       pulled('body_measurements', 1, {
@@ -83,11 +78,9 @@ void main() {
       }),
     ], 1);
     await _open(tester, h);
-    expect(find.descendant(of: find.byKey(const Key('tile-weight')), matching: find.text('78 kg')), findsOneWidget);
 
     await _pill(tester, 'Body');
-    expect(find.byKey(const Key('body-weight-value')), findsOneWidget);
-    expect(find.text('Body weight · Nov 10'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('body-weight-value')), matching: find.text('78.0 kg')), findsOneWidget);
     expect(find.byKey(const Key('body-weight-row')), findsOneWidget);
   });
 
@@ -135,10 +128,7 @@ void main() {
         },
       ];
       await _open(tester, h);
-      expect(find.descendant(of: find.byKey(const Key('tile-record')), matching: find.text('85 kg')), findsOneWidget);
-
       await _pill(tester, 'Strength');
-      expect(find.text('1 record'), findsOneWidget);
       expect(find.textContaining('Heaviest weight'), findsWidgets);
 
       await _pill(tester, 'Goals');
