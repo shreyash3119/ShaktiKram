@@ -22,6 +22,7 @@ import '../data/training_overview_data.dart';
 import '../data/training_providers.dart';
 import 'equipment_groups.dart';
 import 'exercise_sheet.dart';
+import 'schedule_header.dart';
 import 'training_dialogs.dart';
 import 'training_format.dart';
 import 'training_management_screens.dart';
@@ -63,7 +64,8 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
       case 4:
         return [
           const _ScheduleWeekCard(),
-          _ScheduleSplitBanner(onOpenSplits: () => _goTo(1)),
+          const MissedDaysPrompt(),
+          ScheduleHeaderCard(onOpenSplits: () => _goTo(1)),
           _ScheduleDays(onOpenSplits: () => _goTo(1)),
         ];
       default:
@@ -1674,98 +1676,6 @@ class _ScheduleWeekCard extends ConsumerWidget {
 }
 
 /// Without an active split: a prompt to activate one. With one: the split's name and a button to plan the next 4 weeks.
-class _ScheduleSplitBanner extends ConsumerWidget {
-  const _ScheduleSplitBanner({required this.onOpenSplits});
-  final VoidCallback onOpenSplits;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final split = ref.watch(activeSplitProvider).valueOrNull;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: p.divider),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  split == null ? 'No split active' : 'Following ${split.name}',
-                  style: TextStyle(
-                    color: p.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  split == null
-                      ? 'Activate one to plan your week.'
-                      : 'Fill the next 4 weeks from it.',
-                  style: TextStyle(color: p.muted, fontSize: 16),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Material(
-            color: p.primary,
-            shape: const StadiumBorder(),
-            child: InkWell(
-              key: const Key('schedule-split-action'),
-              customBorder: const StadiumBorder(),
-              onTap:
-                  split == null
-                      ? onOpenSplits
-                      : () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        try {
-                          final n = await ref
-                              .read(trainingManagementServiceProvider)
-                              .planFromSplit(split, todayDate(), 28);
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                n == 0
-                                    ? 'Those days are already planned.'
-                                    : 'Planned $n days. Days that already had a plan were left alone.',
-                              ),
-                            ),
-                          );
-                        } catch (e) {
-                          messenger.showSnackBar(
-                            SnackBar(content: Text(saveErrorText(e))),
-                          );
-                        }
-                      },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 22,
-                  vertical: 16,
-                ),
-                child: Text(
-                  split == null ? 'Activate' : 'Plan 4 weeks',
-                  style: TextStyle(
-                    color: p.onPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// This week, one row per day. Past days are dimmed; today has a button to log the workout. Tap a day to plan it.
 class _ScheduleDays extends ConsumerWidget {
   const _ScheduleDays({required this.onOpenSplits});

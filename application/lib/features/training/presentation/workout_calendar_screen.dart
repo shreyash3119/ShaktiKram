@@ -6,7 +6,11 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/section_widgets.dart';
+import '../../lifestyle/data/lifestyle_models.dart';
+import '../../lifestyle/data/lifestyle_providers.dart';
 import '../data/training_management_service.dart';
+import '../data/training_metrics.dart';
+import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import '../data/workout_calendar.dart';
 import 'training_format.dart';
@@ -85,9 +89,43 @@ Future<void> openWorkoutForDate(BuildContext context, WidgetRef ref, String date
   }
 }
 
-/// Monthly view of workout history: green where a workout was recorded, red where a planned workout has no record,
-/// blank for skipped, rest and unplanned days. It only shows history and picks a date; logging happens in the
-/// existing workout screen.
+const _emerald = Color(0xFF10B981);
+const _coral = Color(0xFFEF4444);
+const _blue = Color(0xFF3B82F6);
+const _sleepGoalSeconds = 7 * 3600;
+
+/// The goals met on each past day of a month (`YYYY-MM-DD` to the icons to show), from the data on the phone.
+/// Water and steps use the saved targets; sleep uses 7 hours. A heart-rate icon is not shown: the phone holds no
+/// heart-rate zone data to compare against.
+final calendarGoalsProvider = FutureProvider.family<Map<String, Set<String>>, String>((ref, month) async {
+  final y = int.parse(month.substring(0, 4));
+  final m = int.parse(month.substring(5, 7));
+  final today = todayDate();
+  final targets = await ref.watch(targetsProvider.future);
+  final out = <String, Set<String>>{};
+  final last = DateTime(y, m + 1, 0).day;
+  for (var d = 1; d <= last; d++) {
+    final date = _key(y, m, d);
+    if (date.compareTo(today) > 0) break;
+    final s = await ref.watch(daySummaryProvider(date).future);
+    final goals = <String>{
+      if (targets?.waterMl != null && targets!.waterMl! > 0 && s.waterMl >= targets.waterMl!) 'water',
+      if (targets?.stepTarget != null && targets!.stepTarget! > 0 && (s.steps?.steps ?? 0) >= targets.stepTarget!) 'steps',
+      if (s.sleepSeconds >= _sleepGoalSeconds) 'sleep',
+    };
+    if (goals.isNotEmpty) out[date] = goals;
+  }
+  return out;
+});
+
+String _hm(int seconds) {
+  final h = seconds ~/ 3600;
+  final m = (seconds % 3600) ~/ 60;
+  return h > 0 ? '${h}h ${m}m' : '${m}m';
+}
+
+/// Monthly view of workout history. Tap a day for its details (and to log or edit its workout); long-press a red day
+/// to mark it as skipped.
 class WorkoutCalendarScreen extends ConsumerStatefulWidget {
   const WorkoutCalendarScreen({super.key});
 
@@ -98,7 +136,6 @@ class WorkoutCalendarScreen extends ConsumerStatefulWidget {
 class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
   late int _year;
   late int _month;
-  String? _selected;
 
   @override
   void initState() {
@@ -155,6 +192,8 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
     final today = todayDate();
     final monthKey = '$_year-${_two(_month)}';
     final days = ref.watch(workoutCalendarProvider(monthKey)).valueOrNull ?? const <String, WorkoutCalendarDay>{};
+    final goals = ref.watch(calendarGoalsProvider(monthKey)).valueOrNull ?? const <String, Set<String>>{};
+    final labels = ref.watch(splitDayLabelsProvider).valueOrNull ?? const <String, String>{};
     final first = DateTime(_year, _month, 1);
     final count = DateTime(_year, _month + 1, 0).day;
     final lead = first.weekday - 1; // Monday first
@@ -164,35 +203,41 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
     }
     for (var d = 1; d <= count; d++) {
       final date = _key(_year, _month, d);
-      final status = days[date]?.status;
+      final day = days[date];
       cells.add(_DayCell(
         date: date,
         day: d,
-        status: status,
+        status: day?.status,
+        label: labels[day?.entry?.splitDayId],
+        goals: goals[date] ?? const {},
         isToday: date == today,
-        isSelected: date == _selected,
-        isFuture: date.compareTo(today) > 0,
-        onTap: () {
-          setState(() => _selected = date);
-          openWorkoutForDate(context, ref, date);
-        },
-        onLongPress: () => _longPress(date, status),
+        onTap: () => showDayTelemetry(context, ref, date),
+        onLongPress: () => _longPress(date, day?.status),
       ));
     }
     while (cells.length % 7 != 0) {
       cells.add(const SizedBox());
     }
+    final line = BorderSide(color: p.divider, width: 1);
     final rows = <Widget>[];
     for (var r = 0; r < cells.length; r += 7) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+      rows.add(IntrinsicHeight(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var c = 0; c < 7; c++)
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: AspectRatio(aspectRatio: 1, child: cells[r + c]),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: r == 0 ? line : BorderSide.none,
+                      left: c == 0 ? line : BorderSide.none,
+                      right: line,
+                      bottom: line,
+                    ),
+                  ),
+                  child: cells[r + c],
                 ),
               ),
           ],
@@ -202,7 +247,7 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
 
     return ScreenFrame(
       title: 'Workout calendar',
-      subtitle: 'Tap a day to log or edit',
+      subtitle: 'Tap a day for its details',
       leading: HeaderIconButton(
         key: const Key('calendar-back'),
         icon: Icons.chevron_left,
@@ -216,7 +261,12 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
         },
       ),
       children: [
-        AppCard(
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF111827),
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Column(
             children: [
               Row(
@@ -232,7 +282,7 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
                       '${_fullMonths[_month - 1]} $_year',
                       key: const Key('calendar-month'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: p.text, fontSize: 19, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w800),
                     ),
                   ),
                   IconButton(
@@ -243,7 +293,7 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   for (final w in weekdayNames)
@@ -251,21 +301,22 @@ class _WorkoutCalendarScreenState extends ConsumerState<WorkoutCalendarScreen> {
                       child: Text(
                         w,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: p.muted, fontSize: 11, fontWeight: FontWeight.w600),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               ...rows,
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 16,
+              const SizedBox(height: 12),
+              const Wrap(
+                spacing: 14,
                 runSpacing: 6,
                 children: [
-                  _Legend(color: p.green, label: 'Completed'),
-                  _Legend(color: p.red, label: 'Missing workout log'),
-                  _Legend(color: p.faint, label: 'Skipped or rest', hollow: true),
+                  _Legend(color: _emerald, label: 'Completed'),
+                  _Legend(color: _coral, label: 'Missed'),
+                  _Legend(color: _blue, label: 'Upcoming', hollow: true),
+                  _Legend(color: Color(0xFF64748B), label: 'Skipped / rest'),
                 ],
               ),
             ],
@@ -282,9 +333,9 @@ class _DayCell extends StatelessWidget {
     required this.date,
     required this.day,
     required this.status,
+    required this.label,
+    required this.goals,
     required this.isToday,
-    required this.isSelected,
-    required this.isFuture,
     required this.onTap,
     required this.onLongPress,
   });
@@ -292,51 +343,90 @@ class _DayCell extends StatelessWidget {
   final String date;
   final int day;
   final WorkoutDayStatus? status;
+  final String? label;
+  final Set<String> goals;
   final bool isToday;
-  final bool isSelected;
-  final bool isFuture;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    String? text;
     Color? fill;
-    var text = isFuture ? p.faint : p.text;
+    Color fg = Colors.white;
+    Border? border;
     switch (status) {
       case WorkoutDayStatus.completed:
-        fill = p.green.withValues(alpha: 0.22);
-        text = p.green;
+        text = label ?? 'Done';
+        fill = _emerald;
       case WorkoutDayStatus.missing:
-        fill = p.red.withValues(alpha: 0.18);
-        text = p.red;
+        text = 'Missed';
+        fill = _coral;
+      case WorkoutDayStatus.scheduled:
+        text = label ?? 'Workout';
+        border = Border.all(color: _blue);
+        fg = _blue;
+      case WorkoutDayStatus.skipped:
+        text = 'Skipped';
+        fill = const Color(0xFF334155);
+      case WorkoutDayStatus.rest:
+        text = 'Rest';
+        fill = const Color(0xFF334155);
       default:
         break;
     }
-    final border = isSelected
-        ? Border.all(color: p.link, width: 2)
-        : (isToday ? Border.all(color: p.primary, width: 1.5) : null);
     return Semantics(
       label: '$date ${status?.name ?? 'none'}',
       child: InkWell(
         key: Key('cal-$date'),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: fill,
-            border: border,
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-          ),
-          child: Text(
-            '$day',
-            style: TextStyle(
-              color: text,
-              fontSize: 15,
-              fontWeight: isToday || isSelected ? FontWeight.w800 : FontWeight.w600,
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: Column(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: isToday ? const BoxDecoration(color: _blue, shape: BoxShape.circle) : null,
+                child: Text(
+                  '$day',
+                  style: TextStyle(
+                    color: isToday ? Colors.white : p.text,
+                    fontSize: 12,
+                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              if (text != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  decoration: BoxDecoration(color: fill, border: border, borderRadius: BorderRadius.circular(4)),
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: fg, fontSize: 9, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              if (goals.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      if (goals.contains('water')) const Text('💧', style: TextStyle(fontSize: 8)),
+                      if (goals.contains('steps')) const Text('👣', style: TextStyle(fontSize: 8)),
+                      if (goals.contains('sleep')) const Text('🌙', style: TextStyle(fontSize: 8)),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -358,17 +448,159 @@ class _Legend extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 14,
-          height: 14,
+          width: 12,
+          height: 12,
           decoration: BoxDecoration(
-            color: hollow ? null : color.withValues(alpha: 0.35),
-            border: hollow ? Border.all(color: color) : Border.all(color: color),
-            borderRadius: BorderRadius.circular(4),
+            color: hollow ? null : color,
+            border: Border.all(color: color),
+            borderRadius: BorderRadius.circular(3),
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(color: p.muted, fontSize: 12.5)),
+        Text(label, style: TextStyle(color: p.muted, fontSize: 12)),
       ],
+    );
+  }
+}
+
+/// The details of one calendar day: the workout (or why there is none), what the phone holds for that day's water,
+/// sleep, steps and cardio heart rate, and the button to log or open the workout.
+Future<void> showDayTelemetry(BuildContext context, WidgetRef ref, String date) async {
+  final today = todayDate();
+  final day = (await ref.read(trainingRepositoryProvider).calendarDays(date, date, today))[date];
+  if (!context.mounted || day == null) return;
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => _TelemetryDialog(date: date, day: day, outerContext: context),
+  );
+}
+
+class _TelemetryDialog extends ConsumerWidget {
+  const _TelemetryDialog({required this.date, required this.day, required this.outerContext});
+
+  final String date;
+  final WorkoutCalendarDay day;
+  final BuildContext outerContext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final today = todayDate();
+    final future = date.compareTo(today) > 0;
+    final summary = ref.watch(daySummaryProvider(date)).valueOrNull;
+    final targets = ref.watch(targetsProvider).valueOrNull;
+    final cardio = [
+      for (final c in ref.watch(recentCardioProvider).valueOrNull ?? const <CardioSession>[])
+        if (c.localDate == date) c,
+    ];
+    final avgs = [for (final c in cardio) if (c.avgHeartRate != null) c.avgHeartRate!];
+    final maxes = [for (final c in cardio) if (c.maxHeartRate != null) c.maxHeartRate!];
+    final log = ref.watch(completedLogProvider).valueOrNull ?? const <ExerciseLog>[];
+    final prs = ref.watch(personalRecordsProvider).valueOrNull ?? const <String, Set<String>>{};
+    final finished = ref.watch(finishedSessionsProvider).valueOrNull ?? const [];
+    final sid = day.sessionId;
+    final session = sid == null ? null : finished.where((f) => f.session.id == sid).map((f) => f.session).firstOrNull;
+    final sets = [
+      for (final l in log)
+        if (l.sessionId == sid) ...l.sets,
+    ];
+    final working = sets.where((s) => s.isWorking && s.completed).length;
+    final notes = session?.notes?.trim();
+
+    Widget row(String k, String v) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(k, style: TextStyle(color: p.muted, fontSize: 14))),
+          Text(v, style: TextStyle(color: p.text, fontSize: 14, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+
+    String message;
+    switch (day.status) {
+      case WorkoutDayStatus.rest:
+        message = 'Rest day. Recovery was planned.';
+      case WorkoutDayStatus.skipped:
+        message = 'This workout was skipped.';
+      case WorkoutDayStatus.missing:
+        message = 'A workout was planned and not logged.';
+      case WorkoutDayStatus.scheduled:
+        message = 'Planned. Not done yet.';
+      case WorkoutDayStatus.unscheduled:
+        message = 'Nothing planned.';
+      case WorkoutDayStatus.completed:
+        message = '';
+    }
+
+    String? actionLabel;
+    if (day.status == WorkoutDayStatus.completed) {
+      actionLabel = 'Open workout';
+    } else if (!future) {
+      actionLabel = date == today ? 'Log workout' : 'Log Missed Workout';
+    }
+
+    return Dialog(
+      key: const Key('telemetry-dialog'),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(dateText(date), style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              if (day.status == WorkoutDayStatus.completed) ...[
+                if (session?.name != null && session!.name!.isNotEmpty)
+                  Text(session.name!, style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700)),
+                if (session?.endedAt != null)
+                  row('Duration', _hm(session!.endedAt!.difference(session.startedAt).inSeconds - session.pausedSeconds)),
+                row('Working sets', '$working'),
+                row('Records', '${prs[sid]?.length ?? 0}'),
+                if (notes != null && notes.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(notes, key: const Key('telemetry-notes'), style: TextStyle(color: p.muted, fontSize: 14)),
+                ],
+              ] else
+                Text(message, key: const Key('telemetry-message'), style: TextStyle(color: p.muted, fontSize: 14)),
+              const Divider(height: 24),
+              if (avgs.isNotEmpty) row('Avg heart rate', '${avgs.reduce((a, b) => a + b) ~/ avgs.length} bpm'),
+              if (maxes.isNotEmpty) row('Max heart rate', '${maxes.reduce((a, b) => a > b ? a : b)} bpm'),
+              row(
+                'Water',
+                '${summary?.waterMl ?? 0} ml${targets?.waterMl != null ? ' / ${targets!.waterMl} ml' : ''}',
+              ),
+              row('Sleep', _hm(summary?.sleepSeconds ?? 0)),
+              row(
+                'Steps',
+                '${summary?.steps?.steps ?? 0}${targets?.stepTarget != null ? ' / ${targets!.stepTarget}' : ''}',
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  TextButton(
+                    key: const Key('telemetry-close'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Close'),
+                  ),
+                  const Spacer(),
+                  if (actionLabel != null)
+                    FilledButton(
+                      key: const Key('telemetry-action'),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        openWorkoutForDate(outerContext, ref, date);
+                      },
+                      child: Text(actionLabel),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

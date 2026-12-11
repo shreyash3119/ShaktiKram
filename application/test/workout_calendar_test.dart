@@ -107,7 +107,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const Key('calendar-month'))).data, before);
   });
 
-  testWidgets('a future day cannot be logged', (tester) async {
+  testWidgets('a future day shows its details but cannot be logged', (tester) async {
     final (h, _) = await _open(tester);
     await _openCalendar(tester);
     await tester.tap(find.byKey(const Key('calendar-next')));
@@ -116,7 +116,8 @@ void main() {
     final date = DateTime(next.year, next.month + 1, 15).toIso8601String().substring(0, 10);
     await tester.tap(find.byKey(Key('cal-$date')));
     await tester.pumpAndSettle();
-    expect(find.text('You can only log today or an earlier day.'), findsOneWidget);
+    expect(find.byKey(const Key('telemetry-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('telemetry-action')), findsNothing);
     expect(await h.local.list('workout_sessions'), isEmpty);
   });
 
@@ -138,6 +139,8 @@ void main() {
     await _openCalendar(tester);
     await _showMonthOf(tester, day);
     await tester.tap(find.byKey(Key('cal-$day')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-action')));
     await tester.pumpAndSettle();
 
     // The same workout screen, dated to the chosen day, with nothing saved yet.
@@ -175,6 +178,8 @@ void main() {
     // The calendar shows the change without a restart; tapping the day edits the same session.
     await tester.tap(find.byKey(Key('cal-$day')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-action')));
+    await tester.pumpAndSettle();
     expect(find.text('Save changes'), findsWidgets);
     await tester.tap(find.byKey(const Key('edit-set-1-Working set 1')));
     await tester.pumpAndSettle();
@@ -195,6 +200,8 @@ void main() {
     await _openCalendar(tester);
     await _showMonthOf(tester, day);
     await tester.tap(find.byKey(Key('cal-$day')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('session-back')));
     await tester.pumpAndSettle();
@@ -222,5 +229,25 @@ void main() {
       (await c.read(trainingRepositoryProvider).calendarDays(day, day, todayDate()))[day]!.status,
       WorkoutDayStatus.skipped,
     );
+  });
+
+  testWidgets('a missed day opens a details dialog with a Log Missed Workout button', (tester) async {
+    final (_, c) = await _open(tester);
+    final day = datePlus(todayDate(), -2);
+    await c.read(changeWriterProvider).upsert('schedule_entries', {
+      'local_date': day,
+      'is_rest_day': false,
+      'status': 'planned',
+    });
+    await tester.pumpAndSettle();
+    await _openCalendar(tester);
+    await _showMonthOf(tester, day);
+    await tester.tap(find.byKey(Key('cal-$day')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('telemetry-message')), findsOneWidget);
+    expect(find.text('Log Missed Workout'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('telemetry-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('telemetry-dialog')), findsNothing);
   });
 }

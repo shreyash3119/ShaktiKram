@@ -146,6 +146,22 @@ class SplitDay {
 }
 
 /// The split that is active now, with its current version and days.
+/// `split_versions.missed_policy`.
+enum MissedPolicy {
+  ask('ask', 'Ask me'),
+  autoShift('auto_shift', 'Auto-shift'),
+  keepMissed('keep_missed', 'Keep missed');
+
+  const MissedPolicy(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static MissedPolicy fromWire(Object? v) => MissedPolicy.values.firstWhere(
+    (p) => p.wire == v,
+    orElse: () => MissedPolicy.ask,
+  );
+}
+
 class ActiveSplit {
   const ActiveSplit({
     required this.splitId,
@@ -155,8 +171,20 @@ class ActiveSplit {
     this.cycleLengthDays,
     this.status = 'active',
     this.notes,
+    this.alwaysOffSunday = false,
+    this.missedPolicy = MissedPolicy.ask,
+    this.stopShiftsAtWeekEnd = true,
     required this.days,
   });
+
+  /// Sunday is always a rest day and no shift may land on it.
+  final bool alwaysOffSunday;
+
+  /// What happens when a planned workout day passes unlogged.
+  final MissedPolicy missedPolicy;
+
+  /// A shift may not carry a workout into the next week.
+  final bool stopShiftsAtWeekEnd;
 
   final String splitId;
   final String versionId;

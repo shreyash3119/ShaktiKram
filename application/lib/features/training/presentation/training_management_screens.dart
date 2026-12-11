@@ -464,6 +464,9 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
     for (final d in widget.split?.days ?? const <SplitDay>[])
       _DayLine(label: d.label, isRest: d.isRest, templateId: d.templateId),
   ];
+  late bool _alwaysOffSunday = widget.split?.alwaysOffSunday ?? false;
+  late MissedPolicy _missedPolicy = widget.split?.missedPolicy ?? MissedPolicy.ask;
+  late bool _stopAtWeekEnd = widget.split?.stopShiftsAtWeekEnd ?? true;
   bool _activate = false;
   String? _error;
   bool _busy = false;
@@ -502,6 +505,9 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
           notes: _notes,
           days: drafts,
           activate: _activate,
+          alwaysOffSunday: _alwaysOffSunday,
+          missedPolicy: _missedPolicy,
+          stopShiftsAtWeekEnd: _stopAtWeekEnd,
         );
       } else {
         await service.updateSplit(
@@ -510,6 +516,9 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
           pattern: _pattern,
           notes: _notes,
           days: drafts,
+          alwaysOffSunday: _alwaysOffSunday,
+          missedPolicy: _missedPolicy,
+          stopShiftsAtWeekEnd: _stopAtWeekEnd,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -682,6 +691,62 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
           ),
         if (_days.isNotEmpty)
           DashedButton('+ Add day', onPressed: full ? null : _addDay),
+        const SizedBox(height: 18),
+        const FieldLabel('Schedule & missed-day rules'),
+        EditorPanel(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ToggleRow(
+                title: 'Always off on Sunday',
+                value: _alwaysOffSunday,
+                onChanged: (v) => setState(() => _alwaysOffSunday = v),
+              ),
+              const MutedText(
+                'Locks Sunday as a rest day and keeps any shift from landing on it.',
+                size: 13,
+              ),
+              const SizedBox(height: 12),
+              const FieldLabel('When a workout is missed'),
+              Row(
+                children: [
+                  for (final m in MissedPolicy.values) ...[
+                    Expanded(
+                      child: ChoiceChip(
+                        key: Key('missed-${m.wire}'),
+                        label: Center(child: Text(m.label)),
+                        selected: _missedPolicy == m,
+                        onSelected: (_) => setState(() => _missedPolicy = m),
+                      ),
+                    ),
+                    if (m != MissedPolicy.values.last) const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 6),
+              MutedText(switch (_missedPolicy) {
+                MissedPolicy.ask =>
+                  'You are asked what to do when a planned day passes with nothing logged.',
+                MissedPolicy.autoShift =>
+                  'The missed workout moves to the next open day on its own, and the rest of that week follows.',
+                MissedPolicy.keepMissed =>
+                  'The day is marked missed and later days stay where they are.',
+              }, size: 13),
+              const SizedBox(height: 6),
+              ToggleRow(
+                title: 'Stop shifts at week end',
+                value: _stopAtWeekEnd,
+                onChanged: (v) => setState(() => _stopAtWeekEnd = v),
+              ),
+              const MutedText(
+                'A shift never carries a workout into the next week.',
+                size: 13,
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
         const SizedBox(height: 18),
         const FieldLabel('Notes · optional'),
         FieldBox(

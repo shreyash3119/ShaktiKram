@@ -1,5 +1,6 @@
 import '../../../core/errors/user_facing_error.dart';
 import '../../../core/sync/change_writer.dart';
+import 'missed_shift.dart';
 import 'training_models.dart';
 import 'training_repository.dart';
 
@@ -50,10 +51,17 @@ class SplitDayDraft {
 
 /// What one calendar day of a plan holds.
 class PlannedDay {
-  const PlannedDay({required this.localDate, required this.day});
+  const PlannedDay({
+    required this.localDate,
+    required this.day,
+    this.sundayOff = false,
+  });
 
   final String localDate;
   final SplitDay day;
+
+  /// A rest day only because the split keeps Sundays off ([day] is a stand-in with no id).
+  final bool sundayOff;
 }
 
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -71,14 +79,26 @@ List<PlannedDay> planDays(ActiveSplit split, String from, int count) {
   }
   final start = DateTime.parse(from);
   final out = <PlannedDay>[];
+  var cycle = 0; // rolling and custom: which split day is next (a locked Sunday does not use one up)
   for (var i = 0; i < count; i++) {
     final d = DateTime.utc(start.year, start.month, start.day + i);
+    if (split.alwaysOffSunday && d.weekday == DateTime.sunday) {
+      out.add(
+        PlannedDay(
+          localDate: formatLocalDate(d),
+          day: const SplitDay(id: '', position: 0, label: 'Sunday off', isRest: true),
+          sundayOff: true,
+        ),
+      );
+      continue;
+    }
     final SplitDay? day;
     if (split.pattern == 'fixed_weekly') {
       final index = d.weekday - 1;
       day = index < split.days.length ? split.days[index] : null;
     } else {
-      day = split.days[i % split.days.length];
+      day = split.days[cycle % split.days.length];
+      cycle++;
     }
     if (day != null) {
       out.add(PlannedDay(localDate: formatLocalDate(d), day: day));
@@ -388,6 +408,9 @@ class TrainingManagementService {
     String? notes,
     required List<SplitDayDraft> days,
     bool activate = false,
+    bool alwaysOffSunday = false,
+    MissedPolicy missedPolicy = MissedPolicy.ask,
+    bool stopShiftsAtWeekEnd = true,
   }) async {
     final clean = _checkSplit(name, pattern, days);
     final split = PendingChange.upsert('splits', {'status': 'draft'});
@@ -396,6 +419,9 @@ class TrainingManagementService {
       'name': clean,
       'pattern': pattern,
       'cycle_length_days': days.length,
+      'always_off_sunday': alwaysOffSunday,
+      'missed_policy': missedPolicy.wire,
+      'stop_shifts_at_week_end': stopShiftsAtWeekEnd,
       if (_has(notes)) 'notes': notes!.trim(),
     });
     final changes = <PendingChange>[
@@ -418,6 +444,9 @@ class TrainingManagementService {
     String? notes,
     required List<SplitDayDraft> days,
     String? reason,
+    bool alwaysOffSunday = false,
+    MissedPolicy missedPolicy = MissedPolicy.ask,
+    bool stopShiftsAtWeekEnd = true,
   }) async {
     final clean = _checkSplit(name, pattern, days);
     final version = PendingChange.newVersion('split_versions', {
@@ -425,6 +454,9 @@ class TrainingManagementService {
       'name': clean,
       'pattern': pattern,
       'cycle_length_days': days.length,
+      'always_off_sunday': alwaysOffSunday,
+      'missed_policy': missedPolicy.wire,
+      'stop_shifts_at_week_end': stopShiftsAtWeekEnd,
       if (_has(notes)) 'notes': notes!.trim(),
     }, reason: reason);
     await writer.apply([version, ..._dayRows(version.id, days)]);
@@ -453,6 +485,9 @@ class TrainingManagementService {
       name: '${source.name} (copy)',
       pattern: source.pattern,
       notes: source.notes,
+      alwaysOffSunday: source.alwaysOffSunday,
+      missedPolicy: source.missedPolicy,
+      stopShiftsAtWeekEnd: source.stopShiftsAtWeekEnd,
       days: [
         for (final d in source.days)
           SplitDayDraft(
@@ -621,7 +656,12 @@ class TrainingManagementService {
       if (await repository.scheduleFor(p.localDate) != null) {
         continue;
       }
-      final c = await _scheduleChanges(p.localDate, split: split, day: p.day);
+      final c = await _scheduleChanges(
+        p.localDate,
+        split: split,
+        day: p.sundayOff ? null : p.day,
+        rest: p.sundayOff,
+      );
       if (c != null) {
         changes.addAll(c);
       }
@@ -681,6 +721,69 @@ class TrainingManagementService {
       );
     }
     return changes;
+  }
+
+  /// Moves the missed workout [entryId] onto [to] (today, or the day after it), pushing workouts along as needed (see
+  /// [planShift]). The missed day itself stays on the schedule as "rescheduled" so its history is kept. Returns the date
+  /// it landed on, or null when no open day was found within the rules and nothing was changed.
+  Future<String?> shiftMissed(
+    String entryId, {
+    required String to,
+    required ActiveSplit? rules,
+    bool pushPlanned = true,
+  }) async {
+    final all = await repository.scheduleBetween(
+      to,
+      formatLocalDate(DateTime.parse(to).add(const Duration(days: 60))),
+    );
+    ScheduleEntry? missed;
+    for (final e in await repository.scheduleBetween('0000-01-01', to)) {
+      if (e.id == entryId) missed = e;
+    }
+    if (missed == null) throw const ManagementError('That workout is no longer on the schedule.');
+    if (missed.status == 'completed') {
+      throw const ManagementError('That workout is already done.');
+    }
+    final plan = planShift(
+      missed: missed,
+      from: to,
+      byDate: {for (final e in all) e.localDate: e},
+      alwaysOffSunday: rules?.alwaysOffSunday ?? false,
+      stopAtWeekEnd: rules?.stopShiftsAtWeekEnd ?? true,
+      pushPlanned: pushPlanned,
+    );
+    if (plan == null) return null;
+    final deletes = <PendingChange>[];
+    final writes = <PendingChange>[];
+    for (final m in plan.moves) {
+      if (m.entry.id == missed.id) {
+        writes.add(
+          PendingChange.upsert('schedule_entries', {
+            'status': 'rescheduled',
+            'rescheduled_to': m.to,
+          }, id: missed.id),
+        );
+      } else {
+        deletes.add(PendingChange.delete('schedule_entries', m.entry.id));
+      }
+    }
+    if (plan.absorbed != null) {
+      deletes.add(PendingChange.delete('schedule_entries', plan.absorbed!.id));
+    }
+    for (final m in plan.moves) {
+      writes.add(
+        PendingChange.upsert('schedule_entries', {
+          'local_date': m.to,
+          'is_rest_day': false,
+          'status': 'planned',
+          if (m.entry.splitVersionId != null) 'split_version_id': m.entry.splitVersionId,
+          if (m.entry.splitDayId != null) 'split_day_id': m.entry.splitDayId,
+          if (m.entry.templateVersionId != null) 'template_version_id': m.entry.templateVersionId,
+        }),
+      );
+    }
+    await writer.apply([...deletes, ...writes]);
+    return plan.moves.first.to;
   }
 
   static bool _has(String? s) => s != null && s.trim().isNotEmpty;

@@ -205,6 +205,9 @@ class TrainingRepository {
       cycleLengthDays: (v['cycle_length_days'] as num?)?.toInt(),
       status: status,
       notes: v['notes'] as String?,
+      alwaysOffSunday: v['always_off_sunday'] == true,
+      missedPolicy: MissedPolicy.fromWire(v['missed_policy']),
+      stopShiftsAtWeekEnd: v['stop_shifts_at_week_end'] != false,
       days: [for (final d in days) SplitDay.fromRecord(d)]
         ..sort((a, b) => a.position.compareTo(b.position)),
     );
