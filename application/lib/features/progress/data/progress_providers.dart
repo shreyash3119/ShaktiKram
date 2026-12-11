@@ -207,3 +207,7 @@ final visibleAchievementsProvider = FutureProvider<List<Achievement>>((
         a,
   ];
 });
+
+/// An exercise another screen wants the Strength view to open on (set by the Training exercise sheet, read and
+/// cleared by the Progress screen).
+final strengthFocusProvider = StateProvider<String?>((ref) => null);

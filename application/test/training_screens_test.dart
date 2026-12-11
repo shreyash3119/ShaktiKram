@@ -606,6 +606,23 @@ void main() {
       return h;
     }
 
+    testWidgets('tapping an exercise opens its sheet with the body map and actions', (
+      tester,
+    ) async {
+      final h = await seeded();
+      await _open(tester, h);
+      await _pill(tester, 'Exercises');
+      await _tap(tester, find.byKey(Key('exercise-${uid(4)}')));
+
+      expect(find.byKey(const Key('exercise-sheet-name')), findsOneWidget);
+      expect(find.text('TARGETED MUSCLES'), findsOneWidget);
+      expect(find.text('Primary 100%'), findsOneWidget);
+      expect(find.text('Secondary 50%'), findsOneWidget);
+      expect(find.textContaining('View Strength Progress (Front Squat)'), findsOneWidget);
+      expect(find.text('Add to workout'), findsOneWidget);
+      expect(find.text('View workout history'), findsOneWidget);
+    });
+
     testWidgets(
       'exercise details page shows tags, muscles, personal records and notes',
       (tester) async {
@@ -613,6 +630,7 @@ void main() {
         await _open(tester, h);
         await _pill(tester, 'Exercises');
         await _tap(tester, find.byKey(Key('exercise-${uid(4)}')));
+        await _tap(tester, find.text('Details & edit'));
 
         expect(find.text('Exercise details'), findsOneWidget);
         expect(find.text('Front Squat'), findsWidgets);
@@ -634,6 +652,7 @@ void main() {
         await _open(tester, h);
         await _pill(tester, 'Exercises');
         await _tap(tester, find.byKey(Key('exercise-${uid(4)}')));
+        await _tap(tester, find.text('Details & edit'));
         await _tap(tester, find.text('Archive exercise'));
 
         final row = (await h.local.list(
@@ -650,6 +669,7 @@ void main() {
         await _open(tester, h);
         await _pill(tester, 'Exercises');
         await _tap(tester, find.byKey(Key('exercise-${uid(4)}')));
+        await _tap(tester, find.text('Details & edit'));
         await _tap(tester, find.byKey(const Key('exercise-edit')));
 
         expect(find.text('Edit exercise'), findsOneWidget);

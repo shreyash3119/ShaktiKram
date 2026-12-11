@@ -21,6 +21,7 @@ import '../data/training_models.dart';
 import '../data/training_overview_data.dart';
 import '../data/training_providers.dart';
 import 'equipment_groups.dart';
+import 'exercise_sheet.dart';
 import 'training_dialogs.dart';
 import 'training_format.dart';
 import 'training_management_screens.dart';
@@ -32,14 +33,14 @@ export 'training_dialogs.dart' show showSessionDetail;
 /// copy of the training data). Plans (exercises, templates, splits, schedule) are changed through the management
 /// service and workouts through the session service; both save on the phone first and sync later. Workout totals are
 /// the server's, read from the insight cache. A workout with no logged sets is shown but never counted.
-class TrainingScreen extends StatefulWidget {
+class TrainingScreen extends ConsumerStatefulWidget {
   const TrainingScreen({super.key});
 
   @override
-  State<TrainingScreen> createState() => _TrainingScreenState();
+  ConsumerState<TrainingScreen> createState() => _TrainingScreenState();
 }
 
-class _TrainingScreenState extends State<TrainingScreen> {
+class _TrainingScreenState extends ConsumerState<TrainingScreen> {
   static const _tabs = [
     'Overview',
     'Splits',
@@ -77,6 +78,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Another screen (the exercise sheet) can ask for a tab.
+    ref.listen<int?>(trainingTabRequestProvider, (_, want) {
+      if (want == null) return;
+      _goTo(want.clamp(0, _tabs.length - 1));
+      ref.read(trainingTabRequestProvider.notifier).state = null;
+    });
     final exercises = _tab == 2;
     return ScreenFrame(
       title: exercises ? 'Exercises' : 'Training',
@@ -908,6 +915,7 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
     final links =
         ref.watch(exerciseLinksProvider).valueOrNull ??
         const <String, List<({String muscleId, String role})>>{};
+    final bests = ref.watch(bestSetsProvider).valueOrNull ?? const <String, BestSet>{};
     final groupOf = {for (final m in muscles) m.id: m.groupKey};
     final labelOf = {for (final m in muscles) m.id: m.label};
     final equipmentOf = {for (final e in equipment) e.id: e.label};
@@ -1065,7 +1073,7 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
             InkWell(
               key: Key('exercise-${e.id}'),
               borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              onTap: () => showExerciseDetail(context, e.id),
+              onTap: () => showExerciseSheet(context, e.id),
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -1104,6 +1112,12 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
                             Text(
                               subtitle(e),
                               style: TextStyle(color: p.muted, fontSize: 15),
+                            ),
+                          if (bests[e.id] != null)
+                            Text(
+                              'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
+                              key: Key('best-${e.id}'),
+                              style: TextStyle(color: p.muted, fontSize: 14),
                             ),
                         ],
                       ),
@@ -1168,10 +1182,25 @@ class _HistoryState extends ConsumerState<_History> {
         if (f.counted) f.session.localDate,
     };
     final streak = weekStreak(countedDates, today);
+    final focus = ref.watch(historyExerciseFilterProvider);
+    final withFocus = {
+      if (focus != null)
+        for (final l in log)
+          if (l.exerciseId == focus) l.sessionId,
+    };
     final inPeriod = [
       for (final f in finished)
-        if (f.session.localDate.compareTo(cutoff) >= 0) f,
+        if (f.session.localDate.compareTo(cutoff) >= 0 &&
+            (focus == null || withFocus.contains(f.session.id)))
+          f,
     ];
+    final focusName =
+        focus == null
+            ? null
+            : (ref.watch(exerciseLibraryProvider).valueOrNull ?? const <Exercise>[])
+                .where((e) => e.id == focus)
+                .map((e) => e.name)
+                .firstOrNull;
     final workouts = [
       for (final f in inPeriod)
         if (f.counted) f,
@@ -1249,9 +1278,27 @@ class _HistoryState extends ConsumerState<_History> {
             ),
           ],
         ),
+        if (focus != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              key: const Key('history-exercise-filter'),
+              label: Text('Exercise: ${focusName ?? 'chosen'}'),
+              onDeleted:
+                  () => ref.read(historyExerciseFilterProvider.notifier).state = null,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         if (inPeriod.isEmpty)
-          const AppCard(child: _EmptyNote('Finished workouts show up here.'))
+          AppCard(
+            child: _EmptyNote(
+              focus == null
+                  ? 'Finished workouts show up here.'
+                  : 'No finished workout in this period includes that exercise.',
+            ),
+          )
         else
           for (final f in inPeriod) ...[
             f.counted

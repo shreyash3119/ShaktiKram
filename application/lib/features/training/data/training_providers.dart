@@ -215,3 +215,9 @@ final personalRecordsProvider = FutureProvider<Map<String, Set<String>>>(
 final bestSetsProvider = FutureProvider<Map<String, BestSet>>(
   (ref) async => bestSets(await ref.watch(completedLogProvider.future)),
 );
+
+/// A Training tab another screen asks to open (0 Overview ... 4 Schedule); the Training screen takes it and clears it.
+final trainingTabRequestProvider = StateProvider<int?>((ref) => null);
+
+/// Limits History to workouts that include this exercise (set from the exercise sheet, cleared by the chip).
+final historyExerciseFilterProvider = StateProvider<String?>((ref) => null);
