@@ -5,7 +5,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/editor_sheet.dart' show saveErrorText;
 import '../../progress/data/progress_providers.dart';
 import '../data/missed_days.dart';
-import '../data/training_management_service.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import 'training_format.dart';

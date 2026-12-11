@@ -161,9 +161,9 @@ class _ExerciseSheetBodyState extends ConsumerState<_ExerciseSheetBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Legend(color: _primaryBlue, text: 'Primary 100%'),
+                    const _Legend(color: _primaryBlue, text: 'Primary 100%'),
                     const SizedBox(height: 4),
-                    _Legend(color: _secondaryAmber, text: 'Secondary 50%'),
+                    const _Legend(color: _secondaryAmber, text: 'Secondary 50%'),
                     const SizedBox(height: 12),
                     for (final t in tags)
                       InkWell(

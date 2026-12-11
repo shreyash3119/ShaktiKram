@@ -1,4 +1,4 @@
-import 'dart:ui' show FontFeature;
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,8 @@ import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/tab_slider.dart';
 import '../../../core/widgets/insight_status.dart' show ageText;
 import '../../progress/data/progress_insights.dart';
-import '../../progress/data/progress_providers.dart';
+import '../../progress/data/progress_providers.dart'
+    hide personalRecordsProvider;
 import '../data/training_metrics.dart';
 import '../data/training_models.dart';
 import '../data/training_overview_data.dart';
@@ -306,8 +307,9 @@ Map<String, _DayState> _dayStates(
     out[d] = _DayState.done;
   }
   for (final d in empty) {
-    if (d.compareTo(today) < 0 && out[d] != _DayState.done){
-      out[d] = _DayState.missed;}
+    if (d.compareTo(today) < 0 && out[d] != _DayState.done) {
+      out[d] = _DayState.missed;
+    }
   }
   return out;
 }
@@ -437,7 +439,9 @@ class _TargetMuscles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
     final names =
-        ref.watch(templateTargetMusclesProvider(templateVersionId)).valueOrNull ??
+        ref
+            .watch(templateTargetMusclesProvider(templateVersionId))
+            .valueOrNull ??
         const <String>[];
     if (names.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -476,7 +480,9 @@ class _WeeklyPulse extends ConsumerWidget {
     final log = ref.watch(completedLogProvider).valueOrNull ?? const [];
     final done = [
       for (final l in log)
-        if (l.localDate.compareTo(monday) >= 0 && l.localDate.compareTo(sunday) <= 0) l,
+        if (l.localDate.compareTo(monday) >= 0 &&
+            l.localDate.compareTo(sunday) <= 0)
+          l,
     ].fold<int>(0, (a, l) => a + l.sets.length);
     final balance =
         split == null
@@ -484,7 +490,11 @@ class _WeeklyPulse extends ConsumerWidget {
             : ref.watch(splitBalanceProvider(split.versionId)).valueOrNull;
     final target = balance == null ? 0 : plannedWeeklySets(balance).round();
     final score =
-        ref.watch(dailyBriefingProvider(today)).briefing?.readiness?.wellnessScore;
+        ref
+            .watch(dailyBriefingProvider(today))
+            .briefing
+            ?.readiness
+            ?.wellnessScore;
     final ({String text, Color color})? badge =
         score == null
             ? null
@@ -499,7 +509,9 @@ class _WeeklyPulse extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              target > 0 ? '$done / $target working sets' : '$done working sets',
+              target > 0
+                  ? '$done / $target working sets'
+                  : '$done working sets',
               style: TextStyle(
                 color: p.text,
                 fontSize: 16,
@@ -589,7 +601,6 @@ class _RecentActivity extends ConsumerWidget {
         ].take(3).toList();
     final snap = ref.watch(sessionSummariesProvider).snapshot;
     final setsBySession = _workingSetsBySession(ref);
-    final prs = ref.watch(personalRecordsProvider).valueOrNull ?? const {};
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,7 +629,6 @@ class _RecentActivity extends ConsumerWidget {
                   s,
                   counted: true,
                   workingSets: setsBySession[s.id],
-                  prs: prs[s.id]?.length ?? 0,
                 ),
             ]),
         ],
@@ -631,7 +641,7 @@ class _RecentActivity extends ConsumerWidget {
 Map<String, int> _workingSetsBySession(WidgetRef ref) {
   final out = <String, int>{};
   for (final l in ref.watch(completedLogProvider).valueOrNull ?? const []) {
-    out[l.sessionId] = (out[l.sessionId] ?? 0) + l.sets.length;
+    out[l.sessionId] = ((out[l.sessionId] ?? 0) + l.sets.length).toInt();
   }
   return out;
 }
@@ -641,7 +651,6 @@ RowItem _sessionRow(
   WorkoutSession s, {
   required bool counted,
   int? workingSets,
-  int prs = 0,
 }) {
   final seconds =
       s.endedAt == null
@@ -654,8 +663,6 @@ RowItem _sessionRow(
       if (counted) minutesText(seconds) else 'No sets logged, not counted',
       if (counted && workingSets != null) '⚡ $workingSets working sets',
     ].where((t) => t.isNotEmpty).join(' · '),
-    trailing: prs > 0 ? '$prs ${prs == 1 ? 'PR' : 'PRs'}' : null,
-    trailingColor: prs > 0 ? context.pal.green : null,
     chevron: true,
     onTap: () => showSessionDetail(context, s.id),
   );
@@ -810,7 +817,10 @@ class _Templates extends ConsumerWidget {
                 RowItem(
                   title: t.name,
                   subtitle:
-                      ref.watch(templateStatsProvider(t.id)).valueOrNull?.text ??
+                      ref
+                          .watch(templateStatsProvider(t.id))
+                          .valueOrNull
+                          ?.text ??
                       'Version ${t.version}',
                   chevron: true,
                   onTap:
@@ -920,7 +930,8 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
     final links =
         ref.watch(exerciseLinksProvider).valueOrNull ??
         const <String, List<({String muscleId, String role})>>{};
-    final bests = ref.watch(bestSetsProvider).valueOrNull ?? const <String, BestSet>{};
+    final bests =
+        ref.watch(bestSetsProvider).valueOrNull ?? const <String, BestSet>{};
     final groupOf = {for (final m in muscles) m.id: m.groupKey};
     final labelOf = {for (final m in muscles) m.id: m.label};
     final equipmentOf = {for (final e in equipment) e.id: e.label};
@@ -940,8 +951,11 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
       if (e.isInactive != _archived) return false;
       if (q.isNotEmpty && !e.name.toLowerCase().contains(q)) return false;
       if (_group != null &&
-          !(links[e.id] ?? const []).any((l) => groupOf[l.muscleId] == _group)){
-        return false;}
+          !(links[e.id] ?? const []).any(
+            (l) => groupOf[l.muscleId] == _group,
+          )) {
+        return false;
+      }
       if (_kind != null) {
         final q = equipmentById[e.equipmentId];
         if (q == null || equipmentGroupOf(q.key) != _kind) return false;
@@ -968,74 +982,76 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
         if (matches(e)) e,
     ];
     Widget row(Exercise e) => SizedBox(
-      height: 84,
+      height: 124,
       child: InkWell(
-              key: Key('exercise-${e.id}'),
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              onTap: () => showExerciseSheet(context, e.id),
-              child: Container(
-                padding: const EdgeInsets.all(14),
+        key: Key('exercise-${e.id}'),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        onTap: () => showExerciseSheet(context, e.id),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
-                  color: p.card,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                  color: p.tile,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
+                child: Icon(
+                  iconForEquipment(equipmentById[e.equipmentId]),
+                  key: Key('exercise-icon-${e.id}'),
+                  color: p.muted,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: p.tile,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        iconForEquipment(equipmentById[e.equipmentId]),
-                        key: Key('exercise-icon-${e.id}'),
-                        color: p.muted,
+                    Text(
+                      e.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.text,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: p.text,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (subtitle(e).isNotEmpty)
-                            Text(
-                              subtitle(e),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: p.muted, fontSize: 15),
-                            ),
-                          if (bests[e.id] != null)
-                            Text(
-                              'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
-                              key: Key('best-${e.id}'),
-                              style: TextStyle(color: p.muted, fontSize: 14),
-                            ),
-                        ],
+                    if (subtitle(e).isNotEmpty)
+                      Text(
+                        subtitle(e),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.muted, fontSize: 15),
                       ),
-                    ),
-                    if (e.category == 'compound' ||
-                        e.category == 'isolation') ...[
-                      const SizedBox(width: 8),
-                      _CategoryBadge(e.category!),
-                    ],
-                    const SizedBox(width: 6),
-                    Icon(Icons.chevron_right, color: p.muted),
+                    if (bests[e.id] != null)
+                      Text(
+                        'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
+                        key: Key('best-${e.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.muted, fontSize: 14),
+                      ),
                   ],
                 ),
               ),
-            ),
+              if (e.category == 'compound' || e.category == 'isolation') ...[
+                const SizedBox(width: 8),
+                _CategoryBadge(e.category!),
+              ],
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right, color: p.muted),
+            ],
+          ),
+        ),
+      ),
     );
     String cap(String g) => '${g[0].toUpperCase()}${g.substring(1)}';
     return Column(
@@ -1146,11 +1162,14 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
         else
           SizedBox(
             key: const Key('exercise-list'),
-            height: (MediaQuery.sizeOf(context).height - 300).clamp(320.0, 900.0),
+            height: (MediaQuery.sizeOf(context).height - 300).clamp(
+              320.0,
+              900.0,
+            ),
             // Only the rows on screen are built. Every row has the same height, so scrolling needs no measuring.
             child: ListView.builder(
               itemCount: shown.length,
-              itemExtent: 96,
+              itemExtent: 136,
               padding: EdgeInsets.zero,
               itemBuilder: (context, i) {
                 final e = shown[i];
@@ -1223,16 +1242,23 @@ class _HistoryState extends ConsumerState<_History> {
     final focusName =
         focus == null
             ? null
-            : (ref.watch(exerciseLibraryProvider).valueOrNull ?? const <Exercise>[])
+            : (ref.watch(exerciseLibraryProvider).valueOrNull ??
+                    const <Exercise>[])
                 .where((e) => e.id == focus)
                 .map((e) => e.name)
                 .firstOrNull;
-    final workouts = [
-      for (final f in inPeriod)
-        if (f.counted) f,
-    ].length;
+    final workouts =
+        [
+          for (final f in inPeriod)
+            if (f.counted) f,
+        ].length;
 
-    Widget divider() => Container(width: 1, height: 56, color: p.divider);
+    Widget divider() => Container(
+      width: 1,
+      height: 56,
+      margin: const EdgeInsets.symmetric(horizontal: 14),
+      color: p.divider,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1313,7 +1339,9 @@ class _HistoryState extends ConsumerState<_History> {
               key: const Key('history-exercise-filter'),
               label: Text('Exercise: ${focusName ?? 'chosen'}'),
               onDeleted:
-                  () => ref.read(historyExerciseFilterProvider.notifier).state = null,
+                  () =>
+                      ref.read(historyExerciseFilterProvider.notifier).state =
+                          null,
             ),
           ),
         ],
@@ -1355,7 +1383,11 @@ class _PrBadge extends StatelessWidget {
       ),
       child: Text(
         '$count ${count == 1 ? 'PR' : 'PRs'}',
-        style: TextStyle(color: p.green, fontSize: 12, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: p.green,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -1413,15 +1445,17 @@ class _CountedWorkoutCard extends ConsumerWidget {
       for (final e in detail.exercises) {
         if (e.exercise.isSkipped) continue;
         final n = e.sets.where((s) => s.isWorking).length;
-        if (n > 0){
+        if (n > 0) {
           lines.add(
             '${names[e.exercise.exerciseId] ?? 'Exercise'} · $n ${n == 1 ? 'set' : 'sets'}',
-          );}
+          );
+        }
       }
     }
     final seconds = detail?.summary.durationSeconds;
     final prCount =
-        ref.watch(personalRecordsProvider).valueOrNull?[session.id]?.length ?? 0;
+        ref.watch(personalRecordsProvider).valueOrNull?[session.id]?.length ??
+        0;
     return InkWell(
       key: Key('workout-${session.id}'),
       borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -1468,8 +1502,7 @@ class _CountedWorkoutCard extends ConsumerWidget {
                 if (detail != null)
                   _InfoPill(
                     icon: Icons.bolt,
-                    text:
-                        '${detail.summary.workingSets} working sets',
+                    text: '${detail.summary.workingSets} working sets',
                   ),
               ],
             ),
@@ -1740,10 +1773,11 @@ class _ScheduleDays extends ConsumerWidget {
           ),
         ),
       );
-      if (i < 6){
+      if (i < 6) {
         rows.add(
           Divider(color: p.divider, height: 1, indent: 14, endIndent: 14),
-        );}
+        );
+      }
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

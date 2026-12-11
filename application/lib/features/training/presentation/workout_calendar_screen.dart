@@ -10,7 +10,6 @@ import '../../lifestyle/data/lifestyle_models.dart';
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../data/training_management_service.dart';
 import '../data/training_metrics.dart';
-import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import '../data/workout_calendar.dart';
 import 'training_format.dart';

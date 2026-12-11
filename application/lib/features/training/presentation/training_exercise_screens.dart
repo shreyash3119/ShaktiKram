@@ -8,7 +8,7 @@ import '../../../core/widgets/editor_sheet.dart';
 import '../../progress/data/progress_models.dart';
 import '../../progress/data/progress_providers.dart';
 import '../data/training_models.dart';
-import '../data/training_providers.dart';
+import '../data/training_providers.dart' hide personalRecordsProvider;
 import 'equipment_groups.dart';
 import 'training_editor_widgets.dart';
 
@@ -73,7 +73,7 @@ class _FullPage extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding:const EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 AppTheme.pagePadding - 8,
                 8,
                 AppTheme.pagePadding,
@@ -425,8 +425,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
         ),
         const SizedBox(height: 18),
         EditorPanel(
-            color: p.card,
-            bordered: false,
+          color: p.card,
+          bordered: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -473,8 +473,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
         ),
         const SizedBox(height: 14),
         EditorPanel(
-            color: p.card,
-            bordered: false,
+          color: p.card,
+          bordered: false,
           key: const Key('helping-muscles-row'),
           onTap: () => _editRole(primary: false, muscles: muscles),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -591,7 +591,7 @@ class _ExerciseDetailPage extends ConsumerWidget {
       return const _FullPage(
         title: 'Exercise details',
         closeIcon: Icons.arrow_back_ios_new,
-        body:  Padding(
+        body: Padding(
           padding: EdgeInsets.all(20),
           child: MutedText('This exercise is not on this phone.'),
         ),
@@ -721,7 +721,7 @@ class _ExerciseDetailPage extends ConsumerWidget {
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
-              padding:const EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 AppTheme.pagePadding,
                 8,
                 AppTheme.pagePadding,

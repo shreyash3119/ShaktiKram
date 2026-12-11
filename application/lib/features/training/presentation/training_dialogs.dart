@@ -230,18 +230,20 @@ class _SessionDialog extends ConsumerWidget {
     Future<void> repeat() async {
       final messenger = ScaffoldMessenger.of(screenContext);
       try {
-        await ref.read(workoutSessionServiceProvider).startSessionWith(
-          [
-            for (final e in detail.exercises)
-              if (!e.exercise.isSkipped)
-                PlannedExercise(
-                  e.exercise.exerciseId,
-                  templateExerciseId: e.exercise.templateExerciseId,
-                ),
-          ],
-          name: session.name,
-          templateVersionId: session.templateVersionId,
-        );
+        await ref
+            .read(workoutSessionServiceProvider)
+            .startSessionWith(
+              [
+                for (final e in detail.exercises)
+                  if (!e.exercise.isSkipped)
+                    PlannedExercise(
+                      e.exercise.exerciseId,
+                      templateExerciseId: e.exercise.templateExerciseId,
+                    ),
+              ],
+              name: session.name,
+              templateVersionId: session.templateVersionId,
+            );
       } on SessionAlreadyActive {
         messenger.showSnackBar(
           const SnackBar(
@@ -404,13 +406,14 @@ class _ExerciseSets extends StatelessWidget {
   });
 
   final String name;
-  final SessionExerciseDetail detail;
+  final dynamic detail;
   final Set<String> recordSetIds;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final working = detail.sets.where((s) => s.isWorking && s.completed).toList();
+    final working =
+        detail.sets.where((s) => s.isWorking && s.completed).toList();
     final warmups = detail.sets.where((s) => !s.isWorking).toList();
     String one(LoggedSet s) =>
         '${s.weightKg == null ? '–' : '${kgText(s.weightKg!)} kg'} × ${s.reps ?? '–'}';
