@@ -589,6 +589,18 @@ class TrainingManagementService {
     await writer.delete('schedule_entries', existing.id);
   }
 
+  /// Deletes every planned day from [from] onward (rest days, skipped and moved days included). Finished workouts stay,
+  /// and the split itself is left as it is. Returns how many entries were removed.
+  Future<int> clearScheduleFrom(String from) async {
+    if (DateTime.tryParse(from) == null) throw const ManagementError('That date is not valid.');
+    final entries = await repository.scheduleBetween(from, '9999-12-31');
+    final doomed = [for (final e in entries) if (e.status != 'completed') e];
+    if (doomed.isNotEmpty) {
+      await writer.apply([for (final e in doomed) PendingChange.delete('schedule_entries', e.id)]);
+    }
+    return doomed.length;
+  }
+
   /// Plans [localDate] as a one-off workout from a template, with no split involved. An unfinished entry on that date
   /// is replaced. A finished one is left alone.
   Future<void> assignTemplate(String localDate, TemplateVersion template) async {

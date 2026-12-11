@@ -516,6 +516,25 @@ void main() {
       },
     );
 
+    test('clearing from a date removes later plans, keeps earlier ones and the active split', () async {
+      final w = await _ready();
+      await w.training.createSplit(
+        name: 'PPL',
+        days: const [SplitDayDraft(label: 'Push')],
+        activate: true,
+      );
+      final split = (await w.repo.activeSplit())!;
+      await w.training.planFromSplit(split, '2026-11-09', 4);
+      final removed = await w.training.clearScheduleFrom('2026-11-11');
+      expect(removed, greaterThan(0));
+      expect(await w.repo.scheduleFor('2026-11-10'), isNotNull);
+      expect(await w.repo.scheduleFor('2026-11-11'), isNull);
+      expect(await w.repo.scheduleFor('2026-11-12'), isNull);
+      expect((await w.repo.activeSplit())!.splitId, split.splitId);
+      await w.sync();
+      expect(w.pending(), 0);
+    });
+
     test(
       'changing a planned day replaces it; a finished day cannot be changed or cleared',
       () async {

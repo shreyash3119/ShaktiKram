@@ -67,9 +67,9 @@ class _ScheduleHeaderCardState extends ConsumerState<ScheduleHeaderCard> {
       context: context,
       builder:
           (c) => AlertDialog(
-            title: Text('Stop following ${split.name}?'),
-            content: const Text(
-              'Planned days stay on the schedule and past workouts are kept. No new days are planned from this split.',
+            title: const Text('Clear the schedule?'),
+            content: Text(
+              'Every planned day from today onward is removed. ${split.name} stays active, finished workouts are kept, and you can plan again at any time.',
             ),
             actions: [
               TextButton(
@@ -79,13 +79,27 @@ class _ScheduleHeaderCardState extends ConsumerState<ScheduleHeaderCard> {
               TextButton(
                 key: const Key('schedule-clear-confirm'),
                 onPressed: () => Navigator.pop(c, true),
-                child: const Text('Stop'),
+                child: const Text('Clear'),
               ),
             ],
           ),
     );
-    if (ok != true) return;
-    await ref.read(trainingManagementServiceProvider).deactivateSplit(split.splitId);
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final n = await ref
+          .read(trainingManagementServiceProvider)
+          .clearScheduleFrom(todayDate());
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 0 ? 'Nothing was planned from today on.' : 'Cleared $n planned days.',
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(saveErrorText(e))));
+    }
   }
 
   Future<void> _editEnd() async {

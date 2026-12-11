@@ -585,16 +585,19 @@ class _TelemetryDialog extends ConsumerWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Close'),
                   ),
-                  const Spacer(),
-                  if (actionLabel != null)
-                    FilledButton(
+                  if (actionLabel != null) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
                       key: const Key('telemetry-action'),
                       onPressed: () {
                         Navigator.of(context).pop();
                         openWorkoutForDate(outerContext, ref, date);
                       },
-                      child: Text(actionLabel),
+                        child: Text(actionLabel),
+                      ),
                     ),
+                  ],
                 ],
               ),
             ],

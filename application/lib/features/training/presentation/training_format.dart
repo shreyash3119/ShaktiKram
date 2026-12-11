@@ -66,10 +66,11 @@ String kgText(double v) {
   final digits = parts[0];
   final buf = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0 && digits[i - 1] != '-'){
+    if (i > 0 && (digits.length - i) % 3 == 0 && digits[i - 1] != '-') {
       buf.write(',');
+    }
     buf.write(digits[i]);
-  }}
+  }
   return parts.length > 1 ? '$buf.${parts[1]}' : '$buf';
 }
 

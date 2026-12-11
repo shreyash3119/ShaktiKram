@@ -63,7 +63,6 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         return const [_History()];
       case 4:
         return [
-          const _ScheduleWeekCard(),
           const MissedDaysPrompt(),
           ScheduleHeaderCard(onOpenSplits: () => _goTo(1)),
           _ScheduleDays(onOpenSplits: () => _goTo(1)),
@@ -86,6 +85,10 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
       _goTo(want.clamp(0, _tabs.length - 1));
       ref.read(trainingTabRequestProvider.notifier).state = null;
     });
+    // Load the exercise catalog and its links now, so the Exercises tab opens without a wait.
+    ref.watch(exerciseLibraryProvider);
+    ref.watch(exerciseLinksProvider);
+    ref.watch(bestSetsProvider);
     final exercises = _tab == 2;
     return ScreenFrame(
       title: exercises ? 'Exercises' : 'Training',
@@ -964,6 +967,76 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
       for (final e in all)
         if (matches(e)) e,
     ];
+    Widget row(Exercise e) => SizedBox(
+      height: 84,
+      child: InkWell(
+              key: Key('exercise-${e.id}'),
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+              onTap: () => showExerciseSheet(context, e.id),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.card,
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: p.tile,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        iconForEquipment(equipmentById[e.equipmentId]),
+                        key: Key('exercise-icon-${e.id}'),
+                        color: p.muted,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: p.text,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (subtitle(e).isNotEmpty)
+                            Text(
+                              subtitle(e),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: p.muted, fontSize: 15),
+                            ),
+                          if (bests[e.id] != null)
+                            Text(
+                              'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
+                              key: Key('best-${e.id}'),
+                              style: TextStyle(color: p.muted, fontSize: 14),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (e.category == 'compound' ||
+                        e.category == 'isolation') ...[
+                      const SizedBox(width: 8),
+                      _CategoryBadge(e.category!),
+                    ],
+                    const SizedBox(width: 6),
+                    Icon(Icons.chevron_right, color: p.muted),
+                  ],
+                ),
+              ),
+            ),
+    );
     String cap(String g) => '${g[0].toUpperCase()}${g.substring(1)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1071,72 +1144,23 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
                     : 'No exercise matches. Clear the search or filters.'),
           )
         else
-          for (final e in shown) ...[
-            InkWell(
-              key: Key('exercise-${e.id}'),
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              onTap: () => showExerciseSheet(context, e.id),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: p.card,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: p.tile,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        iconForEquipment(equipmentById[e.equipmentId]),
-                        key: Key('exercise-icon-${e.id}'),
-                        color: p.muted,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.name,
-                            style: TextStyle(
-                              color: p.text,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (subtitle(e).isNotEmpty)
-                            Text(
-                              subtitle(e),
-                              style: TextStyle(color: p.muted, fontSize: 15),
-                            ),
-                          if (bests[e.id] != null)
-                            Text(
-                              'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
-                              key: Key('best-${e.id}'),
-                              style: TextStyle(color: p.muted, fontSize: 14),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (e.category == 'compound' ||
-                        e.category == 'isolation') ...[
-                      const SizedBox(width: 8),
-                      _CategoryBadge(e.category!),
-                    ],
-                    const SizedBox(width: 6),
-                    Icon(Icons.chevron_right, color: p.muted),
-                  ],
-                ),
-              ),
+          SizedBox(
+            key: const Key('exercise-list'),
+            height: (MediaQuery.sizeOf(context).height - 300).clamp(320.0, 900.0),
+            // Only the rows on screen are built. Every row has the same height, so scrolling needs no measuring.
+            child: ListView.builder(
+              itemCount: shown.length,
+              itemExtent: 96,
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, i) {
+                final e = shown[i];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: row(e),
+                );
+              },
             ),
-            const SizedBox(height: 12),
-          ],
+          ),
       ],
     );
   }
@@ -1221,6 +1245,7 @@ class _HistoryState extends ConsumerState<_History> {
                     Expanded(child: StatBlock('$workouts', 'Workouts')),
                     divider(),
                     Expanded(
+                      flex: 2,
                       child: StatBlock('$periodSets sets', 'Working sets'),
                     ),
                     divider(),
@@ -1588,94 +1613,6 @@ class _EmptyWorkoutCard extends ConsumerWidget {
 // Schedule
 // ---------------------------------------------------------------------------------------------------------------
 
-/// This week as seven chips: a dot on days with a plan or a workout, a dash on days with nothing, today filled.
-class _ScheduleWeekCard extends ConsumerWidget {
-  const _ScheduleWeekCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final today = todayDate();
-    final monday = mondayOf(today);
-    final week =
-        ref.watch(scheduleWeekProvider(monday)).valueOrNull ??
-        const <ScheduleEntry?>[];
-    final finished =
-        ref.watch(finishedSessionsProvider).valueOrNull ??
-        const <({WorkoutSession session, bool counted})>[];
-    final active = {for (final f in finished) f.session.localDate};
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _CardTitle('Schedule · this week'),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              for (var i = 0; i < 7; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: Builder(
-                    builder: (_) {
-                      final date = datePlus(monday, i);
-                      final isToday = date == today;
-                      final has =
-                          (i < week.length && week[i] != null) ||
-                          active.contains(date);
-                      final ink = isToday ? p.onPrimary : p.muted;
-                      return Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        decoration: BoxDecoration(
-                          color: isToday ? p.primary : p.tile,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          children: [
-                            Text(
-                              weekdayNames[i],
-                              style: TextStyle(
-                                color: isToday ? p.onPrimary : p.muted,
-                                fontSize: 15,
-                                fontWeight:
-                                    isToday ? FontWeight.w800 : FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            has
-                                ? Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: ink,
-                                  ),
-                                )
-                                : Text(
-                                  '–',
-                                  style: TextStyle(color: ink, fontSize: 15),
-                                ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '● has activity · – nothing planned',
-            style: TextStyle(color: p.muted, fontSize: 16),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Without an active split: a prompt to activate one. With one: the split's name and a button to plan the next 4 weeks.
 /// This week, one row per day. Past days are dimmed; today has a button to log the workout. Tap a day to plan it.
 class _ScheduleDays extends ConsumerWidget {
   const _ScheduleDays({required this.onOpenSplits});

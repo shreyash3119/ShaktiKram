@@ -68,6 +68,9 @@ void main() {
       expect(kgText(48200), '48,200');
       expect(kgText(6420), '6,420');
       expect(kgText(850.5), '850.5');
+      expect(kgText(15), '15');
+      expect(kgText(7.5), '7.5');
+      expect(kgText(0.5), '0.5');
       expect(kgText(0), '0');
     });
 
@@ -111,7 +114,7 @@ void main() {
       expect(find.text('Performance overview'), findsNothing);
 
       await _tap(tester, find.text('Go to Schedule'));
-      expect(find.text('Schedule · this week'), findsOneWidget);
+      expect(find.text('No split active'), findsOneWidget);
     },
   );
 
@@ -321,7 +324,7 @@ void main() {
       await _open(tester, h);
       await _pill(tester, 'Schedule');
 
-      expect(find.text('Schedule · this week'), findsOneWidget);
+      expect(find.text('Schedule · this week'), findsNothing);
       expect(find.text('No split active'), findsOneWidget);
       expect(find.text('Activate one to plan your week.'), findsOneWidget);
       expect(find.text('THIS WEEK'), findsOneWidget);

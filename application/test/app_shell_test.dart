@@ -149,7 +149,7 @@ void main() {
     );
     await _tapPill(tester, 'Schedule');
 
-    final scheduleHeading = find.text('Schedule · this week');
+    final scheduleHeading = find.text('No split active');
     await tester.scrollUntilVisible(
       scheduleHeading,
       300,
