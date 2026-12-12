@@ -37,7 +37,7 @@ Map<String, String> _subtitles() => {
   'Training': 'Splits, exercises and workouts',
   'Progress': 'Calculated by the server. Not medical advice.',
   'Lifestyle': 'Recovery, nutrition & daily habits',
-  'Reports': 'Analyze history and export',
+  'Reports': 'Configure, generate, and manage data exports',
   'Settings': 'Profile, sync and data',
 };
 
@@ -184,8 +184,8 @@ void main() {
 
     // No reporting service is set up in tests.
     expect(
-      find.text('Reports are not set up', skipOffstage: false),
-      findsOneWidget,
+      find.textContaining('This build has no REPORT_API_URL', skipOffstage: false),
+      findsWidgets,
     );
 
     expect(

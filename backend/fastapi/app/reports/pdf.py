@@ -63,7 +63,12 @@ def _footer(canvas, doc):
     canvas.restoreState()
 
 
-def build_pdf(s: dict) -> bytes:
+def build_pdf(s: dict, sections=None) -> bytes:
+    """`sections` limits the report to those export sections (workouts, strength, body, lifestyle); None means all."""
+    def drop_unless(mark, key):
+        if sections is not None and key not in sections:
+            del story[mark:]
+
     p, t, a = s["period"], s["training"], s["training"]["attendance"]
     story = [Paragraph("Personal fitness report", H1), Paragraph(escape(f"{p['label']}  ({p['start']} to {p['end']})"), BODY),
              Paragraph(f"Generated {datetime.now():%Y-%m-%d}", SMALL), Spacer(1, 6)]
@@ -80,11 +85,15 @@ def build_pdf(s: dict) -> bytes:
                 ["Average steps", _f(s["lifestyle"]["steps"].get("avg_steps"), 0)]]
     story += _section("Overview", _table(kpi, [70 * mm, 35 * mm] + ([35 * mm, 25 * mm] if "comparison" in s else [])))
 
+    mark = len(story)
     story += _section("Training consistency",
         _table([["Scheduled", "Completed", "Missed", "Days inside planned breaks", "Consistency"],
                 [a["scheduled"], a["completed"], a["missed"], a["break_days"], f"{_f(a['consistency_pct'])}%" if a["consistency_pct"] is not None else "-"]]),
         Paragraph("Planned breaks, rest days and rescheduled days are not counted as missed.", SMALL), _img(charts.weekly_consistency(s)), _img(charts.weekly_volume(s)))
 
+    drop_unless(mark, "workouts")
+
+    mark = len(story)
     ex = s["strength"]["exercises"][:10]
     str_parts = [_table([["Exercise", "Sessions", "First 1RM (kg)", "Last 1RM (kg)", "Change", "Top weight (kg)"]] +
                         [[e["exercise"], e["sessions"], _f(e["first_e1rm_kg"]), _f(e["last_e1rm_kg"]), "-" if e["e1rm_change_pct"] is None else f"{e['e1rm_change_pct']:+}%", _f(e["top_weight_kg"])] for e in ex])] if ex else [Paragraph("No workouts in this period.", BODY)]
@@ -94,6 +103,9 @@ def build_pdf(s: dict) -> bytes:
                       Paragraph(f"{len(s['strength']['records'])} record(s) in total; the first 12 are shown.", SMALL) if len(s["strength"]["records"]) > 12 else None]
     story += _section("Strength (estimated 1RM is an estimate)", *str_parts, _img(charts.e1rm_trend(s)))
 
+    drop_unless(mark, "strength")
+
+    mark = len(story)
     ms = s["body"]["measurements"]
     body_parts = [_table([["Measurement", "Unit", "First", "Last", "Change", "Readings"]] +
                          [[_words(m["measurement_type"]) + (f" ({m['method'].replace('_', ' ')})" if m["method"] else ""), m["unit"], _f(m["first_value"], 2), _f(m["last_value"], 2),
@@ -113,7 +125,10 @@ def build_pdf(s: dict) -> bytes:
     story += _section("Muscle self-assessment and training exposure", *mus,
                       Paragraph("Ratings are your own judgement (1 to 5). A change is a change in your assessment, not measured growth. Training exposure is shown separately and does not measure development.", SMALL))
 
+    drop_unless(mark, "body")
+
     r, lf = s["recovery"], s["lifestyle"]
+    mark = len(story)
     c = r["checkin_averages"]
     story += _section("Recovery and lifestyle",
         _table([["Check-in averages (1-5)", "Energy", "Sleep quality", "Soreness", "Fatigue", "Motivation", "Stress"],
@@ -136,16 +151,21 @@ def build_pdf(s: dict) -> bytes:
     if sup:
         story += _section("Supplements (as you recorded them)", _table([["Supplement", "Taken", "Missed", "Skipped on purpose", "Logged adherence"]] +
                           [[x["name"], x["taken"], x["missed"], x["skipped"], "-" if x["logged_adherence_pct"] is None else f"{x['logged_adherence_pct']}%"] for x in sup]))
+    drop_unless(mark, "lifestyle")
+    mark = len(story)
     g = s["goals"]["goals"]
     if g:
         story += _section("Goals (as of the report)", _table([["Goal", "Start", "Current", "Target", "Progress", "Status"]] +
                           [[x["title"], _f(x["start_value"], 2), _f(x["current_value"], 2), _f(x["target_value"], 2), "-" if x["progress_pct"] is None else f"{x['progress_pct']}%", _words(x["progress_status"])] for x in g]))
+    drop_unless(mark, "body")
+    mark = len(story)
     cx = s["context"]
     ctx = [["Split periods"] + [f"{x['name']}: {x['start_date']} to {x['end_date'] or 'now'}" for x in cx["splits"]]] if cx["splits"] else []
     ctx += [["Breaks"] + [f"{x['title']} ({x['days_in_period']} days)" for x in cx["breaks"]]] if cx["breaks"] else []
     ctx += [["Deloads"] + [f"{x['start_date']} to {x['end_date']}" for x in cx["deloads"]]] if cx["deloads"] else []
     if ctx:
         story += _section("Plan changes in this period", *[Paragraph(escape(f"{row[0]}: " + "; ".join(row[1:])), BODY) for row in ctx])
+    drop_unless(mark, "workouts")
     story += _section("Key observations", *[Paragraph("&bull; " + escape(o["text"]), BODY) for o in s["observations"]] or [Paragraph("No records in this period.", BODY)])
     story += [Spacer(1, 8), Paragraph(NOTE, SMALL)]
 

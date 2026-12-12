@@ -73,6 +73,7 @@ class ExportService {
   Future<ExportLogEntry> exportReport(
     ReportRequest request,
     ReportFormat format, {
+    Set<String>? sections,
     DownloadProgress? onProgress,
   }) async {
     final problem = request.query.validate();
@@ -80,7 +81,11 @@ class ExportService {
       throw ReportError(ReportErrorKind.invalidRequest, problem);
     }
     final file = await _gateway.downloadReport(
-      query: request.toParams(),
+      query: {
+        ...request.toParams(),
+        // Omitted means everything, which is what the service does without the parameter.
+        if (sections != null) 'sections': (sections.toList()..sort()).join(','),
+      },
       format: format,
       directory: await _directory(),
       onProgress: onProgress,
@@ -95,7 +100,11 @@ class ExportService {
         path: file.path,
         sizeBytes: file.sizeBytes,
         createdAt: _clock(),
-        detail: {'period': request.query.kind.wire, 'compare': request.compare},
+        detail: {
+          'period': request.query.kind.wire,
+          'compare': request.compare,
+          if (sections != null) 'sections': (sections.toList()..sort()),
+        },
       ),
     );
   }

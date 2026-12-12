@@ -7,7 +7,7 @@ from app.core.auth import require_owner
 from app.core.vocabulary import report_periods
 from app.database.connection import engine
 from app.reports import periods
-from app.reports.excel import build_workbook
+from app.reports.excel import SECTIONS, build_workbook
 from app.reports.pdf import build_pdf
 from app.reports.summary import build_summary, data_date_range
 
@@ -43,9 +43,21 @@ def summary(p: periods.Period = Depends(period_from_query), compare: bool = Fals
         return build_summary(conn, p, compare=compare)
 
 
+def _sections(raw: str | None):
+    """`workouts,strength,body,lifestyle` (any subset). Missing means everything. Unknown or empty is refused."""
+    if raw is None:
+        return None
+    chosen = [x.strip() for x in raw.split(",") if x.strip()]
+    if not chosen or any(x not in SECTIONS for x in chosen):
+        raise HTTPException(status_code=422, detail="sections must be a comma list of: " + ", ".join(SECTIONS))
+    return set(chosen)
+
+
 @router.get("/export")
-def export(p: periods.Period = Depends(period_from_query), format: str = Query("xlsx", pattern="^(xlsx|pdf)$"), compare: bool = False):
+def export(p: periods.Period = Depends(period_from_query), format: str = Query("xlsx", pattern="^(xlsx|pdf)$"), compare: bool = False,
+           sections: str | None = None):
+    chosen = _sections(sections)
     with engine.connect() as conn:
         s = build_summary(conn, p, compare=compare)
-        body, media = (build_workbook(conn, p, s), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") if format == "xlsx" else (build_pdf(s), "application/pdf")
+        body, media = (build_workbook(conn, p, s, chosen), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") if format == "xlsx" else (build_pdf(s, chosen), "application/pdf")
     return Response(content=body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{_filename(p, format)}"'})

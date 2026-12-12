@@ -24,6 +24,7 @@ class _FakeExportService extends ExportService {
   final MemoryLocalStore _store;
 
   final List<String> calls = [];
+  Set<String>? lastSections;
   ReportError? failWith;
   BackupValidation? validation;
 
@@ -45,8 +46,10 @@ class _FakeExportService extends ExportService {
   Future<ExportLogEntry> exportReport(
     ReportRequest request,
     ReportFormat format, {
+    Set<String>? sections,
     DownloadProgress? onProgress,
   }) {
+    lastSections = sections;
     calls.add('report:${format.wire}:${request.query.label}');
     return _log(
       format == ReportFormat.xlsx
@@ -173,182 +176,105 @@ Future<void> _tap(WidgetTester tester, Finder target) async {
 }
 
 void main() {
-  testWidgets('shows the numbers the server calculated, labelled as such', (
-    tester,
-  ) async {
+  testWidgets('one screen: period pills, sections, readiness, format and files', (tester) async {
     final s = _Setup();
     await _open(tester, s, 'Reports');
-    expect(s.gateway.summaryCalls.single, {
-      'period': 'monthly',
-      'year': '2026',
-      'month': '11',
-    });
-    expect(find.textContaining('Updated'), findsOneWidget);
-    expect(find.text('12,450'), findsOneWidget);
-    expect(
-      find.text('Training volume was 12,450 kg over 2 workouts.'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('not medical advice'), findsOneWidget);
-    expect(find.text('Performance overview'), findsNothing);
+    expect(find.text('Configure, generate, and manage data exports'), findsOneWidget);
+    for (final t in ['7 Days', '30 Days', 'Quarter', 'Custom']) {
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(find.byKey(const Key('date-range-card')), findsNothing, reason: 'collapsed unless Custom');
+    expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-workouts')), matching: find.byType(Switch))).value, isTrue);
+    expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-strength')), matching: find.byType(Switch))).value, isTrue);
+    expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-body')), matching: find.byType(Switch))).value, isFalse);
+    expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-lifestyle')), matching: find.byType(Switch))).value, isFalse);
+    expect(find.byKey(const Key('ready-workouts')), findsOneWidget);
+    expect(find.byKey(const Key('ready-body')), findsNothing);
+    expect(find.text('Download Report (.xlsx)'), findsOneWidget);
+    expect(find.text('Create Backup'), findsOneWidget);
+    expect(find.text('Restore File'), findsOneWidget);
+    expect(find.text('No files saved yet.'), findsOneWidget);
+    expect(s.gateway.summaryCalls, isEmpty, reason: 'the hub no longer asks for summaries');
   });
 
-  testWidgets(
-    'the tabs show their own sections, with estimated and self-rated values labelled',
-    (tester) async {
-      final s = _Setup();
-      await _open(tester, s, 'Reports');
-
-      await _pill(tester, 'Workouts');
-      expect(find.text('Volume by week'), findsOneWidget);
-      expect(find.text('Push Pull Legs'), findsOneWidget);
-
-      await _pill(tester, 'Strength');
-      expect(find.text('Bench press'), findsWidgets);
-      expect(find.textContaining('Estimated values'), findsOneWidget);
-      expect(find.text('Personal records'), findsOneWidget);
-
-      await _pill(tester, 'Body');
-      expect(find.text('Waist'), findsOneWidget);
-      expect(find.textContaining('Your own ratings'), findsOneWidget);
-      expect(find.textContaining('professional'), findsOneWidget);
-
-      await _pill(tester, 'Lifestyle');
-      expect(find.text('Creatine'), findsOneWidget);
-
-      await _pill(tester, 'Goals');
-      expect(find.text('Bench 100 kg'), findsWidgets);
-      expect(find.text('Reached'), findsOneWidget);
-      expect(
-        s.gateway.summaryCalls,
-        hasLength(1),
-        reason: 'switching tabs must not call the service again',
-      );
-    },
-  );
-
-  testWidgets('comparison is asked for and shown only when switched on', (
-    tester,
-  ) async {
+  testWidgets('Custom opens the date range card; Select all and Reset change the sections', (tester) async {
     final s = _Setup();
     await _open(tester, s, 'Reports');
-    expect(find.textContaining('Compared with'), findsNothing);
-    s.gateway.result = summaryJson(compare: true);
-    await _tap(tester, find.byType(Switch));
-    expect(s.gateway.summaryCalls.last['compare'], 'true');
-    expect(find.text('Compared with October 2026'), findsOneWidget);
-    expect(find.text('-50%'), findsOneWidget);
-    expect(find.text('+24.5%'), findsOneWidget);
+    await _tap(tester, find.text('Custom'));
+    expect(find.byKey(const Key('date-range-card')), findsOneWidget);
+    expect(find.byKey(const Key('chip-This Month')), findsOneWidget);
+    expect(find.byKey(const Key('chip-All Time')), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('chip-All Time')));
+    expect(find.text('All records'), findsNWidgets(2));
+    await _tap(tester, find.byKey(const Key('scope-toggle-all')));
+    expect(find.byKey(const Key('ready-lifestyle')), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('scope-toggle-all')));
+    expect(find.byKey(const Key('ready-lifestyle')), findsNothing);
+    await _tap(tester, find.text('7 Days'));
+    expect(find.byKey(const Key('date-range-card')), findsNothing);
   });
 
-  testWidgets(
-    'stepping to the previous period loads that period; the next period is blocked once it would be in the future',
-    (tester) async {
-      final s = _Setup();
-      await _open(tester, s, 'Reports');
-      await tester.tap(find.byKey(const Key('period-prev')));
-      await tester.pumpAndSettle();
-      expect(find.text('October 2026'), findsOneWidget);
-      expect(s.gateway.summaryCalls.last['month'], '10');
-
-      final s2 = _Setup(query: ReportQuery.monthly(2099, 11));
-      await _open(tester, s2, 'Reports');
-      final nextPeriod = ReportQuery.monthly(2099, 11).shifted(1);
-
-      expect(nextPeriod.label, 'December 2099');
-      expect(nextPeriod.startsAfter(DateTime.now()), isTrue);
-
-      expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('period-next')))
-            .onPressed,
-        isNull,
-      );
-    },
-  );
-
-  testWidgets('a period that has not started says so and asks for nothing', (
-    tester,
-  ) async {
-    final s = _Setup(query: ReportQuery.yearly(2099));
-    await _open(tester, s, 'Reports');
-    expect(find.text('This period has not started'), findsOneWidget);
-    expect(s.gateway.summaryCalls, isEmpty);
-  });
-
-  testWidgets('a period with no records says so plainly', (tester) async {
+  testWidgets('an empty period cannot be exported; ticking a section with records enables it', (tester) async {
     final s = _Setup();
-    s.gateway.result = {
-      'period': {
-        'kind': 'monthly',
-        'label': 'November 2026',
-        'start': '2026-11-01',
-        'end': '2026-11-30',
-        'days': 30,
-      },
-      'training': {
-        'sessions': 0,
-        'volume_kg': 0,
-        'working_sets': 0,
-        'total_reps': 0,
-        'weekly': [],
-        'attendance': {},
-      },
-    };
+    await s.harness.local.applyPulled([
+      pulled('body_measurements', 1, {
+        'id': uid(1),
+        'occurred_at': DateTime.now().toUtc().toIso8601String(),
+        'local_date': '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}',
+        'tz_offset_minutes': 0,
+        'measurement_type': 'weight',
+        'value': 78,
+        'source': 'manual',
+      }),
+    ], 1);
     await _open(tester, s, 'Reports');
-    expect(
-      find.textContaining('No records were found in this period'),
-      findsOneWidget,
-    );
-    await _pill(tester, 'Strength');
-    expect(
-      find.textContaining('No finished workouts with logged sets'),
-      findsWidgets,
-    );
+    expect(find.text('Nothing to export for these sections in this period.'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('download-report')));
+    expect(s.export.calls, isEmpty);
+    await _tap(tester, find.byType(Switch).at(2));
+    expect(find.text('1 measurement'), findsOneWidget);
+    expect(find.text('Nothing to export for these sections in this period.'), findsNothing);
   });
 
-  testWidgets('offline with a saved report keeps showing it, with its age', (
-    tester,
-  ) async {
+  testWidgets('Download sends the chosen format and sections and lists the saved file', (tester) async {
     final s = _Setup();
-    await s.harness.local.writeInsight(
-      'report:summary:period=monthly&year=2026&month=11',
-      jsonEncode(summaryJson()),
-      DateTime.now().subtract(const Duration(hours: 3)),
-    );
-    s.gateway.error = const ReportError(
-      ReportErrorKind.unreachable,
-      'Cannot reach the reporting service.',
-    );
+    await s.harness.local.applyPulled([
+      pulled('body_measurements', 1, {
+        'id': uid(1),
+        'occurred_at': DateTime.now().toUtc().toIso8601String(),
+        'local_date': '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}',
+        'tz_offset_minutes': 0,
+        'measurement_type': 'weight',
+        'value': 78,
+        'source': 'manual',
+      }),
+    ], 1);
     await _open(tester, s, 'Reports');
-    expect(find.text('12,450'), findsOneWidget);
-    expect(
-      find.textContaining('Offline. Showing the report from 3 h ago'),
-      findsOneWidget,
-    );
+    await _tap(tester, find.byType(Switch).at(2));
+    await _tap(tester, find.byKey(const Key('format-pdf')));
+    expect(find.text('Download Report (.pdf)'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('download-report')));
+    expect(s.export.calls.single, startsWith('report:pdf:'));
+    expect(s.export.lastSections, {'workouts', 'strength', 'body'});
+    expect(find.byKey(const Key('export-done')), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
+    expect(find.text('1 file'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('export-done')));
+    await tester.pumpAndSettle();
+    expect(s.sharer.shared.single, '/unused/report_pdf.bin');
   });
 
-  testWidgets(
-    'offline with nothing saved says the report is not on this phone yet',
-    (tester) async {
-      final s = _Setup();
-      s.gateway.error = const ReportError(
-        ReportErrorKind.unreachable,
-        'Cannot reach the reporting service.',
-      );
-      await _open(tester, s, 'Reports');
-      expect(find.text('You are offline'), findsOneWidget);
-    },
-  );
-
-  testWidgets('a server error is shown with its message', (tester) async {
+  testWidgets('Create Backup saves a full backup and lists it; Restore File opens the check screen', (tester) async {
     final s = _Setup();
-    s.gateway.error = const ReportError(
-      ReportErrorKind.notOwner,
-      'This account is not the owner account, so it cannot use reports or backups.',
-    );
     await _open(tester, s, 'Reports');
-    expect(find.textContaining('not the owner account'), findsWidgets);
+    await _tap(tester, find.byKey(const Key('create-backup')));
+    expect(s.export.calls.single, 'backup:fullZip:media=false');
+    expect(find.byKey(const Key('backup-done')), findsOneWidget);
+    expect(find.text('ZIP'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('restore-file')));
+    expect(find.text('Backup & data export'), findsWidgets);
+    expect(find.text('Choose a file to check'), findsOneWidget);
   });
 
   testWidgets('changes that have not synced are called out', (tester) async {
@@ -369,43 +295,29 @@ void main() {
     expect(find.textContaining('not synced yet'), findsNothing);
   });
 
-  testWidgets(
-    'the Export tab downloads Excel and PDF and lists what was saved',
-    (tester) async {
-      final s = _Setup();
-      await _open(tester, s, 'Reports');
-      await _pill(tester, 'Export');
-      expect(find.text('No reports saved yet.'), findsOneWidget);
-      expect(find.text('Export category'), findsNothing);
-
-      await _tap(tester, find.text('Download Excel (.xlsx)'));
-      await _tap(tester, find.text('Download PDF'));
-      expect(s.export.calls, [
-        'report:xlsx:November 2026',
-        'report:pdf:November 2026',
-      ]);
-      expect(find.text('XLS'), findsOneWidget);
-      expect(find.text('PDF'), findsOneWidget);
-
-      await _tap(tester, find.textContaining('Saved report_pdf.bin').first);
-      expect(s.sharer.shared.single, '/unused/report_pdf.bin');
-    },
-  );
-
-  testWidgets('an export that fails shows why and saves nothing', (
-    tester,
-  ) async {
+  testWidgets('an export that fails shows why and saves nothing', (tester) async {
     final s = _Setup();
+    await s.harness.local.applyPulled([
+      pulled('body_measurements', 1, {
+        'id': uid(1),
+        'occurred_at': DateTime.now().toUtc().toIso8601String(),
+        'local_date': '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}',
+        'tz_offset_minutes': 0,
+        'measurement_type': 'weight',
+        'value': 78,
+        'source': 'manual',
+      }),
+    ], 1);
     s.export.failWith = const ReportError(
       ReportErrorKind.serviceUnavailable,
       'The reporting service is not ready: Report generation failed',
     );
     await _open(tester, s, 'Reports');
-    await _pill(tester, 'Export');
-    await _tap(tester, find.text('Download PDF'));
+    await _tap(tester, find.byType(Switch).at(2));
+    await _tap(tester, find.byKey(const Key('download-report')));
     expect(find.byKey(const Key('export-error')), findsOneWidget);
     expect(find.textContaining('Report generation failed'), findsOneWidget);
-    expect(find.text('No reports saved yet.'), findsOneWidget);
+    expect(find.text('No files saved yet.'), findsOneWidget);
   });
 
   testWidgets('Settings: honest backup wording and working links', (
@@ -422,7 +334,7 @@ void main() {
 
     await _tap(tester, find.text('Data & sync'));
     await _tap(tester, find.text('Export data'));
-    expect(find.text('Export a report'), findsOneWidget);
+    expect(find.text('Included sections'), findsOneWidget);
   });
 
   testWidgets(

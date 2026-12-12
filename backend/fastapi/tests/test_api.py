@@ -80,6 +80,9 @@ def test_exports_have_the_right_type_and_name(as_owner):
     p = client.get(f"/api/v1/reports/export?{SEP}&format=pdf")
     assert p.status_code == 200 and p.headers["content-type"] == "application/pdf" and p.content.startswith(b"%PDF")
     assert client.get(f"/api/v1/reports/export?{SEP}&format=docx").status_code == 422
+    assert client.get(f"/api/v1/reports/export?{SEP}&sections=nonsense").status_code == 422
+    assert client.get(f"/api/v1/reports/export?{SEP}&sections=").status_code == 422
+    assert client.get(f"/api/v1/reports/export?{SEP}&format=xlsx&sections=body,strength").status_code == 200
 
 
 def test_backup_endpoints(as_owner):

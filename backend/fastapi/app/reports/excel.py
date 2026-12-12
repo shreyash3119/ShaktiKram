@@ -84,6 +84,16 @@ SHEETS = [
         from v_goal_milestones m join goals g on g.id = m.goal_id order by g.title, m.target_value"""),
 ]
 
+# Which export section each worksheet belongs to. Goals and milestones go with "body" (they are mostly body targets).
+SECTION_OF = {
+    "Workout sessions": "workouts", "Exercise sets": "workouts",
+    "Strength progression": "strength", "Personal records": "strength",
+    "Body measurements": "body", "Body composition (est.)": "body", "Muscle assessments": "body", "Goals": "body", "Milestones": "body",
+    "Injury history": "lifestyle", "Recovery and sleep": "lifestyle", "Supplements": "lifestyle", "Meal plan": "lifestyle",
+    "Nutrition and hydration": "lifestyle", "Cardio": "lifestyle", "Steps": "lifestyle",
+}
+SECTIONS = ("workouts", "strength", "body", "lifestyle")
+
 _HEAD = PatternFill("solid", fgColor="1F4E78")
 
 
@@ -135,11 +145,14 @@ def _summary_sheet(ws, period: Period, s: dict):
     ws.column_dimensions["A"].width = 34; ws.column_dimensions["B"].width = 24
 
 
-def build_workbook(conn, period: Period, summary: dict) -> bytes:
+def build_workbook(conn, period: Period, summary: dict, sections=None) -> bytes:
+    """`sections` limits the worksheets to those export sections; None means all. The Summary sheet is always included."""
     wb = Workbook()
     _summary_sheet(wb.active, period, summary)
     wb.active.title = "Summary"
     for name, sql in SHEETS:
+        if sections is not None and SECTION_OF[name] not in sections:
+            continue
         params = {"d1": period.start, "d2": period.end} if ":d1" in sql else {}
         result = conn.execute(text(sql), params)
         headers = list(result.keys())

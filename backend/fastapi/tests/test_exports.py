@@ -5,7 +5,7 @@ from openpyxl import load_workbook
 from pypdf import PdfReader
 from sqlalchemy import text
 
-from app.reports.excel import SHEETS, build_workbook
+from app.reports.excel import SECTION_OF, SHEETS, build_workbook
 from app.reports.pdf import build_pdf
 from app.reports.periods import resolve_period
 from app.reports.summary import build_summary
@@ -58,3 +58,23 @@ def test_empty_period_still_builds_both_files(conn):
     assert wb["Workout sessions"].max_row == 1
     pdf = PdfReader(BytesIO(build_pdf(s)))
     assert "No records in this period" in " ".join(pg.extract_text() for pg in pdf.pages)
+
+
+def test_workbook_sections_limit_the_sheets(conn):
+    s = build_summary(conn, SEP)
+    wb = load_workbook(BytesIO(build_workbook(conn, SEP, s, {"strength"})))
+    assert wb.sheetnames == ["Summary"] + [n for n, _ in SHEETS if SECTION_OF[n] == "strength"]
+    wb = load_workbook(BytesIO(build_workbook(conn, SEP, s, {"workouts", "lifestyle"})))
+    assert "Workout sessions" in wb.sheetnames and "Steps" in wb.sheetnames and "Personal records" not in wb.sheetnames
+
+
+def test_every_sheet_has_a_section():
+    assert {n for n, _ in SHEETS} == set(SECTION_OF)
+
+
+def test_pdf_sections_drop_the_other_parts(conn):
+    s = build_summary(conn, SEP)
+    full = " ".join(pg.extract_text() for pg in PdfReader(BytesIO(build_pdf(s))).pages)
+    only = " ".join(pg.extract_text() for pg in PdfReader(BytesIO(build_pdf(s, {"strength"}))).pages)
+    assert "Training consistency" in full and "Training consistency" not in only
+    assert "Strength" in only and "Overview" in only and "Key observations" in only
