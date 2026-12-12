@@ -20,3 +20,27 @@ Screen: `features/reports/presentation/reports_screen.dart`. The seven analytics
 - "Filter by exercise, muscle group or tags": the service has no such filter, so the row is not shown.
 - The old analytics views (`report_sections.dart`, the summary provider) are no longer reachable from Reports; the files are left in place.
 - Nothing has been compiled or run.
+
+## Sync fixes (after the first test round)
+
+Seen on the phone: "Workout sessions · Save: null value in column occurred_at", "Session exercises · Save: null value
+in column session_id" (payload only `status`, `skip_reason`, `id`) and "Sets · Delete: not_found".
+
+Cause: the server applies an `upsert` for an id it does not have as an INSERT of exactly the fields sent. A partial
+change (for example the auto-skip of untouched exercises when a session is finished) whose create was refused or never
+confirmed therefore hits the NOT NULL columns. A delete of a row the server never received has nothing to delete.
+
+Client changes (no server or schema change, nothing is discarded):
+
+- `SyncEngine._complete`: an `upsert` with no base revision (never confirmed by the server) is sent as the whole local
+  row with the change on top, minus server-owned columns. Changes to confirmed records stay small.
+- A refused `delete` with `not_found` is treated as done. Other refused deletes still appear in Sync issues.
+- Reports notice: **Sync now** shows "Syncing…" and says what happened; a **Sync issues** button opens
+  Settings > Data & sync > Sync issues when the server refused something.
+
+Changes already stuck on the phone: open Settings > Data & sync > Sync issues and Retry each (a retry is a new
+operation, which now carries the whole row). Do not discard them. A stuck "Sets · Delete not_found" clears on retry.
+A session exercise whose parent row is truly gone can still fail; the message then names the real problem.
+
+Not covered: why the create was missing in the first place. If it recurs, the detail of the OLDEST refused operation
+in Sync issues is what to look at.
