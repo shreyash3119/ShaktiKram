@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/backend/reporting_gateway.dart'
-    show reportingConfiguredProvider;
+    show BackupKind, ReportFormat, reportingConfiguredProvider;
 import '../../../core/db/export_log.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/sync/sync_status.dart';

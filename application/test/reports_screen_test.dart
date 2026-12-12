@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +13,7 @@ import 'package:shaktikram/features/reports/data/report_repository.dart';
 import 'support/fakes.dart';
 import 'support/memory_local_store.dart';
 import 'support/report_fixtures.dart';
+import 'support/store_contract.dart' show pulled, uid;
 
 /// An export service that records entries but never touches the disk (file I/O does not finish inside testWidgets).
 class _FakeExportService extends ExportService {
@@ -113,7 +112,7 @@ class _Picker implements BackupFilePicker {
 }
 
 class _Setup {
-  _Setup({this.query, this.sync, String? pick})
+  _Setup({this.sync, String? pick})
     : harness = Harness.ready(),
       gateway = FakeReportingGateway(),
       picker = _Picker(pick),
@@ -121,7 +120,6 @@ class _Setup {
     export = _FakeExportService(harness.local, gateway);
   }
 
-  final ReportQuery? query;
   final SyncStatus? sync;
   final Harness harness;
   final FakeReportingGateway gateway;
@@ -133,7 +131,7 @@ class _Setup {
     ...harness.overrides,
     reportingGatewayProvider.overrideWithValue(gateway),
     reportQueryProvider.overrideWith(
-      (ref) => query ?? ReportQuery.monthly(2026, 11),
+      (ref) => ReportQuery.monthly(2026, 11),
     ),
     exportServiceProvider.overrideWithValue(export),
     fileSharerProvider.overrideWithValue(sharer),
@@ -157,14 +155,6 @@ Future<void> _open(WidgetTester tester, _Setup s, String tab) async {
   await tester.tap(
     find.byKey(Key('nav-$tab')),
   );
-  await tester.pumpAndSettle();
-}
-
-Future<void> _pill(WidgetTester tester, String label) async {
-  final target = find.byKey(Key('tab-$label'));
-  await tester.ensureVisible(target);
-  await tester.pumpAndSettle();
-  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
