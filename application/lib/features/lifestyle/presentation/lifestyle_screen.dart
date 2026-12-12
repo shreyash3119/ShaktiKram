@@ -17,7 +17,6 @@ import '../data/lifestyle_models.dart';
 import '../data/lifestyle_readiness.dart';
 import '../data/lifestyle_providers.dart';
 import '../data/lifestyle_service.dart';
-import 'body_fat_card.dart';
 import '../data/health_sync_providers.dart';
 import '../data/step_providers.dart';
 import 'step_import_card.dart';
@@ -90,7 +89,6 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
         return [
           const _SyncStrip(),
           _KpiTiles(onGo: _go, onReadiness: () => _focus(LifestyleFocus.readinessCheckin)),
-          const BodyFatCard(),
           _QuickLogGrid(
             onCheckin: () => _focus(LifestyleFocus.readinessCheckin),
             onMeal: () => _focus(LifestyleFocus.mealLogger),

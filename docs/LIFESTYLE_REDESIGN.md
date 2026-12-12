@@ -4,7 +4,7 @@ Screen: `features/lifestyle/presentation/lifestyle_screen.dart` (+ `lifestyle_re
 
 ## What changed
 - Header: subtitle "Recovery, nutrition & daily habits" and a **Targets** pill (global sheet: protein, calories, water, steps).
-- Overview: Health Connect strip with **Sync All** (sleep/cardio import + step import), read-only 2x2 tiles (Sleep, Hydration, Steps, Readiness), body-fat card, Quick Log 2x2 launcher.
+- Overview: Health Connect strip with **Sync All** (sleep/cardio import + step import), read-only 2x2 tiles (Sleep, Hydration, Steps, Readiness), Quick Log 2x2 launcher. The body-fat card is removed (body composition lives in Progress > Body).
 - Recovery: check-in with readiness % (presets 4/5, **Adjust** matrix, Reset, Save, last 3 days), pain & injury watchlist (3-step flare-up sheet; Update / Move to watchlist / Fully healed), Injuries and Restrictions rows, read-only Sleep card.
 - Nutrition: calories + protein with remaining, saved meals with 1-tap **+ Log** and Manage, today's meals with **+ Add meal** sheet (Save to presets | Log meal).
 - Supplements: checklist with status bar and Taken | Skip | Snooze, **+ Add** sheet (dose + unit g/mg/scoop/capsule, 1x-4x, timing), 3-day adherence, Manage stack (pause/resume).
@@ -26,3 +26,6 @@ Screen: `features/lifestyle/presentation/lifestyle_screen.dart` (+ `lifestyle_re
 - Health Connect **hydration** import does not exist (only sleep, cardio, workouts, steps), so a small "+ Add manually" link stays on the Hydration card until it is built.
 - Sleep stages are not imported, so no stages bar.
 - Nothing has been compiled or run.
+
+## Sleep attribution
+The Sleep tile, the Sleep card and the readiness sleep-quality input use `lastNightSleep`: non-nap sessions whose **wake time** falls between yesterday 18:00 and now (not sessions starting today); if none, the most recent completed overnight session from the last 3 days.

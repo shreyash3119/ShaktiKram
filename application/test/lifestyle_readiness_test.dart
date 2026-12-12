@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shaktikram/features/lifestyle/data/lifestyle_models.dart';
 import 'package:shaktikram/features/lifestyle/data/lifestyle_readiness.dart';
 
 void main() {
@@ -32,5 +33,40 @@ void main() {
     expect(supplementTiming('Timing: Evening'), 'Evening');
     expect(supplementTiming('other\ntiming: Morning'), 'Morning');
     expect(supplementTiming(null), isNull);
+  });
+
+  group('last night sleep', () {
+    final now = DateTime(2026, 12, 12, 11, 0);
+    SleepLog night(DateTime bed, DateTime wake, {bool nap = false}) => SleepLog(
+      id: '${bed.millisecondsSinceEpoch}',
+      localDate: '${wake.year}-${wake.month.toString().padLeft(2, '0')}-${wake.day.toString().padLeft(2, '0')}',
+      durationSeconds: wake.difference(bed).inSeconds,
+      sleepAt: bed,
+      wakeAt: wake,
+      isNap: nap,
+    );
+
+    test('a session that ended this morning counts, even though it started yesterday', () {
+      final r = lastNightSleep([night(DateTime(2026, 12, 11, 23, 0), DateTime(2026, 12, 12, 6, 24))], now);
+      expect(r.seconds, 7 * 3600 + 24 * 60);
+      expect(r.bed, DateTime(2026, 12, 11, 23, 0));
+    });
+
+    test('naps and sessions still in the future are ignored', () {
+      final r = lastNightSleep([
+        night(DateTime(2026, 12, 12, 9, 0), DateTime(2026, 12, 12, 9, 40), nap: true),
+        night(DateTime(2026, 12, 12, 23, 0), DateTime(2026, 12, 13, 6, 0)),
+      ], now);
+      expect(r.seconds, 0);
+    });
+
+    test('falls back to the most recent completed night', () {
+      final r = lastNightSleep([night(DateTime(2026, 12, 10, 23, 0), DateTime(2026, 12, 11, 6, 0))], now);
+      expect(r.seconds, 7 * 3600);
+    });
+
+    test('nothing recent gives none', () {
+      expect(lastNightSleep(const [], now).seconds, 0);
+    });
   });
 }

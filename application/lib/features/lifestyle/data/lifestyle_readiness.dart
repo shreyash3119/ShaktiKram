@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/local_stamp.dart';
+import 'lifestyle_models.dart';
 import 'lifestyle_providers.dart';
 
 /// Sleep goal used for "% of goal" and the automatic sleep-quality score. There is no stored sleep target yet.
@@ -28,6 +29,60 @@ int storedFactor(int index, int ui) => kInvertedFactors.contains(index) ? 6 - ui
 
 /// Stored value -> UI value (5 = best). The same flip, so it is its own inverse.
 int uiFactor(int index, int stored) => storedFactor(index, stored);
+
+/// Last night's sleep: the overnight sleep that ENDED between yesterday 18:00 and now (not a session that started
+/// today). When none ended in that window, the most recent completed overnight session from the last 3 days is used,
+/// so the Sleep tile and the readiness input do not go blank during the day.
+class LastNight {
+  const LastNight(this.seconds, this.bed, this.wake);
+
+  final int seconds;
+  final DateTime? bed;
+  final DateTime? wake;
+
+  static const none = LastNight(0, null, null);
+}
+
+LastNight lastNightSleep(List<SleepLog> logs, DateTime now) {
+  final windowStart = DateTime(now.year, now.month, now.day - 1, 18);
+  DateTime? endOf(SleepLog s) => s.wakeAt?.toLocal();
+  final overnight = [
+    for (final s in logs)
+      if (!s.isNap && !(endOf(s)?.isAfter(now) ?? false)) s,
+  ];
+  final inWindow = [
+    for (final s in overnight)
+      if (endOf(s) != null && !endOf(s)!.isBefore(windowStart)) s,
+  ];
+  // Manual entries with no wake time: use their wake date (today or yesterday).
+  final todayKey = localStampOf(now).localDate;
+  final yKey = localStampOf(DateTime(now.year, now.month, now.day - 1, 12)).localDate;
+  final undated = [
+    for (final s in overnight)
+      if (s.wakeAt == null && (s.localDate == todayKey || s.localDate == yKey)) s,
+  ];
+  var pick = [...inWindow, ...undated];
+  if (pick.isEmpty) {
+    final cutoff = DateTime(now.year, now.month, now.day - 3);
+    final recent = [
+      for (final s in overnight)
+        if (endOf(s) != null && !endOf(s)!.isBefore(cutoff)) s,
+    ]..sort((a, b) => endOf(b)!.compareTo(endOf(a)!));
+    if (recent.isEmpty) return LastNight.none;
+    pick = [recent.first];
+  }
+  final secs = pick.fold<int>(0, (a, s) => a + s.durationSeconds);
+  final bed = [for (final s in pick) if (s.sleepAt != null) s.sleepAt!.toLocal()];
+  final wake = [for (final s in pick) if (endOf(s) != null) endOf(s)!];
+  bed.sort();
+  wake.sort();
+  return LastNight(secs, bed.isEmpty ? null : bed.first, wake.isEmpty ? null : wake.last);
+}
+
+final lastNightProvider = Provider<LastNight>((ref) {
+  final logs = ref.watch(recentSleepProvider).valueOrNull ?? const <SleepLog>[];
+  return lastNightSleep(logs, DateTime.now());
+});
 
 /// Automatic sleep quality out of 5 from the synced sleep: share of the goal, one decimal, never above 5.
 /// 7h24m of 8h is 92.5% -> 4.6. No sleep recorded -> null.
@@ -75,9 +130,8 @@ class ReadinessInfo {
 /// Today's readiness: the saved check-in when there is one, otherwise the 4/5 presets, plus the automatic sleep quality.
 final readinessProvider = Provider<ReadinessInfo>((ref) {
   final today = localStampOf(DateTime.now()).localDate;
-  final day = ref.watch(daySummaryProvider(today)).valueOrNull;
   final saved = ref.watch(checkinProvider(today)).valueOrNull;
-  final sleepQ = sleepQualityFor(day?.sleepSeconds ?? 0);
+  final sleepQ = sleepQualityFor(ref.watch(lastNightProvider).seconds);
   List<int> factors = List.filled(5, kDefaultFactor);
   if (saved != null) {
     final stored = [saved.energy, saved.soreness, saved.fatigue, saved.motivation, saved.stress];

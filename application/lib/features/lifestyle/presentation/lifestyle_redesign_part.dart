@@ -146,7 +146,7 @@ class _KpiTiles extends ConsumerWidget {
     final day = ref.watch(daySummaryProvider(today)).valueOrNull;
     final targets = ref.watch(targetsProvider).valueOrNull;
     final r = ref.watch(readinessProvider);
-    final sleepS = day?.sleepSeconds ?? 0;
+    final sleepS = ref.watch(lastNightProvider).seconds;
     final water = day?.waterMl ?? 0;
     final steps = day?.steps?.steps;
     final stepTarget = day?.steps?.targetSteps ?? targets?.stepTarget;
@@ -893,12 +893,12 @@ class _SleepReadOnly extends ConsumerWidget {
     final recent = ref.watch(recentSleepProvider).valueOrNull ?? const <SleepLog>[];
     final dates = lastThreeDates();
     int secondsOn(String d) => recent.where((s) => s.localDate == d && !s.isNap).fold<int>(0, (a, s) => a + s.durationSeconds);
-    final todaySecs = secondsOn(dates[0]);
-    final main = recent.where((s) => s.localDate == dates[0] && !s.isNap).toList();
+    final night = ref.watch(lastNightProvider);
+    final todaySecs = night.seconds;
     final window =
-        main.isEmpty || main.first.sleepAt == null || main.first.wakeAt == null
+        night.bed == null || night.wake == null
             ? null
-            : '${_clockText(TimeOfDay.fromDateTime(main.first.sleepAt!.toLocal()))} to ${_clockText(TimeOfDay.fromDateTime(main.first.wakeAt!.toLocal()))}';
+            : '${_clockText(TimeOfDay.fromDateTime(night.bed!))} to ${_clockText(TimeOfDay.fromDateTime(night.wake!))}';
     return _Card(
       title: 'Sleep',
       sub: 'Read from Health Connect',
