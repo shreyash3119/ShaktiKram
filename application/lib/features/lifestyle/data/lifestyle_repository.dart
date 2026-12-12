@@ -211,6 +211,12 @@ class LifestyleRepository {
       ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
   }
 
+  /// Every saved meal including deleted ones, so meals already eaten keep their calories after a delete.
+  Future<List<Meal>> mealsIncludingDeleted() async {
+    final rows = await _store.list('meals', includeDeleted: true);
+    return [for (final r in rows) Meal.fromRecord(r)];
+  }
+
   Future<Meal?> meal(String id) async {
     final r = await _store.get('meals', id);
     return r == null || r['deleted_at'] != null ? null : Meal.fromRecord(r);

@@ -156,6 +156,9 @@ class LifestyleService {
     ]);
   }
 
+  /// Removes a saved meal from the list (soft delete). Meals already logged keep their record and numbers.
+  Future<void> deleteMeal(String id) => writer.delete('meals', id);
+
   Future<void> deleteSleep(String id) => writer.delete('sleep_logs', id);
 
   // ---- Steps (one per day: saving again edits it) ----

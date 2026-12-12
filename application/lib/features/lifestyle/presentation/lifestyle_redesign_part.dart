@@ -254,7 +254,7 @@ class _QuickLogGrid extends ConsumerWidget {
     final today = _today();
     final r = ref.watch(readinessProvider);
     final plan = ref.watch(mealPlanForProvider(today)).valueOrNull ?? const <MealPlanEntry>[];
-    final meals = {for (final m in ref.watch(mealsProvider).valueOrNull ?? const <Meal>[]) m.id: m};
+    final meals = ref.watch(mealLookupProvider).valueOrNull ?? const <String, Meal>{};
     final kcal = _nutritionTotals(plan, meals).kcal;
     final supps = ref.watch(supplementsProvider).valueOrNull ?? const <Supplement>[];
     final logs = ref.watch(supplementLogsForProvider(today)).valueOrNull ?? const <SupplementLog>[];

@@ -148,4 +148,25 @@ void main() {
     await _tapVisible(tester, find.byKey(Key('taken-$id')));
     expect((await h.local.list('supplement_logs')).single['outcome'], 'taken');
   });
+
+  testWidgets('a saved meal can be deleted from Manage; logged meals keep their numbers', (tester) async {
+    final h = await _open(tester);
+    final c = ProviderScope.containerOf(tester.element(find.byType(ShaktiKramApp)));
+    final svc = c.read(lifestyleServiceProvider);
+    final id = await svc.saveMeal(title: 'Rice bowl', category: 'lunch', caloriesKcal: 600, proteinG: 30);
+    await svc.logMealEaten(slot: 'lunch', mealId: id);
+    await tester.pumpAndSettle();
+    await _pill(tester, 'Nutrition');
+    await _tapVisible(tester, find.textContaining('Manage (1)'));
+    await tester.tap(find.byKey(Key('manage-meal-$id')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-meal-confirm')));
+    await tester.pumpAndSettle();
+    expect(await h.local.list('meals'), isEmpty);
+    expect(await h.local.list('meals', includeDeleted: true), hasLength(1));
+    expect(find.text('No saved meals.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('dialog-close')));
+    await tester.pumpAndSettle();
+    expect(find.text('600 kcal'), findsOneWidget);
+  });
 }

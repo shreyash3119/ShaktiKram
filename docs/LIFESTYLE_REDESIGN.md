@@ -29,3 +29,6 @@ Screen: `features/lifestyle/presentation/lifestyle_screen.dart` (+ `lifestyle_re
 
 ## Sleep attribution
 The Sleep tile, the Sleep card and the readiness sleep-quality input use `lastNightSleep`: non-nap sessions whose **wake time** falls between yesterday 18:00 and now (not sessions starting today); if none, the most recent completed overnight session from the last 3 days.
+
+## Saved meals
+Manage (Nutrition > Saved meals) has a Delete per meal with a confirmation. It is a soft delete; meals already logged keep their calories and protein because plan lookups use `mealLookupProvider`, which includes deleted meals.

@@ -1033,10 +1033,7 @@ class _NutritionToday extends ConsumerWidget {
     final plan =
         ref.watch(mealPlanForProvider(_today())).valueOrNull ??
         const <MealPlanEntry>[];
-    final meals = {
-      for (final m in ref.watch(mealsProvider).valueOrNull ?? const <Meal>[])
-        m.id: m,
-    };
+    final meals = ref.watch(mealLookupProvider).valueOrNull ?? const <String, Meal>{};
     final targets = ref.watch(targetsProvider).valueOrNull;
     final t = _nutritionTotals(plan, meals);
     Widget stat(String value, String note, Key key) => Expanded(
@@ -1127,10 +1124,7 @@ class _TodaysMeals extends ConsumerWidget {
     final plan =
         ref.watch(mealPlanForProvider(_today())).valueOrNull ??
         const <MealPlanEntry>[];
-    final meals = {
-      for (final m in ref.watch(mealsProvider).valueOrNull ?? const <Meal>[])
-        m.id: m,
-    };
+    final meals = ref.watch(mealLookupProvider).valueOrNull ?? const <String, Meal>{};
     return _Card(
       title: 'Today’s meals',
       children: [
@@ -1188,20 +1182,7 @@ class _SavedMeals extends ConsumerWidget {
               () => showDialog<void>(
                 context: context,
                 builder:
-                    (_) => ModalCard(
-                      title: 'Saved meals',
-                      child: RowList([
-                        for (final m in meals)
-                          RowItem(
-                            title: m.title,
-                            subtitle: [
-                              _cap(m.category),
-                              if (m.caloriesKcal != null)
-                                '${_kg(m.caloriesKcal!)} kcal',
-                            ].join(' · '),
-                          ),
-                      ]),
-                    ),
+                    (_) => const ModalCard(title: 'Saved meals', child: _SavedMealsManager()),
               ),
         ),
         RowList([
@@ -1463,5 +1444,57 @@ class _SupplementRow extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Manage dialog: the saved meals with a Delete on each. Deleting only removes it from this list.
+class _SavedMealsManager extends ConsumerWidget {
+  const _SavedMealsManager();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meals = ref.watch(mealsProvider).valueOrNull ?? const <Meal>[];
+    if (meals.isEmpty) return const MutedText('No saved meals.');
+    return RowList([
+      for (final m in meals)
+        RowItem(
+          key: Key('manage-meal-${m.id}'),
+          title: m.title,
+          subtitle: [
+            _cap(m.category),
+            if (m.caloriesKcal != null) '${_kg(m.caloriesKcal!)} kcal',
+            if (m.proteinG != null) '${_kg(m.proteinG!)} g protein',
+          ].join(' · '),
+          trailing: 'Delete',
+          trailingColor: context.pal.red,
+          onTap: () async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder:
+                  (d) => AlertDialog(
+                    title: Text('Delete ${m.title}?'),
+                    content: const Text(
+                      'It is removed from your saved meals. Meals you already logged keep their calories and protein.',
+                    ),
+                    actions: [
+                      TextButton(
+                        key: const Key('delete-meal-cancel'),
+                        onPressed: () => Navigator.of(d).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      TextButton(
+                        key: const Key('delete-meal-confirm'),
+                        onPressed: () => Navigator.of(d).pop(true),
+                        child: const Text('Delete'),
+                      ),
+                    ],
+                  ),
+            );
+            if (ok == true && context.mounted) {
+              await _save(context, () => ref.read(lifestyleServiceProvider).deleteMeal(m.id), ok: 'Deleted');
+            }
+          },
+        ),
+    ]);
   }
 }

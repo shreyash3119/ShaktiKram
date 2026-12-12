@@ -107,6 +107,12 @@ final mealsProvider = FutureProvider<List<Meal>>(
   (ref) => _reload(ref, (r) => r.meals()),
 );
 
+/// Meals by id including deleted ones, for looking up what a logged meal contained.
+final mealLookupProvider = FutureProvider<Map<String, Meal>>((ref) async {
+  final all = await _reload(ref, (r) => r.mealsIncludingDeleted());
+  return {for (final m in all) m.id: m};
+});
+
 final mealPlanForProvider = FutureProvider.family<List<MealPlanEntry>, String>(
   (ref, localDate) => _reload(ref, (r) => r.mealPlanFor(localDate)),
 );
