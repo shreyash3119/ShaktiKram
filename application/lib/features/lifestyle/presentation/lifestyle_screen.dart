@@ -1,107 +1,123 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/insights/insight_providers.dart';
-import '../../../core/insights/insight_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/local_stamp.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
-import '../../../core/widgets/insight_status.dart';
+import '../../../core/widgets/editor_sheet.dart';
+import '../../../core/widgets/insight_status.dart' show ageText;
 import '../../../core/widgets/meters.dart';
 import '../../../core/widgets/section_widgets.dart';
 import '../../../core/widgets/tab_slider.dart';
-import '../../progress/data/progress_insights.dart';
-import '../../progress/data/progress_providers.dart';
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/lifestyle_models.dart';
+import '../data/lifestyle_readiness.dart';
 import '../data/lifestyle_providers.dart';
 import '../data/lifestyle_service.dart';
 import 'body_fat_card.dart';
 import '../data/health_sync_providers.dart';
-import 'checkin_history.dart';
-import 'health_sync_tile.dart';
+import '../data/step_providers.dart';
 import 'step_import_card.dart';
 import 'steps_widgets.dart';
 
+part 'lifestyle_redesign_part.dart';
+
 /// Lifestyle section: Overview, Recovery, Nutrition, Supplements and Activity. Everything is read from the phone and
 /// saved through [LifestyleService] (local first, synced later). Wording stays observational, never medical advice.
-/// Recovery readiness and other backend-calculated values are not worked out here: they come from the daily briefing.
-class LifestyleScreen extends StatefulWidget {
+/// Sleep, steps and cardio are read-only: they come from Health Connect. Readiness is worked out on the phone from the
+/// check-in (see lifestyle_readiness.dart); the server briefing keeps its own calculation for the Training screen.
+class LifestyleScreen extends ConsumerStatefulWidget {
   const LifestyleScreen({super.key});
 
   @override
-  State<LifestyleScreen> createState() => _LifestyleScreenState();
+  ConsumerState<LifestyleScreen> createState() => _LifestyleScreenState();
 }
 
-class _LifestyleScreenState extends State<LifestyleScreen> {
-  static const _tabs = [
-    'Overview',
-    'Recovery',
-    'Nutrition',
-    'Supplements',
-    'Activity',
-  ];
+class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
+  static const _tabs = ['Overview', 'Recovery', 'Nutrition', 'Supplements', 'Activity'];
   int _tab = 0;
+  bool _expandCheckin = false;
+  final _checkinKey = GlobalKey();
+  final _mealsKey = GlobalKey();
 
   void _go(int i) => setState(() => _tab = i);
+
+  void _focus(LifestyleFocus f) {
+    setState(() {
+      _tab = f == LifestyleFocus.readinessCheckin ? 1 : 2;
+      _expandCheckin = f == LifestyleFocus.readinessCheckin;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final target = (f == LifestyleFocus.readinessCheckin ? _checkinKey : _mealsKey).currentContext;
+      if (target != null) {
+        await Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 250));
+      }
+      if (!mounted) return;
+      if (f == LifestyleFocus.mealLogger) unawaited(_showAddMeal(context));
+      setState(() => _expandCheckin = false);
+    });
+  }
 
   List<Widget> _content(int tab) {
     switch (tab) {
       case 1:
-        return const [
-          _SleepCard(),
-          _CheckinCard(),
-          CheckinHistoryCard(),
-          _PainCard(),
-          _InjuryRestrictionRows(),
-          InfoLine('A log of how you feel. This is not medical advice.'),
+        return [
+          _ReadinessCard(key: _checkinKey, expand: _expandCheckin),
+          const _WatchlistCard(),
+          const _InjuryRestrictionRows(),
+          const _SleepReadOnly(),
         ];
       case 2:
-        return const [
-          _NutritionToday(),
-          _TodaysMeals(),
-          _LogMeal(),
-          _SavedMeals(),
-          _Targets(),
+        return [
+          const _NutritionToday(),
+          const _SavedMeals(),
+          _TodaysMeals(key: _mealsKey),
         ];
       case 3:
-        return const [_SupplementsToday(), _AddSupplement()];
+        return const [_SupplementsCard(), _AdherenceCard()];
       case 4:
         return const [
           StepsSummaryCard(),
-          _StepsActions(),
-          _LogCardio(),
-          _Hydration(),
+          _StepsImportRow(),
+          _CardioReadOnly(),
+          _HydrationReadOnly(),
         ];
       default:
         return [
-          _StatTiles(onGo: _go),
-          _RecoveryReadiness(onGo: _go),
-          const _Hydration(),
+          const _SyncStrip(),
+          _KpiTiles(onGo: _go, onReadiness: () => _focus(LifestyleFocus.readinessCheckin)),
           const BodyFatCard(),
-          _QuickLog(onGo: _go),
+          _QuickLogGrid(
+            onCheckin: () => _focus(LifestyleFocus.readinessCheckin),
+            onMeal: () => _focus(LifestyleFocus.mealLogger),
+            onGo: _go,
+          ),
         ];
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Deep links from other screens: open a tab, or a tab and a spot in it.
+    ref.listen<int?>(lifestyleTabRequestProvider, (_, v) {
+      if (v == null) return;
+      ref.read(lifestyleTabRequestProvider.notifier).state = null;
+      _go(v.clamp(0, _tabs.length - 1));
+    });
+    ref.listen<LifestyleFocus?>(lifestyleFocusProvider, (_, v) {
+      if (v == null) return;
+      ref.read(lifestyleFocusProvider.notifier).state = null;
+      _focus(v);
+    });
     return ScreenFrame(
       title: 'Lifestyle',
-      subtitle: 'Recovery, nutrition and daily activity',
-      trailing: SizedBox(
-        width: 96,
-        height: 48,
-        child: FilledButton(
-          key: const Key('lifestyle-log'),
-          onPressed:
-              () => showDialog<void>(
-                context: context,
-                builder: (_) => _LogMenu(onGo: _go),
-              ),
-          child: const Text('+ Log'),
-        ),
+      subtitle: 'Recovery, nutrition & daily habits',
+      trailing: _TargetsPill(
+        onTap: () => showEditorSheet<void>(context, title: 'Targets', builder: (_) => const _Targets()),
       ),
       children: [
         UnderlineTabs(labels: _tabs, index: _tab, onChanged: _go),
@@ -116,54 +132,18 @@ class _LifestyleScreenState extends State<LifestyleScreen> {
   }
 }
 
-/// What do you want to log? Each choice opens the place where that is logged.
-class _LogMenu extends StatelessWidget {
-  const _LogMenu({required this.onGo});
-
-  final ValueChanged<int> onGo;
+/// Read-only Health Connect step import status. Manual step entry was removed: steps come from the phone.
+class _StepsImportRow extends StatelessWidget {
+  const _StepsImportRow();
 
   @override
   Widget build(BuildContext context) {
-    Widget item(String label, VoidCallback go) => SizedBox(
-      width: 150,
-      child: AppButton(
-        label,
-        key: Key('log-$label'),
-        height: 52,
-        onPressed: () {
-          Navigator.of(context).pop();
-          go();
-        },
-      ),
-    );
-    return ModalCard(
-      title: 'Log something',
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          item('Sleep', () => onGo(1)),
-          item('Pain', () => onGo(1)),
-          item('Meal', () => onGo(2)),
-          item('Supplement', () => onGo(3)),
-          item('Cardio', () => onGo(4)),
-          item('Steps', () => onGo(4)),
-          item(
-            'Water',
-            () => showDialog<void>(
-              context: context,
-              builder: (_) => const _OtherWaterDialog(),
-            ),
-          ),
-        ],
-      ),
+    return const Padding(
+      padding: EdgeInsets.only(top: 12, bottom: 12),
+      child: SizedBox(height: 62, child: StepImportCard()),
     );
   }
 }
-
-// ---- helpers ----
-
-const _savedText = 'Saved on this phone. It will sync when online.';
 
 String _today() => localStampOf(DateTime.now()).localDate;
 
@@ -326,338 +306,7 @@ class _Squares extends StatelessWidget {
   }
 }
 
-/// A server answer's freshness line, shown only when the answer is old, offline or missing.
-class _Problem extends ConsumerWidget {
-  const _Problem(this.spec, this.snapshot);
-
-  final InsightSpec spec;
-  final InsightSnapshot snapshot;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final healthy =
-        snapshot.hasData &&
-        snapshot.error == null &&
-        snapshot.freshness != InsightFreshness.stale;
-    if (healthy) return const SizedBox.shrink();
-    return InsightStatusLine(
-      snapshot: snapshot,
-      onRefresh: () => ref.read(insightProvider(spec).notifier).refresh(),
-    );
-  }
-}
-
-String _timeText(DateTime t) {
-  final l = t.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(l.hour)}:${two(l.minute)}';
-}
-
 // ---- Overview ----
-
-class _StatTiles extends ConsumerWidget {
-  const _StatTiles({required this.onGo});
-
-  final ValueChanged<int> onGo;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final day = ref.watch(daySummaryProvider(_today())).valueOrNull;
-    final targets = ref.watch(targetsProvider).valueOrNull;
-    final stepTarget = day?.steps?.targetSteps ?? targets?.stepTarget;
-    final steps = day?.steps?.steps;
-    final water = day?.waterMl ?? 0;
-
-    Widget tile(
-      Key key,
-      String label,
-      String value,
-      double? fill,
-      String link,
-      String note,
-      int tab,
-    ) => Expanded(
-      child: AppCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          key: key,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: TextStyle(color: p.muted, fontSize: 15)),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            MeterBar(
-              value: (fill ?? 0).clamp(0, 1).toDouble(),
-              trackColor: p.tile,
-            ),
-            const SizedBox(height: 10),
-            LinkText(link, onTap: () => onGo(tab)),
-            const SizedBox(height: 2),
-            Text(note, style: TextStyle(color: p.muted, fontSize: 15)),
-          ],
-        ),
-      ),
-    );
-
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              tile(
-                const Key('tile-sleep'),
-                'Sleep',
-                day == null || day.sleepSeconds == 0
-                    ? '–'
-                    : '${(day.sleepSeconds / 3600).toStringAsFixed(1)} h',
-                null,
-                'Log sleep',
-                'Last night',
-                1,
-              ),
-              const SizedBox(width: 12),
-              tile(
-                const Key('tile-meals'),
-                'Meals',
-                day == null
-                    ? '0 / 0'
-                    : '${day.mealsEaten} / ${day.mealsPlanned}',
-                day == null || day.mealsPlanned == 0
-                    ? null
-                    : day.mealsEaten / day.mealsPlanned,
-                targets?.caloriesKcal == null ? 'Set target' : 'Edit target',
-                'Eaten',
-                2,
-              ),
-            ],
-          ),
-        ),
-        _gap(),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              tile(
-                const Key('tile-water'),
-                'Water',
-                '${(water / 1000).toStringAsFixed(1)} L',
-                targets?.waterMl == null ? null : water / targets!.waterMl!,
-                targets?.waterMl == null ? 'Set target' : 'Edit target',
-                targets?.waterMl == null
-                    ? 'Today'
-                    : 'of ${(targets!.waterMl! / 1000).toStringAsFixed(1)} L',
-                2,
-              ),
-              const SizedBox(width: 12),
-              tile(
-                const Key('tile-steps'),
-                'Steps',
-                steps == null ? '–' : '$steps',
-                stepTarget == null || steps == null ? null : steps / stepTarget,
-                stepTarget == null ? 'Set target' : 'Edit target',
-                stepTarget == null ? 'Today' : 'of $stepTarget',
-                2,
-              ),
-            ],
-          ),
-        ),
-        _gap(),
-      ],
-    );
-  }
-}
-
-/// Readiness as the server calculated it in the daily briefing, with how old that answer is. Nothing is worked out here.
-class _RecoveryReadiness extends ConsumerWidget {
-  const _RecoveryReadiness({required this.onGo});
-
-  final ValueChanged<int> onGo;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final today = localStampOf(DateTime.now()).localDate;
-    final result = ref.watch(dailyBriefingProvider(today));
-    final readiness = result.briefing?.readiness;
-    final deload = result.briefing?.deload;
-    final checkin = ref.watch(checkinProvider(today)).valueOrNull;
-    return _Card(
-      title: 'Recovery and readiness',
-      children: [
-        if (readiness == null)
-          Text(
-            checkin == null
-                ? 'No check-in today. A quick one gives a better summary.'
-                : 'Checked in today. Readiness appears when the daily briefing updates.',
-            style: TextStyle(color: p.muted, fontSize: 17, height: 1.3),
-          )
-        else ...[
-          Text(
-            _cap(readiness.level),
-            key: const Key('lifestyle-readiness'),
-            style: TextStyle(
-              color: p.text,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          for (final line in readiness.reasoning) ...[
-            const SizedBox(height: 6),
-            Text(
-              line,
-              style: TextStyle(color: p.muted, fontSize: 15, height: 1.35),
-            ),
-          ],
-        ],
-        if (deload != null &&
-            deload.level != 'none' &&
-            deload.level != 'unknown') ...[
-          const SizedBox(height: 10),
-          Text(
-            'Deload: ${deload.level.replaceAll('_', ' ')}',
-            style: TextStyle(
-              color: p.text,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-        _gap(16),
-        AppButton.primary(
-          checkin == null ? 'Start check-in' : 'Update check-in',
-          key: const Key('start-checkin'),
-          height: 58,
-          onPressed: () => onGo(1),
-        ),
-        _Problem(dailyBriefingSpec(today), result.snapshot),
-      ],
-    );
-  }
-}
-
-class _QuickLog extends StatelessWidget {
-  const _QuickLog({required this.onGo});
-
-  final ValueChanged<int> onGo;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    Widget chip(String label, int tab) => InkWell(
-      key: Key('quick-$label'),
-      onTap: () => onGo(tab),
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: p.divider),
-        ),
-        child: Text(label, style: TextStyle(color: p.text, fontSize: 16)),
-      ),
-    );
-    return _Card(
-      title: 'Quick log',
-      children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            chip('Sleep', 1),
-            chip('Meal', 2),
-            chip('Pain', 1),
-            chip('Cardio', 4),
-            chip('Steps', 4),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Water: +250, +500 or another amount, with the last few entries so a mistake can be removed.
-class _Hydration extends ConsumerWidget {
-  const _Hydration();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final today = _today();
-    final logs =
-        ref.watch(waterForProvider(today)).valueOrNull ?? const <WaterLog>[];
-    final targets = ref.watch(targetsProvider).valueOrNull;
-    final total = logs.fold<int>(0, (a, w) => a + w.amountMl);
-    Future<void> add(int ml) =>
-        _save(context, () => ref.read(lifestyleServiceProvider).addWater(ml));
-    return _Card(
-      title:
-          targets?.waterMl == null
-              ? 'Hydration · $total ml'
-              : 'Hydration · $total / ${targets!.waterMl} ml',
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                '+250 ml',
-                height: 58,
-                onPressed: () => add(250),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: AppButton(
-                '+500 ml',
-                height: 58,
-                onPressed: () => add(500),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: AppButton(
-                'Other',
-                key: const Key('water-other'),
-                height: 58,
-                onPressed:
-                    () => showDialog<void>(
-                      context: context,
-                      builder: (_) => const _OtherWaterDialog(),
-                    ),
-              ),
-            ),
-          ],
-        ),
-        if (logs.isNotEmpty) ...[
-          _gap(),
-          RowList([
-            for (final w in logs.reversed.take(3))
-              RowItem(
-                title: '${w.amountMl} ml',
-                subtitle:
-                    w.occurredAt == null ? null : _timeText(w.occurredAt!),
-                trailing: 'Remove',
-                onTap:
-                    () => ref.read(lifestyleServiceProvider).deleteWater(w.id),
-              ),
-          ]),
-        ],
-      ],
-    );
-  }
-}
 
 class _OtherWaterDialog extends ConsumerStatefulWidget {
   const _OtherWaterDialog();
@@ -714,18 +363,8 @@ class _OtherWaterDialogState extends ConsumerState<_OtherWaterDialog> {
 
 // ---- Recovery ----
 
-class _SleepCard extends ConsumerStatefulWidget {
-  const _SleepCard();
-
-  @override
-  ConsumerState<_SleepCard> createState() => _SleepCardState();
-}
-
 String _clockText(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-String _durationText(Duration d) =>
-    '${d.inHours} h ${(d.inMinutes % 60).toString().padLeft(2, '0')} min';
 
 /// Bed and wake times for a night that ends on [wakeDate]: bed time is the evening before when it is later than the wake time.
 ({DateTime bed, DateTime wake}) sleepTimes(
@@ -738,443 +377,6 @@ String _durationText(Duration d) =>
   var b = DateTime(d.year, d.month, d.day, bed.hour, bed.minute);
   if (!b.isBefore(w)) b = b.subtract(const Duration(days: 1));
   return (bed: b, wake: w);
-}
-
-class _SleepCardState extends ConsumerState<_SleepCard> {
-  String _date = _today();
-  TimeOfDay _bed = const TimeOfDay(hour: 23, minute: 0);
-  TimeOfDay _wake = const TimeOfDay(hour: 7, minute: 0);
-  String _notes = '';
-  int _quality = -1;
-  bool _nap = false;
-  int _reset = 0;
-
-  Future<void> _pickTime(bool bed) async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: bed ? _bed : _wake,
-    );
-    if (t != null && mounted) setState(() => bed ? _bed = t : _wake = t);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final recent =
-        ref.watch(recentSleepProvider).valueOrNull ?? const <SleepLog>[];
-    final fromHealth = ref.watch(healthSleepIdsProvider);
-    final times = sleepTimes(_date, _bed, _wake);
-    final length = times.wake.difference(times.bed);
-    return _Card(
-      title: 'Sleep',
-      sub: 'Add it by hand, or sync from Health Connect',
-      children: [
-        const HealthSyncTile(kind: 'sleep', what: 'sleep'),
-        _gap(14),
-        PlainDateRow(
-          key: const Key('sleep-date'),
-          label: 'Woke up on',
-          value: _date,
-          onTap: () async {
-            final d = await _pickDate(context, _date);
-            if (d != null && mounted) setState(() => _date = d);
-          },
-        ),
-        _gap(8),
-        PlainDateRow(
-          key: const Key('sleep-bed'),
-          label: 'Bedtime',
-          value: _clockText(_bed),
-          onTap: () => _pickTime(true),
-        ),
-        _gap(8),
-        PlainDateRow(
-          key: const Key('sleep-wake'),
-          label: 'Wake time',
-          value: _clockText(_wake),
-          onTap: () => _pickTime(false),
-        ),
-        _gap(8),
-        Text(
-          'Duration ${_durationText(length)}',
-          key: const Key('sleep-duration'),
-          style: TextStyle(
-            color: context.pal.text,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        _gap(14),
-        const FieldLabel('Quality · 1 poor, 5 great'),
-        _Squares(
-          labels: const ['1', '2', '3', '4', '5'],
-          index: _quality,
-          keyPrefix: 'sleep-quality',
-          onChanged: (i) => setState(() => _quality = i),
-        ),
-        _gap(14),
-        PillTabs(
-          labels: const ['Night', 'Nap'],
-          index: _nap ? 1 : 0,
-          container: true,
-          onChanged: (i) => setState(() => _nap = i == 1),
-        ),
-        _gap(12),
-        _field('Notes (optional)', (v) => _notes = v, resetKey: _reset),
-        _gap(14),
-        AppButton(
-          'Save sleep',
-          height: 56,
-          onPressed: () async {
-            if (times.wake.isAfter(DateTime.now())) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Wake time is in the future.')),
-              );
-              return;
-            }
-            final ok = await _save(
-              context,
-              () => ref
-                  .read(lifestyleServiceProvider)
-                  .logSleep(
-                    sleepAt: times.bed,
-                    wakeAt: times.wake,
-                    quality: _quality < 0 ? null : _quality + 1,
-                    isNap: _nap,
-                    notes: _notes,
-                  ),
-            );
-            if (ok && mounted) {
-              setState(() {
-                _quality = -1;
-                _notes = '';
-                _reset++;
-              });
-            }
-          },
-        ),
-        if (recent.isEmpty) ...[
-          _gap(),
-          const MutedText('No sleep recorded yet.'),
-        ] else ...[
-          _gap(),
-          RowList([
-            for (final s in recent.take(5))
-              RowItem(
-                key: Key('sleep-${s.id}'),
-                title:
-                    '${s.hours.toStringAsFixed(1)} h${s.isNap ? ' · nap' : ''} · ${fromHealth.contains(s.id) ? 'Health Connect' : 'Manual'}',
-                subtitle: [
-                  s.localDate,
-                  if (s.sleepAt != null && s.wakeAt != null)
-                    '${_clockText(TimeOfDay.fromDateTime(s.sleepAt!.toLocal()))} to ${_clockText(TimeOfDay.fromDateTime(s.wakeAt!.toLocal()))}',
-                  if (s.quality != null) 'quality ${s.quality}',
-                ].join(' · '),
-                trailing: 'Remove',
-                onTap:
-                    () => ref.read(lifestyleServiceProvider).deleteSleep(s.id),
-              ),
-          ]),
-        ],
-      ],
-    );
-  }
-}
-
-class _CheckinCard extends ConsumerStatefulWidget {
-  const _CheckinCard();
-
-  @override
-  ConsumerState<_CheckinCard> createState() => _CheckinCardState();
-}
-
-class _CheckinCardState extends ConsumerState<_CheckinCard> {
-  static const _names = [
-    'Energy',
-    'Sleep quality',
-    'Soreness',
-    'Fatigue',
-    'Motivation',
-    'Stress',
-  ];
-  final List<int?> _values = List.filled(6, null);
-  // Kept from today's saved check-in so saving again does not drop them; pain is logged in its own card.
-  bool _pain = false;
-  String _notes = '';
-  String? _loadedFor;
-
-  void _load(DailyCheckin? c, String day) {
-    // Keyed by day too, so a form left open past midnight does not carry yesterday's ratings into the new day.
-    final key = '$day|${c?.id ?? 'none'}';
-    if (_loadedFor == key) return;
-    final sameDay = _loadedFor?.startsWith('$day|') ?? false;
-    _loadedFor = key;
-    if (c == null) {
-      if (!sameDay) {
-        _values.fillRange(0, _values.length, null);
-        _pain = false;
-        _notes = '';
-      }
-      return;
-    }
-    _values
-      ..[0] = c.energy
-      ..[1] = c.sleepQuality
-      ..[2] = c.soreness
-      ..[3] = c.fatigue
-      ..[4] = c.motivation
-      ..[5] = c.stress;
-    _pain = c.painFlag;
-    _notes = c.notes ?? '';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    final today = _today();
-    final existing = ref.watch(checkinProvider(today)).valueOrNull;
-    _load(existing, today);
-    return _Card(
-      title: 'Daily check-in',
-      sub:
-          existing == null
-              ? 'Today · not saved yet. 1 is low, 5 is high.'
-              : 'Today · saved. Saving again updates it. 1 is low, 5 is high.',
-      children: [
-        for (var i = 0; i < _names.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 128,
-                  child: Text(
-                    _names[i],
-                    style: TextStyle(color: p.text, fontSize: 17),
-                  ),
-                ),
-                Expanded(
-                  child: _Squares(
-                    labels: const ['1', '2', '3', '4', '5'],
-                    index: (_values[i] ?? 0) - 1,
-                    height: 46,
-                    gap: 8,
-                    keyPrefix: 'checkin-$i',
-                    onChanged: (n) => setState(() => _values[i] = n + 1),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        _gap(6),
-        AppButton.primary(
-          'Save check-in',
-          height: 58,
-          onPressed:
-              () => _save(
-                context,
-                () => ref
-                    .read(lifestyleServiceProvider)
-                    .saveCheckin(
-                      energy: _values[0],
-                      sleepQuality: _values[1],
-                      soreness: _values[2],
-                      fatigue: _values[3],
-                      motivation: _values[4],
-                      stress: _values[5],
-                      painFlag: _pain,
-                      notes: _notes,
-                    ),
-              ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PainCard extends ConsumerStatefulWidget {
-  const _PainCard();
-
-  @override
-  ConsumerState<_PainCard> createState() => _PainCardState();
-}
-
-class _PainCardState extends ConsumerState<_PainCard> {
-  int _region = -1;
-  int _level = -1;
-  int _effect = 0;
-  int _side = 3; // not applicable
-  static const _effects = [
-    'none',
-    'minor',
-    'limited_movement',
-    'stopped_training',
-  ];
-  static const _effectHelp = [
-    'No effect: you trained as planned.',
-    'Minor: slightly uncomfortable, but you trained.',
-    'Limited: it limited a movement or the weight you used.',
-    'Stopped: it made you stop training.',
-  ];
-  static const _sideNames = ['Left', 'Right', 'Both', 'Not applicable'];
-
-  String _painLine(PainEntry e, Map<String, String> names) {
-    final side = e.side == 'not_applicable' ? '' : '${_cap(e.side)} ';
-    return '$side${names[e.bodyRegionId] ?? 'Body area'} · ${e.level}/10';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    final regions =
-        ref.watch(bodyRegionsProvider).valueOrNull ?? const <BodyRegion>[];
-    final recent =
-        ref.watch(recentPainProvider).valueOrNull ?? const <PainEntry>[];
-    final names = {for (final r in regions) r.id: r.name};
-    return _Card(
-      title: 'Pain check-in',
-      sub: 'Pain level · 0 none, 10 worst',
-      children: [
-        _Squares(
-          labels: [for (var i = 0; i <= 10; i++) '$i'],
-          index: _level,
-          perRow: 6,
-          keyPrefix: 'pain-level',
-          onChanged: (i) => setState(() => _level = i),
-        ),
-        _gap(16),
-        const FieldLabel('Where does it hurt?'),
-        const MutedText(
-          'Choose the body area. These are the same areas used for injuries.',
-        ),
-        _gap(8),
-        if (regions.isEmpty)
-          const MutedText('Body areas appear after the first sync.')
-        else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < regions.length; i++)
-                InkWell(
-                  key: Key('pain-region-$i'),
-                  onTap: () => setState(() => _region = i),
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: i == _region ? p.primary : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: i == _region ? p.primary : p.divider,
-                      ),
-                    ),
-                    child: Text(
-                      regions[i].name,
-                      style: TextStyle(
-                        color: i == _region ? p.onPrimary : p.text,
-                        fontSize: 15,
-                        fontWeight:
-                            i == _region ? FontWeight.w800 : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        _gap(16),
-        const FieldLabel('Which side?'),
-        PillTabs(
-          labels: _sideNames,
-          index: _side,
-          container: true,
-          layout: PillLayout.scroll,
-          onChanged: (i) => setState(() => _side = i),
-        ),
-        _gap(16),
-        const FieldLabel('Effect on training'),
-        PillTabs(
-          labels: const ['None', 'Minor', 'Limited', 'Stopped'],
-          index: _effect,
-          container: true,
-          onChanged: (i) => setState(() => _effect = i),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          _effectHelp[_effect],
-          key: const Key('pain-effect-help'),
-          style: TextStyle(color: p.muted, fontSize: 14),
-        ),
-        _gap(14),
-        AppButton(
-          'Save pain entry',
-          height: 56,
-          onPressed: () async {
-            if (_region < 0 || _region >= regions.length || _level < 0) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Pick the body area and the level.'),
-                ),
-              );
-              return;
-            }
-            final ok = await _save(
-              context,
-              () => ref
-                  .read(lifestyleServiceProvider)
-                  .logPain(
-                    bodyRegionId: regions[_region].id,
-                    level: _level,
-                    side: bodySides[_side],
-                    effectOnTraining: _effects[_effect],
-                  ),
-            );
-            if (ok && mounted) {
-              setState(() {
-                _region = -1;
-                _level = -1;
-                _effect = 0;
-                _side = 3;
-              });
-            }
-          },
-        ),
-        if (recent.isNotEmpty) ...[
-          _gap(),
-          RowList([
-            for (final e in recent.take(3))
-              RowItem(
-                title: _painLine(e, names),
-                subtitle:
-                    '${e.localDate} · effect: ${_cap(e.effectOnTraining)}',
-              ),
-          ]),
-          if (recent.length > 3)
-            LinkText(
-              'All entries ›',
-              onTap:
-                  () => showDialog<void>(
-                    context: context,
-                    builder:
-                        (_) => ModalCard(
-                          title: 'Pain entries',
-                          child: RowList([
-                            for (final e in recent)
-                              RowItem(
-                                title: _painLine(e, names),
-                                subtitle:
-                                    '${e.localDate} · effect: ${_cap(e.effectOnTraining)}',
-                              ),
-                          ]),
-                        ),
-                  ),
-            ),
-        ],
-      ],
-    );
-  }
 }
 
 /// Two rows, Injuries and Restrictions, each opening a dialog where they are listed and added.
@@ -1865,6 +1067,30 @@ class _NutritionToday extends ConsumerWidget {
                   : (t.kcal / kcalTarget).clamp(0, 1).toDouble(),
           trackColor: p.tile,
         ),
+        if (kcalTarget != null) ...[
+          _gap(4),
+          Text(
+            t.kcal <= kcalTarget
+                ? '${_kg(kcalTarget - t.kcal)} kcal left'
+                : '${_kg(t.kcal - kcalTarget)} kcal over',
+            key: const Key('nutrition-kcal-left'),
+            style: _small(context),
+          ),
+        ],
+        if (targets?.proteinG != null) ...[
+          _gap(12),
+          MeterBar(
+            value: (t.protein / targets!.proteinG!).clamp(0, 1).toDouble(),
+            trackColor: p.tile,
+          ),
+          _gap(4),
+          Text(
+            t.protein <= targets.proteinG!
+                ? '${_kg(targets.proteinG! - t.protein)} g protein left'
+                : 'Protein target reached',
+            style: _small(context),
+          ),
+        ],
         if (t.estimated) ...[
           _gap(8),
           const MutedText('Includes estimates.', size: 14),
@@ -1875,7 +1101,7 @@ class _NutritionToday extends ConsumerWidget {
 }
 
 class _TodaysMeals extends ConsumerWidget {
-  const _TodaysMeals();
+  const _TodaysMeals({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1890,7 +1116,7 @@ class _TodaysMeals extends ConsumerWidget {
       title: 'Today’s meals',
       children: [
         if (plan.isEmpty)
-          const NoteRow('No meals yet. Add one below.')
+          const NoteRow('No meals yet today.')
         else ...[
           RowList([
             for (final e in plan)
@@ -1914,126 +1140,12 @@ class _TodaysMeals extends ConsumerWidget {
           _gap(8),
           const MutedText('Tap a meal to mark it eaten.', size: 14),
         ],
-      ],
-    );
-  }
-}
-
-class _LogMeal extends ConsumerStatefulWidget {
-  const _LogMeal();
-
-  @override
-  ConsumerState<_LogMeal> createState() => _LogMealState();
-}
-
-class _LogMealState extends ConsumerState<_LogMeal> {
-  String _title = '';
-  String _kcal = '';
-  String _protein = '';
-  int _category = 0;
-  bool _estimate = false;
-  int _reset = 0;
-
-  Future<void> _run({required bool eaten}) async {
-    final svc = ref.read(lifestyleServiceProvider);
-    final category = mealCategories[_category];
-    final ok = await _save(context, () async {
-      final id = await svc.saveMeal(
-        title: _title,
-        category: category,
-        caloriesKcal: _num(_kcal),
-        proteinG: _num(_protein),
-        isEstimate: _estimate,
-      );
-      if (eaten) await svc.logMealEaten(slot: category, mealId: id);
-      return null;
-    });
-    if (ok && mounted) {
-      setState(() {
-        _title = '';
-        _kcal = '';
-        _protein = '';
-        _reset++;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _Card(
-      title: 'Add a meal',
-      children: [
-        const FieldLabel('Meal name'),
-        _field(
-          'e.g. Chicken and rice',
-          (v) => _title = v,
-          resetKey: _reset,
-          fieldKey: const Key('meal-title'),
-        ),
-        _gap(14),
-        PillTabs(
-          labels: [for (final c in mealCategories) _cap(c)],
-          index: _category,
-          container: true,
-          onChanged: (i) => setState(() => _category = i),
-        ),
-        _gap(14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Calories'),
-                  _field(
-                    '0',
-                    (v) => _kcal = v,
-                    keyboard: _decimal,
-                    suffix: 'kcal',
-                    resetKey: _reset,
-                    fieldKey: const Key('meal-kcal'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Protein'),
-                  _field(
-                    '0',
-                    (v) => _protein = v,
-                    keyboard: _decimal,
-                    suffix: 'g',
-                    resetKey: _reset,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        _gap(14),
-        const FieldLabel('Nutrition values'),
-        PillTabs(
-          labels: const ['Exact', 'Estimated'],
-          index: _estimate ? 1 : 0,
-          container: true,
-          onChanged: (i) => setState(() => _estimate = i == 1),
-        ),
-        _gap(16),
-        AppButton.primary(
-          'Save meal',
-          height: 58,
-          onPressed: () => _run(eaten: false),
-        ),
         _gap(10),
-        AppButton(
-          'Save and log as eaten',
-          height: 58,
-          onPressed: () => _run(eaten: true),
+        AppButton.primary(
+          '+ Add meal',
+          key: const Key('add-meal'),
+          height: 46,
+          onPressed: () => _showAddMeal(context),
         ),
       ],
     );
@@ -2051,6 +1163,27 @@ class _SavedMeals extends ConsumerWidget {
     return _Card(
       title: 'Saved meals',
       children: [
+        LinkText(
+          'Manage (${meals.length}) ›',
+          onTap:
+              () => showDialog<void>(
+                context: context,
+                builder:
+                    (_) => ModalCard(
+                      title: 'Saved meals',
+                      child: RowList([
+                        for (final m in meals)
+                          RowItem(
+                            title: m.title,
+                            subtitle: [
+                              _cap(m.category),
+                              if (m.caloriesKcal != null) '${_kg(m.caloriesKcal!)} kcal',
+                            ].join(' · '),
+                          ),
+                      ]),
+                    ),
+              ),
+        ),
         RowList([
           for (final m in meals)
             RowItem(
@@ -2061,13 +1194,13 @@ class _SavedMeals extends ConsumerWidget {
                 if (m.proteinG != null) '${_kg(m.proteinG!)} g protein',
                 if (m.isEstimate) 'estimate',
               ].join(' · '),
-              trailing: 'Plan today ›',
+              trailing: '+ Log',
               onTap:
                   () => _save(
                     context,
                     () => ref
                         .read(lifestyleServiceProvider)
-                        .planMeal(slot: m.category, mealId: m.id),
+                        .logMealEaten(slot: m.category, mealId: m.id),
                   ),
             ),
         ]),
@@ -2101,8 +1234,8 @@ class _TargetsState extends ConsumerState<_Targets> {
         children: [FieldLabel(label), field],
       ),
     );
-    return _Card(
-      title: 'Targets',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2183,7 +1316,7 @@ class _TargetsState extends ConsumerState<_Targets> {
         ),
         _gap(10),
         const MutedText(
-          'Only filled boxes change. Earlier targets stay in history.',
+          'Only filled boxes change. Earlier targets stay in history. Sleep goal is fixed at 8 h for now.',
           size: 15,
         ),
       ],
@@ -2192,35 +1325,6 @@ class _TargetsState extends ConsumerState<_Targets> {
 }
 
 // ---- Supplements ----
-
-class _SupplementsToday extends ConsumerWidget {
-  const _SupplementsToday();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final supplements =
-        ref.watch(supplementsProvider).valueOrNull ?? const <Supplement>[];
-    final logs =
-        ref.watch(supplementLogsForProvider(_today())).valueOrNull ??
-        const <SupplementLog>[];
-    return _Card(
-      title: 'Supplements today',
-      children: [
-        if (supplements.isEmpty)
-          const NoteRow('None added yet.')
-        else
-          for (final s in supplements)
-            _SupplementRow(
-              supplement: s,
-              logs: [
-                for (final l in logs)
-                  if (l.supplementId == s.id) l,
-              ],
-            ),
-      ],
-    );
-  }
-}
 
 class _SupplementRow extends ConsumerWidget {
   const _SupplementRow({required this.supplement, required this.logs});
@@ -2232,380 +1336,71 @@ class _SupplementRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
     final phase = ref.watch(supplementPhaseProvider(supplement.id)).valueOrNull;
+    final snoozedUntil = ref.watch(snoozedSupplementsProvider)[supplement.id];
+    final snoozed = snoozedUntil != null && snoozedUntil.isAfter(DateTime.now());
     final svc = ref.read(lifestyleServiceProvider);
-    final taken = logs.where((l) => l.outcome == 'taken').length;
+    final taken = logs.any((l) => l.outcome == 'taken');
+    final skipped = !taken && logs.any((l) => l.outcome == 'skipped');
+    final status = phase?.status ?? 'active';
     final dose =
         phase?.doseAmount == null
             ? null
             : '${_kg(phase!.doseAmount!)} ${phase.doseUnit ?? ''}'.trim();
-    final status = phase?.status ?? 'active';
+    final timing = supplementTiming(supplement.notes);
+    final bar = taken ? p.green : (skipped ? p.amber : p.faint);
+    Widget pill(String label, VoidCallback? onTap, {Key? key}) => Expanded(
+      child: AppButton(label, key: key, height: 38, onPressed: onTap),
+    );
+    void snooze() {
+      final m = Map.of(ref.read(snoozedSupplementsProvider));
+      m[supplement.id] = DateTime.now().add(const Duration(hours: 1));
+      ref.read(snoozedSupplementsProvider.notifier).state = m;
+    }
+
+    final enabled = status == 'active';
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            supplement.name,
-            style: TextStyle(
-              color: p.text,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+          Container(
+            width: 4,
+            height: 78,
+            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  supplement.name,
+                  style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  [
+                    if (dose != null) dose,
+                    '${phase?.timesPerDay ?? 1}× a day',
+                    if (timing != null) timing,
+                    if (!enabled) _cap(status) else if (taken) 'Taken' else if (skipped) 'Skipped' else if (snoozed) 'Snoozed 1 h' else 'Pending',
+                  ].join(' · '),
+                  style: _small(context),
+                ),
+                _gap(8),
+                Row(
+                  children: [
+                    pill('Taken', enabled ? () => _save(context, () => svc.logSupplement(supplement.id)) : null, key: Key('taken-${supplement.id}')),
+                    const SizedBox(width: 8),
+                    pill('Skip', enabled ? () => _save(context, () => svc.logSupplement(supplement.id, outcome: 'skipped')) : null),
+                    const SizedBox(width: 8),
+                    pill('Snooze', enabled && !taken ? snooze : null, key: Key('snooze-${supplement.id}')),
+                  ],
+                ),
+              ],
             ),
-          ),
-          Text(
-            [
-              if (dose != null) dose,
-              '${phase?.timesPerDay ?? 1}× a day',
-              _cap(status),
-              '$taken taken today',
-            ].join(' · '),
-            style: TextStyle(color: p.muted, fontSize: 14),
-          ),
-          _gap(8),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton.primary(
-                  'Taken',
-                  height: 44,
-                  onPressed:
-                      status != 'active'
-                          ? null
-                          : () => _save(
-                            context,
-                            () => svc.logSupplement(supplement.id),
-                          ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: AppButton(
-                  'Skipped',
-                  height: 44,
-                  onPressed:
-                      status != 'active'
-                          ? null
-                          : () => _save(
-                            context,
-                            () => svc.logSupplement(
-                              supplement.id,
-                              outcome: 'skipped',
-                            ),
-                          ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: AppButton(
-                  status == 'active' ? 'Pause' : 'Resume',
-                  height: 44,
-                  onPressed:
-                      () => _save(
-                        context,
-                        () => svc.changeSupplementPhase(
-                          supplement.id,
-                          status: status == 'active' ? 'paused' : 'active',
-                        ),
-                      ),
-                ),
-              ),
-            ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _AddSupplement extends ConsumerStatefulWidget {
-  const _AddSupplement();
-
-  @override
-  ConsumerState<_AddSupplement> createState() => _AddSupplementState();
-}
-
-class _AddSupplementState extends ConsumerState<_AddSupplement> {
-  String _name = '';
-  String _dose = '';
-  String _unit = '';
-  int _times = 0;
-  int _reset = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return _Card(
-      title: 'Add a supplement',
-      sub: 'Your own schedule. Nothing here is a recommendation.',
-      children: [
-        const FieldLabel('Name'),
-        _field(
-          'e.g. Creatine',
-          (v) => _name = v,
-          resetKey: _reset,
-          fieldKey: const Key('supplement-name'),
-        ),
-        _gap(14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Dose'),
-                  _field(
-                    '5',
-                    (v) => _dose = v,
-                    keyboard: _decimal,
-                    resetKey: _reset,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Unit'),
-                  _field('g, mg…', (v) => _unit = v, resetKey: _reset),
-                ],
-              ),
-            ),
-          ],
-        ),
-        _gap(14),
-        const FieldLabel('Times per day'),
-        _Squares(
-          labels: const ['1', '2', '3', '4'],
-          index: _times,
-          keyPrefix: 'times',
-          onChanged: (i) => setState(() => _times = i),
-        ),
-        _gap(16),
-        AppButton.primary(
-          'Save supplement',
-          height: 58,
-          onPressed: () async {
-            final ok = await _save(
-              context,
-              () => ref
-                  .read(lifestyleServiceProvider)
-                  .addSupplement(
-                    name: _name,
-                    doseAmount: _num(_dose),
-                    doseUnit: _unit,
-                    timesPerDay: _times + 1,
-                  ),
-            );
-            if (ok && mounted) {
-              setState(() {
-                _name = _dose = _unit = '';
-                _reset++;
-              });
-            }
-          },
-        ),
-      ],
-    );
-  }
-}
-
-// ---- Activity ----
-
-/// One short row under the Steps card: the Health Connect tile and the Manual log button.
-class _StepsActions extends StatelessWidget {
-  const _StepsActions();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 62,
-      child: Row(
-        children: [
-          Expanded(child: StepImportCard()),
-          SizedBox(width: 10),
-          SizedBox(width: 132, child: ManualLogButton()),
-        ],
-      ),
-    );
-  }
-}
-
-class _LogCardio extends ConsumerStatefulWidget {
-  const _LogCardio();
-
-  @override
-  ConsumerState<_LogCardio> createState() => _LogCardioState();
-}
-
-class _LogCardioState extends ConsumerState<_LogCardio> {
-  int _activity = 0;
-  int _intensity = -1;
-  String _custom = '';
-  String _minutes = '';
-  String _km = '';
-  String _kcal = '';
-  String _notes = '';
-  String _date = _today();
-  int _reset = 0;
-  static const _intensities = ['low', 'moderate', 'high'];
-
-  @override
-  Widget build(BuildContext context) {
-    final recent =
-        ref.watch(recentCardioProvider).valueOrNull ?? const <CardioSession>[];
-    final isCustom = cardioActivities[_activity] == 'custom';
-    return _Card(
-      title: 'Log cardio',
-      sub: 'Add it by hand, or sync from Health Connect',
-      children: [
-        const HealthSyncTile(kind: 'cardio', what: 'workouts'),
-        _gap(14),
-        PillTabs(
-          labels: [for (final a in cardioActivities) _cap(a)],
-          index: _activity,
-          container: true,
-          layout: PillLayout.scroll,
-          onChanged: (i) => setState(() => _activity = i),
-        ),
-        if (isCustom) ...[
-          _gap(12),
-          const FieldLabel('Activity name'),
-          _field('e.g. Rowing', (v) => _custom = v, resetKey: _reset),
-        ],
-        _gap(12),
-        PlainDateRow(
-          key: const Key('cardio-date'),
-          label: 'Date',
-          value: _date,
-          onTap: () async {
-            final d = await _pickDate(context, _date);
-            if (d != null && mounted) setState(() => _date = d);
-          },
-        ),
-        _gap(14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Duration'),
-                  _field(
-                    '0',
-                    (v) => _minutes = v,
-                    keyboard: _decimal,
-                    suffix: 'min',
-                    resetKey: _reset,
-                    fieldKey: const Key('cardio-minutes'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const FieldLabel('Distance'),
-                  _field(
-                    'optional',
-                    (v) => _km = v,
-                    keyboard: _decimal,
-                    suffix: 'km',
-                    resetKey: _reset,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        _gap(12),
-        const FieldLabel('Calories (only if you know them)'),
-        _field(
-          'optional',
-          (v) => _kcal = v,
-          keyboard: _decimal,
-          suffix: 'kcal',
-          resetKey: _reset,
-          fieldKey: const Key('cardio-kcal'),
-        ),
-        _gap(12),
-        const FieldLabel('Intensity (optional)'),
-        PillTabs(
-          labels: const ['Low', 'Moderate', 'High'],
-          index: _intensity,
-          container: true,
-          onChanged: (i) => setState(() => _intensity = i),
-        ),
-        _gap(12),
-        _field('Notes (optional)', (v) => _notes = v, resetKey: _reset),
-        _gap(16),
-        AppButton.primary(
-          'Save cardio',
-          height: 58,
-          onPressed: () async {
-            final minutes = _num(_minutes);
-            if (minutes == null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Enter the minutes.')),
-              );
-              return;
-            }
-            final km = _num(_km);
-            final kcal = _num(_kcal);
-            final day = DateTime.parse(_date);
-            final at =
-                _date == _today()
-                    ? DateTime.now()
-                    : DateTime(day.year, day.month, day.day, 12);
-            final ok = await _save(
-              context,
-              () => ref
-                  .read(lifestyleServiceProvider)
-                  .logCardio(
-                    activity: cardioActivities[_activity],
-                    customActivity: _custom,
-                    durationSeconds: (minutes * 60).round(),
-                    distanceM: km == null ? null : km * 1000,
-                    caloriesKcal: kcal,
-                    intensity: _intensity < 0 ? null : _intensities[_intensity],
-                    notes: _notes,
-                    at: at,
-                  ),
-            );
-            if (ok && mounted) {
-              setState(() {
-                _minutes = _km = _custom = _kcal = _notes = '';
-                _reset++;
-              });
-            }
-          },
-        ),
-        if (recent.isNotEmpty) ...[
-          _gap(),
-          RowList([
-            for (final c in recent.take(5))
-              RowItem(
-                key: Key('cardio-${c.id}'),
-                title:
-                    '${c.label} · ${(c.durationSeconds / 60).round()} min · ${c.fromDevice ? 'Health Connect' : 'Manual'}',
-                subtitle: [
-                  c.localDate,
-                  if (c.distanceM != null)
-                    '${(c.distanceM! / 1000).toStringAsFixed(1)} km',
-                  if (c.caloriesKcal != null)
-                    '${c.caloriesKcal!.round()} kcal${c.fromDevice ? ' (from device)' : ''}',
-                  if (c.avgHeartRate != null) 'avg ${c.avgHeartRate} bpm',
-                  if (c.maxHeartRate != null) 'max ${c.maxHeartRate} bpm',
-                  if (c.intensity != null) c.intensity!,
-                ].join(' · '),
-              ),
-          ]),
-        ],
-      ],
     );
   }
 }

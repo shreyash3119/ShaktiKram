@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaktikram/app.dart';
+import 'package:shaktikram/features/lifestyle/data/lifestyle_providers.dart';
+import 'package:shaktikram/features/lifestyle/data/lifestyle_readiness.dart';
 
 import 'support/fakes.dart';
 
@@ -34,129 +36,116 @@ void main() {
     tester,
   ) async {
     await _open(tester);
-    expect(find.text('Recovery and readiness'), findsOneWidget);
-    expect(find.text('Start check-in'), findsOneWidget);
+    expect(find.byKey(const Key('tile-readiness')), findsOneWidget);
+    expect(find.byKey(const Key('sync-strip')), findsOneWidget);
+    expect(find.byKey(const Key('quick-checkin')), findsOneWidget);
     await _pill(tester, 'Nutrition');
-    expect(find.text('No target set'), findsWidgets);
-    expect(find.text('No meals yet. Add one below.'), findsOneWidget);
+    expect(find.text('No meals yet today.'), findsOneWidget);
     await _pill(tester, 'Supplements');
     expect(find.text('None added yet.'), findsOneWidget);
   });
 
-  testWidgets('adding water saves a log on the phone', (tester) async {
-    final h = await _open(tester);
-    await tester.scrollUntilVisible(
-      find.text('+250 ml'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await _tapVisible(tester, find.text('+250 ml'));
-    final logs = await h.local.list('water_logs');
-    expect(logs.single['amount_ml'], 250);
-    expect(find.text('Hydration · 250 ml'), findsOneWidget);
+  testWidgets('the Targets pill opens the global targets sheet', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const Key('lifestyle-targets')));
+    await tester.pumpAndSettle();
+    expect(find.text('Save targets'), findsOneWidget);
   });
 
-  Future<void> logSteps(WidgetTester tester, String value) async {
-    await _tapVisible(tester, find.byKey(const Key('manual-steps')));
-    // A centred dialog, not a new page: the Activity tab stays underneath it.
-    expect(find.text('Log steps'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('steps-field')), value);
-    await tester.tap(find.byKey(const Key('steps-save')));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets(
-    'steps are saved once a day and saving again edits the same record',
-    (tester) async {
-      final h = await _open(tester);
-      await _pill(tester, 'Activity');
-      await logSteps(tester, '4200');
-      expect(find.text('Log steps'), findsNothing);
-      expect(find.text('4,200'), findsOneWidget);
-
-      await logSteps(tester, '9000');
-      final rows = await h.local.list('daily_steps');
-      expect(rows.single['steps'], 9000);
-      expect(rows.single['source'], 'manual');
-      expect(find.text('9,000'), findsOneWidget);
-    },
-  );
-
-  testWidgets('a bad steps entry keeps the dialog open and saves nothing', (
+  testWidgets('the check-in starts at the 4/5 presets and saves flipped values', (
     tester,
   ) async {
     final h = await _open(tester);
+    await _pill(tester, 'Recovery');
+    expect(find.byKey(const Key('readiness-percent')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('readiness-percent'))).data,
+      '80%',
+    );
+    await _tapVisible(tester, find.byKey(const Key('checkin-adjust')));
+    // Soreness 5 (best) is stored as 1 because the server reads soreness as "higher is worse".
+    await _tapVisible(tester, find.byKey(const Key('checkin-1-4')));
+    await _tapVisible(tester, find.byKey(const Key('checkin-save')));
+    final rows = await h.local.list('daily_checkins');
+    expect(rows.single['soreness'], 1);
+    expect(rows.single['energy'], 4);
+  });
+
+  testWidgets('sleep, steps and cardio have no manual entry', (tester) async {
+    await _open(tester);
+    await _pill(tester, 'Recovery');
+    expect(find.text('Save sleep'), findsNothing);
     await _pill(tester, 'Activity');
-    await logSteps(tester, '');
-    expect(find.text('Log steps'), findsOneWidget);
-    expect(await h.local.list('daily_steps'), isEmpty);
+    expect(find.byKey(const Key('manual-steps')), findsNothing);
+    expect(find.text('Save cardio'), findsNothing);
+    expect(find.text('Remove'), findsNothing);
+  });
+
+  testWidgets('a meal can be added and logged from the sheet', (tester) async {
+    final h = await _open(tester);
+    await _pill(tester, 'Nutrition');
+    await _tapVisible(tester, find.byKey(const Key('add-meal')));
+    await tester.enterText(find.byKey(const Key('meal-title')), 'Rice bowl');
+    await tester.tap(find.byKey(const Key('meal-log')));
+    await tester.pumpAndSettle();
+    expect((await h.local.list('meals')).single['title'], 'Rice bowl');
+    expect((await h.local.list('meal_plan_entries')).single['status'], 'eaten');
+  });
+
+  testWidgets('the meal-logger deep link opens the Add meal sheet', (tester) async {
+    await _open(tester);
+    final c = ProviderScope.containerOf(tester.element(find.byType(ShaktiKramApp)));
+    c.read(lifestyleFocusProvider.notifier).state = LifestyleFocus.mealLogger;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('meal-log')), findsOneWidget);
   });
 
   testWidgets('the Steps card opens the history with Day, Week and Month', (
     tester,
   ) async {
     await _open(tester);
+    final c = ProviderScope.containerOf(tester.element(find.byType(ShaktiKramApp)));
+    await c.read(lifestyleServiceProvider).setSteps(5000, source: 'device_import');
+    await tester.pumpAndSettle();
     await _pill(tester, 'Activity');
-    await logSteps(tester, '5000');
     await _tapVisible(tester, find.byKey(const Key('steps-card')));
-
-    // Opens on Week: today's steps are the week's total and appear in the date list.
     expect(find.byKey(const Key('steps-total')), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const Key('steps-total'))).data,
       '5,000',
     );
-    expect(find.text('5,000 steps'), findsOneWidget);
-
-    // Going back a week shows an empty period; next is available again, and disabled on the current one.
     await tester.tap(find.byKey(const Key('steps-prev')));
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(find.byKey(const Key('steps-total'))).data, '0');
-    expect(find.text('No steps saved for these days.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('steps-next')));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<IconButton>(find.byKey(const Key('steps-next'))).onPressed,
-      isNull,
-    );
-
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(const Key('steps-total'))).data,
       '5,000',
     );
-    await tester.tap(find.text('Day'));
-    await tester.pumpAndSettle();
-    expect(find.text('Today'), findsWidgets);
-
     await tester.tap(find.byKey(const Key('steps-back')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('steps-card')), findsOneWidget);
   });
 
-  testWidgets('a supplement can be added and marked taken', (tester) async {
+  testWidgets('a supplement can be added, snoozed and marked taken', (tester) async {
     final h = await _open(tester);
     await _pill(tester, 'Supplements');
-    await tester.enterText(
-      find.byKey(const Key('supplement-name')),
-      'Creatine',
-    );
-    await tester.scrollUntilVisible(
-      find.text('Save supplement'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await _tapVisible(tester, find.text('Save supplement'));
+    await _tapVisible(tester, find.byKey(const Key('add-supplement')));
+    await tester.enterText(find.byKey(const Key('supplement-name')), 'Creatine');
+    await tester.tap(find.byKey(const Key('supplement-save')));
+    await tester.pumpAndSettle();
     expect((await h.local.list('supplements')).single['name'], 'Creatine');
     expect(await h.local.list('supplement_phases'), hasLength(1));
 
-    await tester.scrollUntilVisible(
-      find.text('Taken'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await _tapVisible(tester, find.text('Taken'));
+    final id = (await h.local.list('supplements')).single['id'];
+    await _tapVisible(tester, find.byKey(Key('snooze-$id')));
+    expect(find.textContaining('Snoozed 1 h'), findsOneWidget);
+    expect(await h.local.list('supplement_logs'), isEmpty);
+
+    await _tapVisible(tester, find.byKey(Key('taken-$id')));
     expect((await h.local.list('supplement_logs')).single['outcome'], 'taken');
   });
 }

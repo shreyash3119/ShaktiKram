@@ -36,7 +36,7 @@ Map<String, String> _subtitles() => {
   'Home': dateLine(DateTime.now()),
   'Training': 'Splits, exercises and workouts',
   'Progress': 'Calculated by the server. Not medical advice.',
-  'Lifestyle': 'Recovery, nutrition and daily activity',
+  'Lifestyle': 'Recovery, nutrition & daily habits',
   'Reports': 'Analyze history and export',
   'Settings': 'Profile, sync and data',
 };
@@ -177,7 +177,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tab-Nutrition')));
     await tester.pumpAndSettle();
-    expect(find.text('Add a meal'), findsOneWidget);
+    expect(find.text('Today’s meals'), findsOneWidget);
 
     await tester.tap(_navLabel('Reports'));
     await tester.pumpAndSettle();
