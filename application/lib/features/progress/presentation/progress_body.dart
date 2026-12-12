@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
-import '../../../core/widgets/editor_sheet.dart';
 import '../../home/presentation/home_screen.dart' show showLogWeight;
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
 import '../../settings/data/profile.dart';
+import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../../training/presentation/training_format.dart';
 import '../data/progress_local.dart';
 import '../data/progress_math.dart';
+import '../data/progress_providers.dart' show measurementsProvider;
 import 'progress_charts.dart';
 import 'progress_overview.dart' show PillBadge, signed;
 
@@ -113,15 +114,14 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
                   selected: _pick,
                   onSelect: (i) => setState(() => _pick = i),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _pick == null
-                        ? 'Dots are daily weights, the white line is the 7-day average. Daily weight moves around.'
-                        : '${dateText(_ymd(shown[_pick!].at))} · ${shown[_pick!].kg.toStringAsFixed(1)} kg (average ${trendShown[_pick!].kg.toStringAsFixed(1)})',
-                    style: TextStyle(color: p.muted, fontSize: 12),
+                if (_pick != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      '${dateText(_ymd(shown[_pick!].at))} · ${shown[_pick!].kg.toStringAsFixed(1)} kg (average ${trendShown[_pick!].kg.toStringAsFixed(1)})',
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
                   ),
-                ),
               ],
               const SizedBox(height: 12),
               AppButton('Log weight', key: const Key('progress-log-weight'), onPressed: () => showLogWeight(context)),
@@ -130,75 +130,208 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
         ),
         const SizedBox(height: AppTheme.gap),
         const _Composition(),
+        const SizedBox(height: AppTheme.gap),
+        const _HistoryRows(),
       ],
     );
   }
 }
 
-class _Composition extends ConsumerWidget {
+DateTime _at(BodyMeasurement m) => m.occurredAt ?? DateTime.parse('${m.localDate}T12:00:00');
+
+/// Weight (kg) closest in time to a reading, or null when no weight is logged.
+double? _weightNear(List<WeightPoint> weights, DateTime at) {
+  if (weights.isEmpty) return null;
+  return (List.of(weights)..sort((a, b) => a.at.difference(at).abs().compareTo(b.at.difference(at).abs()))).first.kg;
+}
+
+/// Neck and waist are kept in the reading's note as `neck:38.5;waist:81.5`.
+double? _noteValue(String? notes, String key) {
+  for (final part in (notes ?? '').split(';')) {
+    final kv = part.split(':');
+    if (kv.length == 2 && kv[0].trim() == key) return double.tryParse(kv[1].trim());
+  }
+  return null;
+}
+
+String _stamp(DateTime t) {
+  final l = t.toLocal();
+  final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+  return '${dateText(_ymd(l))} · $h:${l.minute.toString().padLeft(2, '0')} ${l.hour < 12 ? 'AM' : 'PM'}';
+}
+
+class _Composition extends ConsumerStatefulWidget {
   const _Composition();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Composition> createState() => _CompositionState();
+}
+
+class _CompositionState extends ConsumerState<_Composition> {
+  int _range = 1;
+
+  @override
+  Widget build(BuildContext context) {
     final p = context.pal;
     final fat = [...(ref.watch(bodyFatHistoryProvider).valueOrNull ?? const <BodyMeasurement>[])]
-      ..sort((a, b) => (a.occurredAt ?? DateTime(2000)).compareTo(b.occurredAt ?? DateTime(2000)));
+      ..sort((a, b) => _at(a).compareTo(_at(b)));
     final weights = ref.watch(weightPointsProvider).valueOrNull ?? const <WeightPoint>[];
     final latest = fat.isEmpty ? null : fat.last;
-    double? weightAt(BodyMeasurement m) {
-      if (weights.isEmpty) return null;
-      final at = m.occurredAt ?? DateTime.parse('${m.localDate}T12:00:00');
-      return (List.of(weights)..sort((a, b) => a.at.difference(at).abs().compareTo(b.at.difference(at).abs()))).first.kg;
-    }
+    final w = latest == null ? null : _weightNear(weights, _at(latest));
+    final cutoff = DateTime.now().subtract(Duration(days: _rangeDays[_range]));
+    final shown = [for (final m in fat) if (_at(m).isAfter(cutoff)) m];
+    final delta = shown.length >= 2 ? shown.last.value - shown.first.value : null;
+    final d0 = shown.isEmpty ? DateTime.now() : _at(shown.first);
+    String lbl(DateTime t) => dateText(_ymd(t)).split(', ').last;
 
-    final w = latest == null ? null : weightAt(latest);
     return AppCard(
       key: const Key('body-composition'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('BODY COMPOSITION', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+          Row(
+            children: [
+              Expanded(
+                child: Text('BODY COMPOSITION', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+              ),
+              if (latest != null)
+                InkWell(
+                  key: const Key('measure-plus'),
+                  onTap: () => showMeasureDialog(context),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(border: Border.all(color: p.divider), borderRadius: BorderRadius.circular(999)),
+                    child: Text('+ Measure', style: TextStyle(color: p.text, fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           if (latest == null)
-            const MutedText('No body fat reading yet. Measure with a tape and the Navy formula, or add a reading from a scale.')
+            const MutedText('No body fat reading yet.')
           else ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text('${latest.value.toStringAsFixed(1)}%', key: const Key('body-fat-value'), style: TextStyle(color: p.text, fontSize: 32, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 10),
-                Text('body fat · ${bodyFatMethodLabel(latest.method)}', style: TextStyle(color: p.muted, fontSize: 13)),
+                if (delta != null)
+                  PillBadge('${signed(delta, digits: 1)}%', delta <= 0 ? p.green : p.amber),
+                const Spacer(),
+                if (w != null)
+                  Flexible(
+                    child: Text(
+                      'Fat ${(w * latest.value / 100).toStringAsFixed(1)} kg · Lean ${(w * (1 - latest.value / 100)).toStringAsFixed(1)} kg',
+                      key: const Key('body-masses'),
+                      style: TextStyle(color: p.muted, fontSize: 13),
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
               ],
             ),
-            if (w != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Row(
-                  children: [
-                    Expanded(child: _Tile('Fat mass', '${(w * latest.value / 100).toStringAsFixed(1)} kg')),
-                    const SizedBox(width: 10),
-                    Expanded(child: _Tile('Lean mass', '${(w * (1 - latest.value / 100)).toStringAsFixed(1)} kg')),
-                  ],
-                ),
-              ),
-            if (fat.length >= 2) ...[
-              const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            PillTabs(labels: _ranges, index: _range, container: true, onChanged: (i) => setState(() => _range = i)),
+            const SizedBox(height: 12),
+            if (shown.length < 2)
+              const MutedText('Two readings in this range are needed for a chart.')
+            else
               SeriesChart(
-                values: [for (final m in fat) m.value],
-                xs: [
-                  for (final m in fat)
-                    (m.occurredAt ?? DateTime.parse('${m.localDate}T12:00:00')).difference(fat.first.occurredAt ?? DateTime.parse('${fat.first.localDate}T12:00:00')).inHours / 24,
-                ],
+                values: [for (final m in shown) m.value],
+                xs: [for (final m in shown) _at(m).difference(d0).inHours / 24],
+                xLabels: {0: lbl(_at(shown.first)), shown.length - 1: lbl(_at(shown.last))},
                 color: p.amber,
                 unit: '%',
                 height: 140,
               ),
-            ],
           ],
           const SizedBox(height: 12),
-          AppButton('Measure body fat', key: const Key('measure-body-fat'), onPressed: () => showNavySheet(context, ref)),
+          AppButton('Measure body fat', key: const Key('measure-body-fat'), onPressed: () => showMeasureDialog(context)),
         ],
       ),
+    );
+  }
+}
+
+/// Bottom rows: Body fat history and Weight history, each opening its full list.
+class _HistoryRows extends ConsumerWidget {
+  const _HistoryRows();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fat = ref.watch(bodyFatHistoryProvider).valueOrNull ?? const <BodyMeasurement>[];
+    final weights = ref.watch(measurementsProvider('weight')).valueOrNull ?? const <BodyMeasurement>[];
+    final lf = fat.isEmpty ? null : fat.first; // newest first
+    final lw = weights.isEmpty ? null : weights.first;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      child: RowList([
+        RowItem(
+          key: const Key('body-fat-history-row'),
+          title: 'Body fat history',
+          subtitle: lf == null ? 'No readings yet' : null,
+          trailing: lf == null ? null : '${lf.value.toStringAsFixed(1)}% · ${dateText(lf.localDate).split(', ').last}',
+          chevron: lf != null,
+          onTap: lf == null ? null : () => showDialog<void>(context: context, builder: (_) => const _FatHistoryDialog()),
+        ),
+        RowItem(
+          key: const Key('body-weight-row'),
+          title: 'Weight history',
+          subtitle: lw == null ? 'No weight yet' : null,
+          trailing: lw == null ? null : '${lw.value.toStringAsFixed(1)} kg · ${dateText(lw.localDate).split(', ').last}',
+          chevron: lw != null,
+          onTap: lw == null ? null : () => showDialog<void>(context: context, builder: (_) => const _WeightHistoryDialog()),
+        ),
+      ]),
+    );
+  }
+}
+
+class _FatHistoryDialog extends ConsumerWidget {
+  const _FatHistoryDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fat = ref.watch(bodyFatHistoryProvider).valueOrNull ?? const <BodyMeasurement>[];
+    final weights = ref.watch(weightPointsProvider).valueOrNull ?? const <WeightPoint>[];
+    return ModalCard(
+      title: 'Body fat history',
+      child: fat.isEmpty
+          ? const MutedText('No readings yet.')
+          : RowList([
+            for (final m in fat)
+              RowItem(
+                key: Key('fat-${m.id}'),
+                title: '${m.value.toStringAsFixed(1)}% · ${bodyFatMethodLabel(m.method)}',
+                subtitle: () {
+                  final w = _weightNear(weights, _at(m));
+                  final neck = _noteValue(m.notes, 'neck');
+                  final waist = _noteValue(m.notes, 'waist');
+                  return [
+                    _stamp(_at(m)),
+                    if (w != null) 'Fat ${(w * m.value / 100).toStringAsFixed(1)} kg · Lean ${(w * (1 - m.value / 100)).toStringAsFixed(1)} kg',
+                    if (neck != null) 'Neck ${neck.toStringAsFixed(1)} cm',
+                    if (waist != null) 'Waist ${waist.toStringAsFixed(1)} cm',
+                  ].join('\n');
+                }(),
+              ),
+          ]),
+    );
+  }
+}
+
+class _WeightHistoryDialog extends ConsumerWidget {
+  const _WeightHistoryDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final weights = ref.watch(measurementsProvider('weight')).valueOrNull ?? const <BodyMeasurement>[];
+    return ModalCard(
+      title: 'Weight history',
+      child: RowList([
+        for (final m in weights.take(60))
+          RowItem(title: '${m.value.toStringAsFixed(1)} kg', subtitle: _stamp(_at(m))),
+      ]),
     );
   }
 }
@@ -230,48 +363,55 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// Two steps: tape measurements, then the estimate with a Save button. Nothing is saved until Save.
-Future<void> showNavySheet(BuildContext context, WidgetRef ref) {
-  final Profile? profile = ref.read(profileProvider).valueOrNull;
-  return showEditorSheet<void>(
-    context,
-    title: 'Measure body fat',
-    builder: (ctx) => _NavyForm(heightCm: profile?.heightCm),
-  );
-}
+/// Centered dialog: Neck and Waist with the profile height and latest weight, Calculate, then Save measurement.
+/// Male U.S. Navy formula only (no sex toggle, no hip). Nothing is saved until Save.
+Future<void> showMeasureDialog(BuildContext context) =>
+    showDialog<void>(context: context, builder: (_) => const _MeasureDialog());
 
-class _NavyForm extends ConsumerStatefulWidget {
-  const _NavyForm({this.heightCm});
-  final double? heightCm;
+class _MeasureDialog extends ConsumerStatefulWidget {
+  const _MeasureDialog();
 
   @override
-  ConsumerState<_NavyForm> createState() => _NavyFormState();
+  ConsumerState<_MeasureDialog> createState() => _MeasureDialogState();
 }
 
-class _NavyFormState extends ConsumerState<_NavyForm> {
-  late final _height = TextEditingController(text: widget.heightCm == null ? '' : widget.heightCm!.toStringAsFixed(0));
+class _MeasureDialogState extends ConsumerState<_MeasureDialog> {
+  late final _height = TextEditingController(
+    text: () {
+      final h = ref.read(profileProvider).valueOrNull?.heightCm;
+      return h == null ? '' : h.toStringAsFixed(1);
+    }(),
+  );
+  late final _weight = TextEditingController(
+    text: () {
+      final w = ref.read(weightPointsProvider).valueOrNull;
+      return w == null || w.isEmpty ? '' : w.last.kg.toStringAsFixed(1);
+    }(),
+  );
   final _neck = TextEditingController();
   final _waist = TextEditingController();
-  final _hip = TextEditingController();
-  bool _female = false;
+  final DateTime _opened = DateTime.now();
   double? _result;
   bool _busy = false;
 
+  @override
+  void dispose() {
+    _height.dispose();
+    _weight.dispose();
+    _neck.dispose();
+    _waist.dispose();
+    super.dispose();
+  }
+
   double? _n(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.'));
 
-  void _estimate() {
-    final v = navyBodyFat(
-      female: _female,
-      heightCm: _n(_height) ?? 0,
-      neckCm: _n(_neck) ?? 0,
-      waistCm: _n(_waist) ?? 0,
-      hipCm: _n(_hip),
-    );
+  void _calculate() {
+    final v = navyBodyFat(female: false, heightCm: _n(_height) ?? 0, neckCm: _n(_neck) ?? 0, waistCm: _n(_waist) ?? 0);
     if (v == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Those numbers do not give an estimate. Check height, neck, waist (and hip).')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Those numbers do not give an estimate. Check height, neck and waist.')));
       return;
     }
-    setState(() => _result = v);
+    setState(() => _result = double.parse(v.toStringAsFixed(1)));
   }
 
   Future<void> _save() async {
@@ -280,7 +420,12 @@ class _NavyFormState extends ConsumerState<_NavyForm> {
     setState(() => _busy = true);
     try {
       final svc = ref.read(lifestyleServiceProvider);
-      await svc.logMeasurement(type: 'body_fat', value: double.parse(_result!.toStringAsFixed(1)), method: 'circumference_estimate');
+      await svc.logMeasurement(
+        type: 'body_fat',
+        value: _result!,
+        method: 'circumference_estimate',
+        notes: 'neck:${_n(_neck)!.toStringAsFixed(1)};waist:${_n(_waist)!.toStringAsFixed(1)}',
+      );
       await svc.logMeasurement(type: 'waist', value: _n(_waist)!);
       messenger.showSnackBar(const SnackBar(content: Text('Saved')));
       nav.pop();
@@ -293,47 +438,66 @@ class _NavyFormState extends ConsumerState<_NavyForm> {
     }
   }
 
-  Widget _field(String label, TextEditingController c, {Key? key}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+  Widget _box(String label, TextEditingController c, Key key) => Expanded(
     child: TextField(
       key: key,
       controller: c,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: label, suffixText: 'cm'),
+      decoration: InputDecoration(labelText: label, isDense: true),
+      onChanged: (v) {
+        // Any edit makes the shown result stale.
+        if (_result != null) setState(() => _result = null);
+      },
     ),
   );
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    if (_result != null) {
-      return Column(
+    final prev = ref.watch(bodyFatHistoryProvider).valueOrNull;
+    final baseline = _result ?? (prev == null || prev.isEmpty ? null : prev.first.value);
+    final w = _n(_weight);
+    String mass(double Function(double bf, double w) f) => _result == null || w == null ? '–' : '${f(_result!, w).toStringAsFixed(1)} kg';
+    Widget label(String t) => Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Text(t, style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+    );
+    return ModalCard(
+      title: 'Measure body fat',
+      subtitle: _stamp(_opened),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${_result!.toStringAsFixed(1)}%', key: const Key('navy-result'), style: TextStyle(color: p.text, fontSize: 40, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          const MutedText('Estimated body fat from the U.S. Navy formula. Tape estimates are usually within 3 to 4 points, so compare readings taken the same way.'),
-          const SizedBox(height: 16),
-          AppButton('Save reading', key: const Key('navy-save'), kind: ButtonKind.primary, onPressed: _busy ? null : _save),
-          const SizedBox(height: 8),
-          AppButton('Back', key: const Key('navy-back'), onPressed: () => setState(() => _result = null)),
+          Row(
+            children: [
+              Text('BODY FAT %', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+              const Spacer(),
+              Container(
+                key: const Key('measure-pill'),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(color: p.tile, borderRadius: BorderRadius.circular(999)),
+                child: Text(baseline == null ? '– %' : '${baseline.toStringAsFixed(1)} %', style: TextStyle(color: _result == null ? p.muted : p.text, fontSize: 16, fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+          label('BODY MEASUREMENTS'),
+          Row(children: [_box('Height (cm)', _height, const Key('navy-height')), const SizedBox(width: 10), _box('Weight (kg)', _weight, const Key('navy-weight'))]),
+          const SizedBox(height: 10),
+          Row(children: [_box('Neck (cm)', _neck, const Key('navy-neck')), const SizedBox(width: 10), _box('Waist (cm)', _waist, const Key('navy-waist'))]),
+          const SizedBox(height: 12),
+          AppButton('Calculate', key: const Key('navy-estimate'), onPressed: _calculate),
+          label('RESULT'),
+          Row(
+            children: [
+              Expanded(child: _Tile('Fat mass', mass((bf, w) => w * bf / 100))),
+              const SizedBox(width: 10),
+              Expanded(child: _Tile('Lean mass', mass((bf, w) => w * (1 - bf / 100)))),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppButton('Save measurement', key: const Key('navy-save'), kind: ButtonKind.primary, onPressed: _result == null || _busy ? null : _save),
         ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const MutedText('Step 1 of 2. Measure with a tape, relaxed, at the narrowest neck and at the navel.'),
-        const SizedBox(height: 12),
-        PillTabs(labels: const ['Male', 'Female'], index: _female ? 1 : 0, container: true, onChanged: (i) => setState(() => _female = i == 1)),
-        const SizedBox(height: 12),
-        _field('Height', _height, key: const Key('navy-height')),
-        _field('Neck', _neck, key: const Key('navy-neck')),
-        _field('Waist', _waist, key: const Key('navy-waist')),
-        if (_female) _field('Hip', _hip, key: const Key('navy-hip')),
-        const SizedBox(height: 4),
-        AppButton('Estimate', key: const Key('navy-estimate'), kind: ButtonKind.primary, onPressed: _estimate),
-      ],
+      ),
     );
   }
 }

@@ -55,13 +55,44 @@ void main() {
     expect(find.text('Log your weight on at least two days to see a chart.'), findsOneWidget);
     expect(find.byKey(const Key('progress-log-weight')), findsOneWidget);
     expect(find.byKey(const Key('measure-body-fat')), findsOneWidget);
-    expect(find.text('Add in Lifestyle'), findsOneWidget);
+    expect(find.text('No body fat reading yet.'), findsOneWidget);
+    expect(find.text('Body fat history'), findsOneWidget);
+    expect(find.text('Add in Lifestyle'), findsNothing);
+    expect(find.textContaining('Dots are daily weights'), findsNothing);
 
     await _pill(tester, 'Muscles');
     expect(find.byKey(const Key('muscle-map')), findsOneWidget);
     expect(find.byKey(const Key('muscle-gaps')), findsOneWidget);
     expect(find.text('Your ratings'), findsOneWidget);
     expect(find.text('Rate your muscles'), findsOneWidget);
+  });
+
+  testWidgets('Measure body fat opens a centered dialog, calculates (male Navy) and saves', (tester) async {
+    final h = Harness.ready();
+    await _open(tester, h);
+    await _pill(tester, 'Body');
+    await tester.ensureVisible(find.byKey(const Key('measure-body-fat')));
+    await tester.tap(find.byKey(const Key('measure-body-fat')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byKey(const Key('navy-hip')), findsNothing);
+    expect(find.text('Male'), findsNothing);
+    // Save does nothing until Calculate has run.
+    await tester.tap(find.byKey(const Key('navy-save')));
+    await tester.pumpAndSettle();
+    expect(await h.local.list('body_measurements'), isEmpty);
+    await tester.enterText(find.byKey(const Key('navy-height')), '176');
+    await tester.enterText(find.byKey(const Key('navy-neck')), '38.5');
+    await tester.enterText(find.byKey(const Key('navy-waist')), '81.5');
+    await tester.tap(find.byKey(const Key('navy-estimate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('navy-save')));
+    await tester.pumpAndSettle();
+    final rows = await h.local.list('body_measurements');
+    final fat = rows.where((r) => r['measurement_type'] == 'body_fat').single;
+    expect(fat['method'], 'circumference_estimate');
+    expect('${fat['notes']}', contains('neck:38.5'));
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('a logged weight shows on the Body tab', (tester) async {

@@ -27,3 +27,9 @@ Goals charts (the older Muscle ratings, Weak points, PR history, Measurements an
 **Before running it:** back up the database, and the phone from Settings, Backup.
 **Rollback:** `alter table personal_targets drop column if exists muscle_targets;` (loses only saved muscle targets and modes).
 Until the migration is run, saving a muscle target is refused by the server and stays queued on the phone; nothing is lost.
+
+## Body screen update (after Lifestyle)
+- Weight card: helper paragraph removed; the selected-point line only shows after tapping a point.
+- Body composition card: minimal copy; with readings it shows body fat %, a change pill over the chosen range, `Fat x kg · Lean y kg`, 1M/3M/6M/1Y pills, a trend chart and `+ Measure` / `Measure body fat`.
+- Measure dialog: centered (not a sheet). Male U.S. Navy only (no sex toggle, no hip). Height from the profile, weight from the latest weight entry, Neck and Waist typed, then **Calculate** (updates the BODY FAT % pill and Fat/Lean tiles) and **Save measurement** (does nothing until Calculate has run). Neck and waist are kept in the reading's note as `neck:..;waist:..`; a waist measurement is also logged as before.
+- Bottom rows: `Body fat history` and `Weight history` replace the old `Body composition · Add in Lifestyle` rows. Body-fat history rows show date/time, %, fat/lean mass, neck and waist. Readings stay immutable, so there is no delete.

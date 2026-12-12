@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/insights/insight_providers.dart';
 import '../../../core/insights/insight_repository.dart';
-import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/local_stamp.dart';
 import '../../../core/widgets/cards.dart';
@@ -13,10 +11,6 @@ import '../../../core/widgets/insight_status.dart';
 import '../../../core/widgets/meters.dart';
 import '../../../core/widgets/section_widgets.dart';
 import '../../../core/widgets/tab_slider.dart';
-import '../../lifestyle/data/lifestyle_models.dart';
-import '../../lifestyle/data/lifestyle_providers.dart'
-    show bodyFatHistoryProvider;
-import '../../lifestyle/presentation/body_fat_card.dart' show bodyFatMethodText;
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/progress_insights.dart';
 import '../data/progress_service.dart' show measuredMetrics;
@@ -73,7 +67,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       case 1:
         return const [ProgressStrength(), _PrHistory()];
       case 2:
-        return const [ProgressBody(), _BodyRows()];
+        return const [ProgressBody()];
       case 3:
         return const [ProgressMuscles(), _MuscleRatings(), _WeakPoints()];
       case 4:
@@ -221,22 +215,6 @@ class _Status extends ConsumerWidget {
   );
 }
 
-RowItem _measurementRow(BodyMeasurement m) {
-  final label = m.type == 'custom' ? (m.customLabel ?? 'Custom') : _cap(m.type);
-  final unit = switch (m.type) {
-    'weight' || 'muscle_mass' => 'kg',
-    'body_fat' => '%',
-    'custom' => m.customUnit ?? '',
-    _ => 'cm',
-  };
-  return RowItem(
-    title: label,
-    subtitle:
-        '${_dateText(m.localDate)}${m.method == null ? '' : ' · ${_cap(m.method!)}'}',
-    trailing: '${_kg(m.value)} $unit'.trim(),
-  );
-}
-
 /// Shown under a card when its server answer could not be loaded or is old. Healthy answers add nothing.
 class _Problem extends ConsumerWidget {
   const _Problem(this.spec, this.snapshot);
@@ -320,149 +298,6 @@ class _PrHistory extends ConsumerWidget {
     );
   }
 }
-
-class _BodyRows extends ConsumerWidget {
-  const _BodyRows();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final comp = ref.watch(bodyCompositionProvider);
-    final latestComp = comp.rows.isEmpty ? null : comp.rows.first;
-    final all =
-        ref.watch(measurementsProvider(null)).valueOrNull ??
-        const <BodyMeasurement>[];
-    final weights =
-        ref.watch(measurementsProvider('weight')).valueOrNull ??
-        const <BodyMeasurement>[];
-    final w = weights.isEmpty ? null : weights.first;
-    // Body fat comes from the readings on this phone (the same ones the Lifestyle card shows); the server value is
-    // only a fallback for readings this phone has not got.
-    final localFat =
-        ref.watch(bodyFatHistoryProvider).valueOrNull ??
-        const <BodyMeasurement>[];
-    final lf = localFat.isEmpty ? null : localFat.first;
-    final fat = lf?.value ?? latestComp?.bodyFatPct;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        children: [
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-            child: RowList([
-              RowItem(
-                key: const Key('body-composition-row'),
-                title: 'Body composition',
-                subtitle:
-                    fat == null
-                        ? (comp.snapshot.hasData
-                            ? 'No body-fat readings yet'
-                            : 'Appears once it has loaded')
-                        : lf != null
-                        ? 'Body fat · ${_dateText(lf.localDate)}${lf.method == null ? '' : ' · ${bodyFatMethodText(lf.method)}'}'
-                        : 'Body fat${latestComp?.method == null ? '' : ' · ${_cap(latestComp!.method!)}'}',
-                trailing: fat == null ? 'Add in Lifestyle' : '${_kg(fat)}%',
-                onTap:
-                    fat == null
-                        ? () => context.go(AppRoutes.lifestyle)
-                        : lf != null
-                        ? () => showDialog<void>(
-                          context: context,
-                          builder:
-                              (_) => ModalCard(
-                                title: 'Body fat',
-                                subtitle:
-                                    'Add or correct readings in Lifestyle.',
-                                child: RowList([
-                                  for (final m in localFat.take(12))
-                                    RowItem(
-                                      title: '${_kg(m.value)}%',
-                                      subtitle:
-                                          '${_dateText(m.localDate)} · ${bodyFatMethodText(m.method)}',
-                                    ),
-                                ]),
-                              ),
-                        )
-                        : () => showDialog<void>(
-                          context: context,
-                          builder: (_) => _CompositionDialog(latestComp!),
-                        ),
-              ),
-              RowItem(
-                key: const Key('body-weight-row'),
-                title: 'Weight',
-                subtitle: w == null ? 'No weight yet' : _dateText(w.localDate),
-                trailing: w == null ? '–' : '${_kg(w.value)} kg',
-                onTap:
-                    all.isEmpty
-                        ? null
-                        : () => showDialog<void>(
-                          context: context,
-                          builder:
-                              (_) => ModalCard(
-                                title: 'Measurement history',
-                                child: RowList([
-                                  for (final m in all.take(12))
-                                    _measurementRow(m),
-                                ]),
-                              ),
-                        ),
-              ),
-            ]),
-          ),
-          _Problem(bodyCompositionSpec, comp.snapshot),
-        ],
-      ),
-    );
-  }
-}
-
-class _CompositionDialog extends StatelessWidget {
-  const _CompositionDialog(this.latest);
-
-  final BodyComposition latest;
-
-  @override
-  Widget build(BuildContext context) {
-    return ModalCard(
-      title: 'Body composition',
-      subtitle: _dateText(latest.localDate),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RowList([
-            if (latest.weightKg != null)
-              RowItem(title: 'Weight', trailing: '${_kg(latest.weightKg!)} kg'),
-            if (latest.bodyFatPct != null)
-              RowItem(
-                title: 'Body fat',
-                subtitle:
-                    latest.method == null ? 'Reading' : _cap(latest.method!),
-                trailing: '${_kg(latest.bodyFatPct!)}%',
-              ),
-            if (latest.fatMassKg != null)
-              RowItem(
-                title: 'Fat mass',
-                subtitle: 'Estimated: weight × body fat %',
-                trailing: '${_kg(latest.fatMassKg!)} kg',
-              ),
-            if (latest.leanMassKg != null)
-              RowItem(
-                title: 'Lean mass',
-                subtitle: 'Estimated',
-                trailing: '${_kg(latest.leanMassKg!)} kg',
-              ),
-          ]),
-          const SizedBox(height: 12),
-          const MutedText(
-            'Fat and lean mass are estimates from one reading. Readings vary by method; compare like with like.',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---- Muscles ----
 
 class _MuscleRatings extends ConsumerWidget {
   const _MuscleRatings();
