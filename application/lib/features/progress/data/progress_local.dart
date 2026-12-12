@@ -6,7 +6,6 @@ import '../../../core/anatomy/muscle_mapping.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../../training/data/training_metrics.dart';
-import '../../training/data/training_models.dart';
 import '../../training/data/training_providers.dart';
 import '../../training/presentation/exercise_sheet.dart' show muscleBundleProvider;
 import '../../training/presentation/training_format.dart';

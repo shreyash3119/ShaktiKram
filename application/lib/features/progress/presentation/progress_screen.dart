@@ -14,7 +14,8 @@ import '../../../core/widgets/meters.dart';
 import '../../../core/widgets/section_widgets.dart';
 import '../../../core/widgets/tab_slider.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
-import '../../lifestyle/data/lifestyle_providers.dart' show bodyFatHistoryProvider;
+import '../../lifestyle/data/lifestyle_providers.dart'
+    show bodyFatHistoryProvider;
 import '../../lifestyle/presentation/body_fat_card.dart' show bodyFatMethodText;
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/progress_insights.dart';
@@ -60,7 +61,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     } else {
       setState(() => _tab = want);
     }
-    Future.microtask(() => ref.read(progressTabRequestProvider.notifier).state = null);
+    Future.microtask(
+      () => ref.read(progressTabRequestProvider.notifier).state = null,
+    );
   }
 
   void _goTo(int tab) => setState(() => _tab = tab);
@@ -286,17 +289,8 @@ class _CardTitle extends StatelessWidget {
   }
 }
 
-GoalProgress? _progressFor(InsightRows<GoalProgress> progress, String goalId) {
-  for (final r in progress.rows) {
-    if (r.goalId == goalId) return r;
-  }
-  return null;
-}
-
 class _PrHistory extends ConsumerWidget {
-  const _PrHistory({this.full = false});
-
-  final bool full;
+  const _PrHistory();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -304,7 +298,7 @@ class _PrHistory extends ConsumerWidget {
         ref.watch(personalRecordsProvider).valueOrNull ??
         const <PersonalRecord>[];
     final names = ref.watch(exerciseNamesProvider);
-    final shown = full ? records.take(30) : records.take(3);
+    final shown = records.take(3);
     return TitledCard(
       title: 'PR history',
       children: [
@@ -376,7 +370,8 @@ class _BodyRows extends ConsumerWidget {
                           builder:
                               (_) => ModalCard(
                                 title: 'Body fat',
-                                subtitle: 'Add or correct readings in Lifestyle.',
+                                subtitle:
+                                    'Add or correct readings in Lifestyle.',
                                 child: RowList([
                                   for (final m in localFat.take(12))
                                     RowItem(
@@ -402,12 +397,14 @@ class _BodyRows extends ConsumerWidget {
                         ? null
                         : () => showDialog<void>(
                           context: context,
-                          builder: (_) => ModalCard(
-                            title: 'Measurement history',
-                            child: RowList([
-                              for (final m in all.take(12)) _measurementRow(m),
-                            ]),
-                          ),
+                          builder:
+                              (_) => ModalCard(
+                                title: 'Measurement history',
+                                child: RowList([
+                                  for (final m in all.take(12))
+                                    _measurementRow(m),
+                                ]),
+                              ),
                         ),
               ),
             ]),
@@ -434,10 +431,7 @@ class _CompositionDialog extends StatelessWidget {
         children: [
           RowList([
             if (latest.weightKg != null)
-              RowItem(
-                title: 'Weight',
-                trailing: '${_kg(latest.weightKg!)} kg',
-              ),
+              RowItem(title: 'Weight', trailing: '${_kg(latest.weightKg!)} kg'),
             if (latest.bodyFatPct != null)
               RowItem(
                 title: 'Body fat',
@@ -486,8 +480,7 @@ class _MuscleRatings extends ConsumerWidget {
         children: [
           const _CardTitle(
             'Your ratings',
-            sub:
-                'Ratings you entered yourself. Not calculated from training.',
+            sub: 'Ratings you entered yourself. Not calculated from training.',
           ),
           if (rated.isNotEmpty) ...[
             RowList([
@@ -502,7 +495,9 @@ class _MuscleRatings extends ConsumerWidget {
             ]),
             _gap(12),
           ] else if (!ratings.snapshot.hasData) ...[
-            const MutedText('Ratings appear once they have loaded from the server.'),
+            const MutedText(
+              'Ratings appear once they have loaded from the server.',
+            ),
             _gap(12),
           ],
           AppButton.primary(
@@ -538,7 +533,8 @@ class _WeakPoints extends ConsumerWidget {
     if (!briefing.snapshot.hasData) {
       empty = 'Suggestions appear once the daily briefing has loaded.';
     } else if (!hasSets && !hasRatings) {
-      empty = 'Log workouts with sets, or rate your muscles, to get suggestions.';
+      empty =
+          'Log workouts with sets, or rate your muscles, to get suggestions.';
     } else {
       empty = 'No low-exposure muscles detected from the data you have.';
     }
@@ -744,7 +740,10 @@ class _GoalsTab extends ConsumerWidget {
           'Tap a goal to edit, record progress, pause, complete or archive it.',
         ),
         _Problem(goalProgressSpec, progress.snapshot),
-        _Problem(goalMilestonesSpec, ref.watch(goalMilestonesProvider).snapshot),
+        _Problem(
+          goalMilestonesSpec,
+          ref.watch(goalMilestonesProvider).snapshot,
+        ),
       ],
     );
   }

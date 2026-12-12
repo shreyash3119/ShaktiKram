@@ -36,7 +36,13 @@ class LifestyleScreen extends ConsumerStatefulWidget {
 }
 
 class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
-  static const _tabs = ['Overview', 'Recovery', 'Nutrition', 'Supplements', 'Activity'];
+  static const _tabs = [
+    'Overview',
+    'Recovery',
+    'Nutrition',
+    'Supplements',
+    'Activity',
+  ];
   int _tab = 0;
   bool _expandCheckin = false;
   final _checkinKey = GlobalKey();
@@ -51,9 +57,14 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      final target = (f == LifestyleFocus.readinessCheckin ? _checkinKey : _mealsKey).currentContext;
+      final target =
+          (f == LifestyleFocus.readinessCheckin ? _checkinKey : _mealsKey)
+              .currentContext;
       if (target != null) {
-        await Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 250));
+        await Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 250),
+        );
       }
       if (!mounted) return;
       if (f == LifestyleFocus.mealLogger) unawaited(_showAddMeal(context));
@@ -88,7 +99,12 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
       default:
         return [
           const _SyncStrip(),
-          _KpiTiles(onGo: _go, onReadiness: () => _focus(LifestyleFocus.readinessCheckin)),
+
+          _KpiTiles(
+            onGo: _go,
+            onReadiness: () => _focus(LifestyleFocus.readinessCheckin),
+          ),
+
           _QuickLogGrid(
             onCheckin: () => _focus(LifestyleFocus.readinessCheckin),
             onMeal: () => _focus(LifestyleFocus.mealLogger),
@@ -115,7 +131,12 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
       title: 'Lifestyle',
       subtitle: 'Recovery, nutrition & daily habits',
       trailing: _TargetsPill(
-        onTap: () => showEditorSheet<void>(context, title: 'Targets', builder: (_) => const _Targets()),
+        onTap:
+            () => showEditorSheet<void>(
+              context,
+              title: 'Targets',
+              builder: (_) => const _Targets(),
+            ),
       ),
       children: [
         UnderlineTabs(labels: _tabs, index: _tab, onChanged: _go),
@@ -159,7 +180,7 @@ String _cap(String s) =>
 Future<bool> _save(
   BuildContext context,
   Future<Object?> Function() action, {
-  String ok = _savedText,
+  String ok = 'Saved',
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
@@ -1175,7 +1196,8 @@ class _SavedMeals extends ConsumerWidget {
                             title: m.title,
                             subtitle: [
                               _cap(m.category),
-                              if (m.caloriesKcal != null) '${_kg(m.caloriesKcal!)} kcal',
+                              if (m.caloriesKcal != null)
+                                '${_kg(m.caloriesKcal!)} kcal',
                             ].join(' · '),
                           ),
                       ]),
@@ -1335,7 +1357,8 @@ class _SupplementRow extends ConsumerWidget {
     final p = context.pal;
     final phase = ref.watch(supplementPhaseProvider(supplement.id)).valueOrNull;
     final snoozedUntil = ref.watch(snoozedSupplementsProvider)[supplement.id];
-    final snoozed = snoozedUntil != null && snoozedUntil.isAfter(DateTime.now());
+    final snoozed =
+        snoozedUntil != null && snoozedUntil.isAfter(DateTime.now());
     final svc = ref.read(lifestyleServiceProvider);
     final taken = logs.any((l) => l.outcome == 'taken');
     final skipped = !taken && logs.any((l) => l.outcome == 'skipped');
@@ -1364,7 +1387,10 @@ class _SupplementRow extends ConsumerWidget {
           Container(
             width: 4,
             height: 78,
-            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(
+              color: bar,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1373,25 +1399,62 @@ class _SupplementRow extends ConsumerWidget {
               children: [
                 Text(
                   supplement.name,
-                  style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: p.text,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
                   [
                     if (dose != null) dose,
                     '${phase?.timesPerDay ?? 1}× a day',
                     if (timing != null) timing,
-                    if (!enabled) _cap(status) else if (taken) 'Taken' else if (skipped) 'Skipped' else if (snoozed) 'Snoozed 1 h' else 'Pending',
+                    if (!enabled)
+                      _cap(status)
+                    else if (taken)
+                      'Taken'
+                    else if (skipped)
+                      'Skipped'
+                    else if (snoozed)
+                      'Snoozed 1 h'
+                    else
+                      'Pending',
                   ].join(' · '),
                   style: _small(context),
                 ),
                 _gap(8),
                 Row(
                   children: [
-                    pill('Taken', enabled ? () => _save(context, () => svc.logSupplement(supplement.id)) : null, key: Key('taken-${supplement.id}')),
+                    pill(
+                      'Taken',
+                      enabled
+                          ? () => _save(
+                            context,
+                            () => svc.logSupplement(supplement.id),
+                          )
+                          : null,
+                      key: Key('taken-${supplement.id}'),
+                    ),
                     const SizedBox(width: 8),
-                    pill('Skip', enabled ? () => _save(context, () => svc.logSupplement(supplement.id, outcome: 'skipped')) : null),
+                    pill(
+                      'Skip',
+                      enabled
+                          ? () => _save(
+                            context,
+                            () => svc.logSupplement(
+                              supplement.id,
+                              outcome: 'skipped',
+                            ),
+                          )
+                          : null,
+                    ),
                     const SizedBox(width: 8),
-                    pill('Snooze', enabled && !taken ? snooze : null, key: Key('snooze-${supplement.id}')),
+                    pill(
+                      'Snooze',
+                      enabled && !taken ? snooze : null,
+                      key: Key('snooze-${supplement.id}'),
+                    ),
                   ],
                 ),
               ],

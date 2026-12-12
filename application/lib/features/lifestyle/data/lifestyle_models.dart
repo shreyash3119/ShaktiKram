@@ -1,8 +1,9 @@
+library;
+
 import 'dart:convert';
 
 /// Typed views over the Lifestyle records the screens use. Each `fromRecord` reads a server-shaped row (the maps the
 /// local store holds). Numbers may arrive as numbers or as text, so they are read defensively.
-library;
 
 double? _double(Object? v) =>
     v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
@@ -629,7 +630,8 @@ enum MuscleMode {
   final String wire;
   final String label;
 
-  static MuscleMode of(Object? w) => values.firstWhere((m) => m.wire == w, orElse: () => normal);
+  static MuscleMode of(Object? w) =>
+      values.firstWhere((m) => m.wire == w, orElse: () => normal);
 }
 
 /// A body-map group's 4-week effective-set target and mode.

@@ -1,6 +1,7 @@
 import '../../../core/auth/uuid.dart';
 import '../../../core/sync/change_writer.dart';
 import '../../../core/time/local_stamp.dart';
+import 'lifestyle_models.dart';
 import 'lifestyle_repository.dart';
 
 const bodySides = ['left', 'right', 'both', 'not_applicable'];
@@ -679,14 +680,20 @@ class LifestyleService {
     final calories = caloriesKcal ?? current?.caloriesKcal;
     final water = waterMl ?? current?.waterMl;
     final steps = stepTarget ?? current?.stepTarget;
-    final muscles = muscleTargets ?? current?.muscleTargets ?? const <String, MuscleTarget>{};
+    final muscles =
+        muscleTargets ??
+        current?.muscleTargets ??
+        const <String, MuscleTarget>{};
     return writer.newVersion('personal_targets', {
       'entity_id': current?.entityId ?? newUuidV7(),
       if (protein != null) 'protein_g': protein,
       if (calories != null) 'calories_kcal': calories,
       if (water != null) 'water_ml': water,
       if (steps != null) 'step_target': steps,
-      if (muscles.isNotEmpty) 'muscle_targets': {for (final e in muscles.entries) e.key: e.value.toJson()},
+      if (muscles.isNotEmpty)
+        'muscle_targets': {
+          for (final e in muscles.entries) e.key: e.value.toJson(),
+        },
     }, reason: reason);
   }
 }
