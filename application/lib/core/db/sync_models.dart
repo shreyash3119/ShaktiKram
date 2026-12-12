@@ -66,6 +66,7 @@ class OutboxOp {
     String? errorCode,
     String? message,
     String? replacesOpId,
+    Map<String, dynamic>? payload,
   }) {
     return OutboxOp(
       seq: seq ?? this.seq,
@@ -76,7 +77,7 @@ class OutboxOp {
       baseRev: baseRev ?? this.baseRev,
       clientUpdatedAt: clientUpdatedAt,
       reason: reason,
-      payload: payload,
+      payload: payload ?? this.payload,
       state: state ?? this.state,
       attempts: attempts ?? this.attempts,
       errorCode: errorCode ?? this.errorCode,

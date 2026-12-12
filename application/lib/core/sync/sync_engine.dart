@@ -68,6 +68,25 @@ class SyncEngine {
 
   bool _busy = false;
 
+  /// Server-side columns the phone never authors; never copied into a completed change.
+  static const _serverOwned = {'rev', 'server_rev', 'created_at', 'updated_at', 'deleted_at', 'user_id'};
+
+  /// [op] ready to send. An `upsert` without a base revision is for a record the server has not confirmed, so it
+  /// carries the whole local row (the change on top), not only the fields it touched. Anything else is unchanged.
+  Future<OutboxOp> _complete(OutboxOp op) async {
+    final id = op.recordId;
+    if (op.action != 'upsert' || op.baseRev != null || id == null) return op;
+    final local = await store.get(op.entity, id);
+    if (local == null) return op;
+    final merged = <String, dynamic>{
+      for (final e in local.entries)
+        if (!_serverOwned.contains(e.key)) e.key: e.value,
+      ...op.payload,
+      'id': id,
+    };
+    return op.copyWith(payload: merged);
+  }
+
   /// [onProgress] is told how many rows this round has received so far (useful for the first, large pull).
   Future<SyncReport> syncOnce({void Function(int pulled)? onProgress}) async {
     if (_busy) return const SyncReport(SyncOutcome.busy);
@@ -108,10 +127,13 @@ class SyncEngine {
         }
         if (batch.isEmpty) break;
         tried.addAll(batch.map((o) => o.opId));
+        // A change to a record the server has never confirmed is sent as the whole row: if its create is missing or
+        // was refused, a partial change would be inserted by the server as a new row with columns missing.
+        final wire = [for (final op in batch) await _complete(op)];
         final results = await gateway.applyOperations(
           deviceId: device,
           requestId: newUuidV4(),
-          operations: batch,
+          operations: wire,
         );
         final byId = {for (final r in results) r.opId: r};
         for (final op in batch) {
@@ -119,7 +141,12 @@ class SyncEngine {
           if (result == null) {
             continue;
           } // No answer: stays queued for the next round.
-          await store.recordResult(op, result);
+          // Deleting a record the server does not have leaves nothing to delete: the wish is already met.
+          final gone = op.action == 'delete' && result.outcome == 'rejected' && result.errorCode == 'not_found';
+          await store.recordResult(
+            op,
+            gone ? OpResult(opId: op.opId, result: 'applied') : result,
+          );
           pushed++;
         }
       }

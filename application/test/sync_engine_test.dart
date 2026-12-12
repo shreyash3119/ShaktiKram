@@ -483,6 +483,78 @@ void main() {
     expect(gateway.pullSince, [9]);
   });
 
+  test('a change to a record the server never confirmed is sent as the whole row', () async {
+    await store.saveLocal(
+      _create('a', payload: {'id': 'a', 'measurement_type': 'weight', 'value': 78.0, 'occurred_at': 't1'}),
+    );
+    // The create is refused, then a partial edit arrives: it must not go out alone.
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'rejected', errorCode: 'validation_failed');
+    await engine.syncOnce();
+    await store.saveLocal(_edit('a', 'op-a2', 79.0));
+    // The replacement of the refused create carries the whole row, including the edit made after it.
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'applied', rev: 3);
+    final issue = (await store.issues()).single;
+    await store.resubmitIssue(issue.opId);
+    gateway.sentBatches.clear();
+    await engine.syncOnce();
+    final all = gateway.sentBatches.expand((b) => b).toList();
+    expect(all.first.payload['measurement_type'], 'weight');
+    expect(all.first.payload['occurred_at'], 't1');
+    expect(all.first.payload['value'], 79.0);
+  });
+
+  test('a change to a confirmed record stays as small as it was', () async {
+    await store.saveLocal(_create('a'));
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'applied', rev: 7);
+    await engine.syncOnce();
+    await store.saveLocal(_edit('a', 'op-a2', 79.0));
+    gateway.sentBatches.clear();
+    await engine.syncOnce();
+    expect(gateway.sentBatches.expand((b) => b).single.payload, {'id': 'a', 'value': 79.0});
+  });
+
+  test('deleting a record the server does not have counts as done', () async {
+    await store.applyPulled([
+      const PulledRow(entity: 'body_measurements', rev: 4, record: {'id': 'a', 'value': 1.0}),
+    ], 4);
+    await store.saveLocal(
+      OutboxOp(
+        opId: 'op-del',
+        entity: 'body_measurements',
+        action: 'delete',
+        recordId: 'a',
+        clientUpdatedAt: DateTime.utc(2026, 11, 8, 9),
+      ),
+    );
+    gateway.onApply = (op) => OpResult(
+      opId: op.opId,
+      result: 'rejected',
+      errorCode: 'not_found',
+      message: 'not_found: body_measurements a does not exist',
+    );
+    await engine.syncOnce();
+    expect(await store.pendingCount(), 0);
+    expect(await store.issueCount(), 0);
+  });
+
+  test('a refused delete for another reason is still shown', () async {
+    await store.saveLocal(_create('a'));
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'applied', rev: 2);
+    await engine.syncOnce();
+    await store.saveLocal(
+      OutboxOp(
+        opId: 'op-del',
+        entity: 'body_measurements',
+        action: 'delete',
+        recordId: 'a',
+        clientUpdatedAt: DateTime.utc(2026, 11, 8, 9),
+      ),
+    );
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'rejected', errorCode: 'validation_failed');
+    await engine.syncOnce();
+    expect(await store.issueCount(), 1);
+  });
+
   test('without a device id the round reports an error', () async {
     final noDevice = SyncEngine(
       store: store,

@@ -279,6 +279,26 @@ void main() {
     expect(find.textContaining('do not include these changes'), findsOneWidget);
   });
 
+  testWidgets('the notice has a working Sync now and a button to Sync issues', (tester) async {
+    final s = _Setup(
+      sync: const SyncStatus(SyncPhase.attention, pendingCount: 2, issueCount: 1),
+    );
+    await _open(tester, s, 'Reports');
+    expect(find.byKey(const Key('reports-sync-now')), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('reports-sync-now')));
+    // Something is said back, whatever the outcome.
+    expect(find.byType(SnackBar), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('reports-sync-issues')));
+    expect(find.text('Changes that need your attention'), findsOneWidget);
+  });
+
+  testWidgets('the Sync issues button only appears when the server refused something', (tester) async {
+    final s = _Setup(sync: const SyncStatus(SyncPhase.pending, pendingCount: 2));
+    await _open(tester, s, 'Reports');
+    expect(find.byKey(const Key('reports-sync-now')), findsOneWidget);
+    expect(find.byKey(const Key('reports-sync-issues')), findsNothing);
+  });
+
   testWidgets('no notice when everything is synced', (tester) async {
     final s = _Setup();
     await _open(tester, s, 'Reports');

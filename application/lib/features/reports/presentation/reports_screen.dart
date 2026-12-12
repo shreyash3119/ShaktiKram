@@ -154,11 +154,43 @@ class _AboutDialog extends StatelessWidget {
 }
 
 /// Shown when changes made on this phone have not reached the server yet. Reports are worked out on the server.
-class _UnsyncedNotice extends ConsumerWidget {
+class _UnsyncedNotice extends ConsumerStatefulWidget {
   const _UnsyncedNotice();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_UnsyncedNotice> createState() => _UnsyncedNoticeState();
+}
+
+class _UnsyncedNoticeState extends ConsumerState<_UnsyncedNotice> {
+  bool _busy = false;
+
+  Future<void> _syncNow() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await ref.read(syncStatusProvider.notifier).syncNow(force: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted) return;
+    final s = ref.read(syncStatusProvider);
+    final left = s.pendingCount + s.issueCount;
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          left == 0
+              ? 'Everything is synced.'
+              : s.issueCount > 0
+              ? 'Synced what the server accepts. ${s.issueCount} change${s.issueCount == 1 ? '' : 's'} need attention in Sync issues.'
+              : '$left change${left == 1 ? '' : 's'} still waiting. Check the connection and try again.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final pending = ref.watch(syncStatusProvider.select((s) => s.pendingCount));
     // Refused and conflicting changes are not in pending (held ones are), so the two never overlap.
     final refused = ref.watch(syncStatusProvider.select((s) => s.issueCount));
@@ -185,14 +217,32 @@ class _UnsyncedNotice extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             const MutedText(
-              'Reports and server exports are calculated on the server, so they do not include these changes. '
-              'Refused changes stay on the phone until you settle them in Settings > Sync issues.',
+              'Reports and server exports are calculated on the server, so they do not include these changes.',
               size: 13,
             ),
-            const SizedBox(height: 6),
-            LinkText(
-              'Sync now',
-              onTap: () => ref.read(syncStatusProvider.notifier).syncNow(force: true),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    _busy ? 'Syncing…' : 'Sync now',
+                    key: const Key('reports-sync-now'),
+                    height: 44,
+                    onPressed: _syncNow,
+                  ),
+                ),
+                if (refused > 0) ...[
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AppButton(
+                      'Sync issues',
+                      key: const Key('reports-sync-issues'),
+                      height: 44,
+                      onPressed: () => context.push(AppRoutes.settingsSyncIssues),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),
