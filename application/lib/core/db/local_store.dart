@@ -106,8 +106,12 @@ abstract class LocalStore {
   /// known (on the server or queued before them). Bounded by [maxReferenceRetries]. Returns how many were made.
   Future<int> autoRecoverIssues({DateTime? now});
 
+  /// Rebuilds records that unsent or refused changes still point at but the phone no longer holds, from the saved
+  /// history of their changes (see [orphanRepairs]). Returns how many were rebuilt. Safe to call at any time.
+  Future<int> rebuildMissingRecords({DateTime? now});
+
   /// Settles an issue by dropping the local change: the record goes back to the server's copy (or is removed from
-  /// this phone when the server never had it). Later changes to the same record that were held are settled with it.
+  /// this phone when the server never had it). Later changes to the same record that were held are settled with it, but only when this is the oldest unsettled change of the record: a refused later edit never takes an earlier unsent create with it.
   /// The original payloads stay on the phone as history. [resolution] is `server_version` or `discarded`.
   Future<void> discardIssue(String opId, {String resolution = 'discarded', DateTime? now});
 

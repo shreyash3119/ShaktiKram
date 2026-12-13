@@ -445,13 +445,34 @@ class MemoryLocalStore implements LocalStore {
   }
 
   @override
+  Future<int> rebuildMissingRecords({DateTime? now}) async {
+    var made = 0;
+    for (var round = 0; round < 8; round++) {
+      final held = {for (final r in _records.values) r.data['id'] as String?};
+      final fresh = orphanRepairs(
+        List.of(_outbox),
+        (id) => held.contains(id),
+        newOpId: newUuidV4,
+        now: now ?? DateTime.now(),
+      );
+      if (fresh.isEmpty) break;
+      for (final op in fresh) {
+        await saveLocal(op);
+        made++;
+      }
+    }
+    return made;
+  }
+
+  @override
   Future<void> discardIssue(String opId, {String resolution = 'discarded', DateTime? now}) async {
     final orig = _outbox.where((o) => o.opId == opId).firstOrNull;
     if (orig == null || !isActiveIssue(orig, _outbox)) throw StateError('This issue is already settled.');
     final at = now ?? DateTime.now();
+    final whole = discardsWholeRecord(orig, List.of(_outbox));
     _resolveChain(opId, resolution, at);
     final id = orig.recordId;
-    if (id == null) return;
+    if (id == null || !whole) return;
     for (var i = 0; i < _outbox.length; i++) {
       final o = _outbox[i];
       if (o.entity == orig.entity && o.recordId == id && o.state == OpState.pending) {

@@ -136,7 +136,12 @@ String? heldReason(
   bool Function(OutboxOp issue) serverHasRecord,
 ) {
   for (final i in issues) {
-    if (i.entity == op.entity && i.recordId != null && i.recordId == op.recordId) {
+    // Only an EARLIER refused change holds this one. A refused later edit (sent ahead of a create that was still
+    // waiting) must not hold the create back: nothing could then ever fix it.
+    if (i.entity == op.entity &&
+        i.recordId != null &&
+        i.recordId == op.recordId &&
+        (i.seq ?? 0) < (op.seq ?? 0)) {
       return 'An earlier change to this record needs attention.';
     }
   }
@@ -190,9 +195,18 @@ PendingSplit splitPendingOps(
   final issues = all.where((o) => isActiveIssue(o, all)).toList();
   final pending = all.where((o) => o.state == OpState.pending).toList();
   final reasons = <String, String>{};
+  final heldKeys = <String>{};
   for (final o in pending) {
-    final why = heldReason(o, issues, issueRecordOnServer);
-    if (why != null) reasons[o.opId] = why;
+    var why = heldReason(o, issues, issueRecordOnServer);
+    final key = o.recordId == null ? null : '${o.entity}/${o.recordId}';
+    // Later changes to a record stay behind an earlier one that is held.
+    if (why == null && key != null && heldKeys.contains(key)) {
+      why = 'An earlier change to this record is held back.';
+    }
+    if (why != null) {
+      reasons[o.opId] = why;
+      if (key != null) heldKeys.add(key);
+    }
   }
   // Carry the hold down to everything that depends on a held change (children, grandchildren, ...).
   var changed = true;
@@ -229,6 +243,22 @@ PendingSplit splitPendingOps(
     );
     (dependsOnQueued ? waiting : ready).add(o);
   }
+  // A change never goes ahead of an earlier change to the same record: if the earlier one waits, this one waits with
+  // it. Otherwise a later edit could reach the server before the create it belongs to and be inserted as a new row
+  // with columns missing.
+  final waitingKeys = <String>{};
+  for (final o in pending) {
+    final id = o.recordId;
+    if (id == null || reasons.containsKey(o.opId)) continue;
+    final key = '${o.entity}/$id';
+    final i = ready.indexWhere((r) => r.opId == o.opId);
+    if (i >= 0 && waitingKeys.contains(key)) {
+      waiting.add(ready.removeAt(i));
+    } else if (i < 0) {
+      waitingKeys.add(key);
+    }
+  }
+  waiting.sort((a, b) => (a.seq ?? 0).compareTo(b.seq ?? 0));
   if (ready.isEmpty && waiting.isNotEmpty) {
     ready.add(waiting.removeAt(0));
   }
@@ -352,4 +382,109 @@ String? resubmitProblem(
       }
   }
   return null;
+}
+
+
+/// Whether discarding [orig] also drops the later unsent changes to the same record (and the record itself when the
+/// server never had it). That is right only when [orig] is the oldest unsettled change of its record. A refused later
+/// edit must never take an earlier, still unsent create with it: the record would vanish from the phone together with
+/// everything that points at it.
+bool discardsWholeRecord(OutboxOp orig, List<OutboxOp> all) {
+  final id = orig.recordId;
+  if (id == null) return true;
+  final seq = orig.seq ?? 0;
+  return !all.any(
+    (o) =>
+        o.opId != orig.opId &&
+        o.entity == orig.entity &&
+        o.recordId == id &&
+        (o.seq ?? 0) < seq &&
+        o.resolvedAt == null &&
+        (o.state == OpState.pending || isActiveIssue(o, all)),
+  );
+}
+
+/// New changes that rebuild records the phone no longer holds although unsent or refused changes still point at them
+/// (or are about them), from the saved history of those records. This repairs a record that was lost together with
+/// its create (an older discard did that) and any similar loss. Nothing the owner chose is undone: a record whose
+/// oldest change was discarded on purpose, or whose last change was a delete, is left alone.
+/// [hasLocal] says whether a record with that id is held; [newOpId] gives a fresh operation id.
+List<OutboxOp> orphanRepairs(
+  List<OutboxOp> all,
+  bool Function(String id) hasLocal, {
+  required String Function() newOpId,
+  required DateTime now,
+}) {
+  final live = [
+    for (final o in all)
+      if (o.state == OpState.pending || isActiveIssue(o, all)) o,
+  ];
+  final needed = <String>{
+    for (final o in live) ...refsOf(o),
+    for (final o in live)
+      if (o.recordId != null && o.action == 'upsert') o.recordId!,
+  };
+  final byRecord = <String, List<OutboxOp>>{};
+  for (final o in all) {
+    final id = o.recordId;
+    if (id != null) byRecord.putIfAbsent(id, () => []).add(o);
+  }
+  for (final h in byRecord.values) {
+    h.sort((a, b) => (a.seq ?? 0).compareTo(b.seq ?? 0));
+  }
+  // The record as its saved changes would build it, or null when it should not be rebuilt.
+  OutboxOp? plan(String id) {
+    final history = byRecord[id];
+    if (history == null || history.isEmpty) return null;
+    if (history.any((o) => o.state == OpState.pending)) return null;
+    if (history.last.action == 'delete') return null;
+    if (history.first.resolution == 'discarded') return null;
+    if (history.any((o) => o.action != 'upsert' && o.action != 'delete')) return null;
+    final merged = <String, dynamic>{};
+    for (final o in history) {
+      if (o.action == 'upsert') merged.addAll(o.payload);
+    }
+    if (merged.isEmpty) return null;
+    return OutboxOp(
+      opId: newOpId(),
+      entity: history.first.entity,
+      action: 'upsert',
+      recordId: id,
+      clientUpdatedAt: now,
+      reason: 'Rebuilt from its saved history',
+      payload: {...merged, 'id': id},
+    );
+  }
+
+  final out = <OutboxOp>[];
+  final made = <String>{};
+  for (final id in needed) {
+    if (hasLocal(id)) continue;
+    final fix = plan(id);
+    if (fix != null) {
+      out.add(fix);
+      made.add(id);
+    }
+  }
+  // Things dropped together with a rebuilt record (its exercises, say) come back with it, so the workout is whole.
+  // Only those dropped as a side effect (never ones the owner discarded or deleted), and only those that point at it.
+  var grew = true;
+  for (var round = 0; grew && round < 5; round++) {
+    grew = false;
+    for (final e in byRecord.entries) {
+      final id = e.key;
+      if (made.contains(id) || hasLocal(id)) continue;
+      if (e.value.first.resolution != 'discarded_with_parent') continue;
+      final fix = plan(id);
+      if (fix == null) continue;
+      final points = extractRefs(fix.payload).entries.any(
+        (r) => r.key != 'entity_id' && made.contains(r.value),
+      );
+      if (!points) continue;
+      out.add(fix);
+      made.add(id);
+      grew = true;
+    }
+  }
+  return out;
 }

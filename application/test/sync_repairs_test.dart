@@ -1,0 +1,143 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shaktikram/core/db/store_logic.dart';
+import 'package:shaktikram/core/db/sync_models.dart';
+
+import 'support/memory_local_store.dart';
+import 'support/store_contract.dart';
+
+OutboxOp _op(
+  int seq,
+  String entity,
+  String id,
+  Map<String, dynamic> payload, {
+  String action = 'upsert',
+  OpState state = OpState.pending,
+  String? resolution,
+  String? error,
+}) => OutboxOp(
+  seq: seq,
+  opId: 'op-$seq',
+  entity: entity,
+  action: action,
+  recordId: id,
+  clientUpdatedAt: DateTime.utc(2026, 12, 12, 10, seq),
+  payload: payload,
+  state: state,
+  resolvedAt: resolution == null ? null : DateTime.utc(2026, 12, 12, 23),
+  resolution: resolution,
+  errorCode: error,
+);
+
+void main() {
+  group('orphanRepairs', () {
+    // What the phone held on 12 Dec: the session's create and its notes edit were dropped by one discard, while the
+    // exercises and sets under it were still queued.
+    List<OutboxOp> history() => [
+      _op(1, 'workout_sessions', uid(1), {'id': uid(1), 'occurred_at': 't1', 'name': 'Back + Abs', 'status': 'in_progress'},
+          state: OpState.rejected, resolution: 'discarded_with_parent', error: 'discarded_with_parent'),
+      _op(2, 'workout_sessions', uid(1), {'id': uid(1), 'notes': 'bar weight'},
+          state: OpState.rejected, resolution: 'discarded', error: 'validation_failed'),
+      _op(3, 'workout_sessions', uid(1), {'id': uid(1), 'status': 'completed'},
+          state: OpState.rejected, resolution: 'discarded_with_parent', error: 'discarded_with_parent'),
+      _op(4, 'session_exercises', uid(2), {'id': uid(2), 'session_id': uid(1), 'position': 1},
+          state: OpState.rejected, error: 'reference_missing'),
+      _op(5, 'sets', uid(3), {'id': uid(3), 'session_exercise_id': uid(2), 'set_number': 1}),
+      _op(6, 'session_exercises', uid(4), {'id': uid(4), 'session_id': uid(1), 'position': 2},
+          state: OpState.rejected, resolution: 'discarded_with_parent', error: 'discarded_with_parent'),
+    ];
+
+    test('rebuilds the lost session from all of its saved changes, and the exercise dropped with it', () {
+      var n = 0;
+      final fixes = orphanRepairs(
+        history(),
+        (id) => id == uid(2) || id == uid(3),
+        newOpId: () => 'new-${++n}',
+        now: DateTime.utc(2026, 12, 13),
+      );
+      expect(fixes, hasLength(2));
+      expect(fixes.map((f) => f.recordId), containsAll([uid(1), uid(4)]));
+      final f = fixes.firstWhere((f) => f.recordId == uid(1));
+      expect(f.entity, 'workout_sessions');
+      expect(f.recordId, uid(1));
+      expect(f.payload['occurred_at'], 't1');
+      expect(f.payload['notes'], 'bar weight');
+      expect(f.payload['status'], 'completed');
+    });
+
+    test('leaves a record alone when it is still held', () {
+      final fixes = orphanRepairs(history(), (_) => true, newOpId: () => 'x', now: DateTime.utc(2026, 12, 13));
+      expect(fixes, isEmpty);
+    });
+
+    test('leaves a record the owner discarded on purpose, and one whose last change was a delete', () {
+      final dropped = history();
+      dropped[0] = _op(1, 'workout_sessions', uid(1), {'id': uid(1), 'occurred_at': 't1'},
+          state: OpState.rejected, resolution: 'discarded', error: 'validation_failed');
+      expect(
+        orphanRepairs(dropped, (id) => id != uid(1), newOpId: () => 'x', now: DateTime.utc(2026, 12, 13)),
+        isEmpty,
+      );
+      final deleted = [..._withoutFirstThree(), _op(9, 'workout_sessions', uid(1), {}, action: 'delete', state: OpState.rejected, resolution: 'discarded')];
+      expect(
+        orphanRepairs(deleted, (id) => id != uid(1), newOpId: () => 'x', now: DateTime.utc(2026, 12, 13)),
+        isEmpty,
+      );
+    });
+  });
+
+  group('discardsWholeRecord', () {
+    test('is true for the oldest unsettled change and false for a later edit of a record with an unsent create', () {
+      final all = [
+        _op(1, 'workout_sessions', uid(1), {'id': uid(1), 'occurred_at': 't'}),
+        _op(2, 'workout_sessions', uid(1), {'id': uid(1), 'notes': 'n'}, state: OpState.rejected, error: 'validation_failed'),
+      ];
+      expect(discardsWholeRecord(all[1], all), isFalse);
+      expect(discardsWholeRecord(all[0], all), isTrue);
+    });
+  });
+
+  group('order inside one record', () {
+    test('a refused later edit does not hold back the earlier create', () {
+      final all = [
+        _op(1, 'workout_sessions', uid(1), {'id': uid(1), 'occurred_at': 't'}),
+        _op(2, 'workout_sessions', uid(1), {'id': uid(1), 'notes': 'n'}, state: OpState.rejected, error: 'validation_failed'),
+      ];
+      final split = splitPendingOps(all, issueRecordOnServer: (_) => false, onServer: (_) => false);
+      expect(split.ready.map((o) => o.opId), ['op-1']);
+      expect(split.held, isEmpty);
+    });
+
+    test('a later edit waits while the create before it waits for a record it points to', () {
+      final all = [
+        _op(1, 'schedule_entries', uid(5), {'id': uid(5)}),
+        _op(2, 'workout_sessions', uid(1), {'id': uid(1), 'schedule_entry_id': uid(5)}),
+        _op(3, 'workout_sessions', uid(1), {'id': uid(1), 'notes': 'n'}),
+      ];
+      final split = splitPendingOps(all, issueRecordOnServer: (_) => false, onServer: (_) => false);
+      expect(split.ready.map((o) => o.opId), ['op-1']);
+      expect(split.waiting.map((o) => o.opId), ['op-2', 'op-3']);
+    });
+
+    test('a later edit is held while the create before it is held', () {
+      final all = [
+        _op(1, 'schedule_entries', uid(5), {'id': uid(5)}, state: OpState.rejected, error: 'validation_failed'),
+        _op(2, 'workout_sessions', uid(1), {'id': uid(1), 'schedule_entry_id': uid(5)}),
+        _op(3, 'workout_sessions', uid(1), {'id': uid(1), 'notes': 'n'}),
+      ];
+      final split = splitPendingOps(all, issueRecordOnServer: (_) => false, onServer: (_) => false);
+      expect(split.ready, isEmpty);
+      expect(split.held.map((o) => o.opId), ['op-2', 'op-3']);
+    });
+  });
+
+  test('the in-memory store rebuilds nothing when nothing is lost', () async {
+    final store = MemoryLocalStore();
+    await store.saveLocal(_op(1, 'sessions', uid(1), {'id': uid(1)}).copyWith(state: OpState.pending));
+    expect(await store.rebuildMissingRecords(), 0);
+  });
+}
+
+List<OutboxOp> _withoutFirstThree() => [
+  _op(4, 'session_exercises', uid(2), {'id': uid(2), 'session_id': uid(1)}),
+  _op(5, 'workout_sessions', uid(1), {'id': uid(1), 'occurred_at': 't'}, state: OpState.rejected, resolution: 'discarded_with_parent'),
+];

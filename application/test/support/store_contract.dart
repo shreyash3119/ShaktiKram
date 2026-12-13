@@ -489,6 +489,32 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
       });
     });
 
+    group('lost creates', () {
+      test('discarding a refused later edit leaves the earlier unsent create and the record in place', () async {
+        await store.saveLocal(op('op-1', 'sessions', uid(1), {'id': uid(1), 'name': 'Back', 'occurred_at': 't'}));
+        final edit = await store.saveLocal(op('op-2', 'sessions', uid(1), {'id': uid(1), 'notes': 'n'}));
+        await store.recordResult(edit, const OpResult(opId: 'op-2', result: 'rejected', errorCode: 'validation_failed'));
+        await store.discardIssue('op-2');
+        expect(await store.get('sessions', uid(1)), isNotNull);
+        final left = await store.pendingOps();
+        expect(left.map((o) => o.opId), contains('op-1'));
+      });
+
+      test('discarding the oldest change of a record still drops the record the server never had', () async {
+        final c = await store.saveLocal(op('op-1', 'sessions', uid(1), {'id': uid(1), 'name': 'Back'}));
+        await store.recordResult(c, const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'validation_failed'));
+        await store.discardIssue('op-1');
+        expect(await store.get('sessions', uid(1)), isNull);
+      });
+
+      test('a later edit does not go out while the create before it waits for its parent', () async {
+        await store.saveLocal(op('op-0', 'schedule', uid(5), {'id': uid(5)}));
+        await store.saveLocal(op('op-1', 'sessions', uid(1), {'id': uid(1), 'schedule_id': uid(5)}));
+        await store.saveLocal(op('op-2', 'sessions', uid(1), {'id': uid(1), 'notes': 'n'}));
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-0']);
+      });
+    });
+
     group('dependencies', () {
       test('later changes to a record are held behind its refused change, and go out after it is settled', () async {
         final c = await store.saveLocal(op('op-1', 'goals', uid(1), {'id': uid(1), 'title': 'A'}));

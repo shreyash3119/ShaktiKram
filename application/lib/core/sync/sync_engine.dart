@@ -108,6 +108,8 @@ class SyncEngine {
       // round (kept for retry) is not sent again until the next round.
       // A change refused only because a record it points to was missing gets a fresh replacement once that record
       // is known (never the same operation id again: the server would repeat its first answer).
+      // A record lost from the phone while changes still point at it is rebuilt from its saved history first.
+      await store.rebuildMissingRecords();
       await store.autoRecoverIssues();
       final tried = <String>{};
       while (true) {

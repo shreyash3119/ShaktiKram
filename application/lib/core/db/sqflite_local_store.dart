@@ -835,6 +835,30 @@ class SqfliteLocalStore implements LocalStore {
   }
 
   @override
+  Future<int> rebuildMissingRecords({DateTime? now}) {
+    return _db.transaction((txn) async {
+      var made = 0;
+      for (var round = 0; round < 8; round++) {
+        final all = await _allOps(txn);
+        final rows = await txn.rawQuery('SELECT id FROM records');
+        final held = {for (final r in rows) r['id'] as String};
+        final fresh = orphanRepairs(
+          all,
+          held.contains,
+          newOpId: newUuidV4,
+          now: now ?? DateTime.now(),
+        );
+        if (fresh.isEmpty) break;
+        for (final op in fresh) {
+          await _saveIn(txn, op);
+          made++;
+        }
+      }
+      return made;
+    });
+  }
+
+  @override
   Future<void> discardIssue(
     String opId, {
     String resolution = 'discarded',
@@ -850,6 +874,8 @@ class SqfliteLocalStore implements LocalStore {
       await _resolveChain(txn, opId, resolution, now ?? DateTime.now());
       final id = orig.recordId;
       if (id == null) return;
+      // A later edit that was refused is dropped alone: the earlier, still unsent create of the record stays queued.
+      if (!discardsWholeRecord(orig, all)) return;
       // Changes queued after it for the same record are dropped with it. Their payloads stay as history.
       await txn.update(
         'outbox',
