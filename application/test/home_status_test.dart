@@ -126,7 +126,10 @@ void main() {
   testWidgets('Add water saves a log for today', (tester) async {
     final h = Harness.ready();
     await _open(tester, h);
-    await tester.tap(find.byKey(const Key('quick-add-water')));
+    final tile = find.byKey(const Key('home-tile-water'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('water-500')));
     await tester.pumpAndSettle();

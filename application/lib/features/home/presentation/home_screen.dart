@@ -26,6 +26,14 @@ import '../../training/data/training_providers.dart';
 import '../../training/data/training_repository.dart';
 import '../../training/presentation/training_dialogs.dart';
 import '../../training/presentation/workout_session_screen.dart';
+import '../../training/data/training_metrics.dart' show ExerciseLog;
+import '../../training/data/training_overview_data.dart';
+import '../../training/presentation/training_format.dart' show weekStreak, mondayOf, datePlus;
+import '../../training/presentation/training_screen.dart' show weekDayOutcomes;
+import '../../lifestyle/data/lifestyle_readiness.dart';
+import '../data/quick_note.dart';
+
+part 'home_redesign_part.dart';
 
 const _weekdays = [
   'Monday',
@@ -109,6 +117,8 @@ class _FreshnessNote extends ConsumerWidget {
     final p = context.pal;
     final today = _today();
     final snap = ref.watch(dailyBriefingProvider(today)).snapshot;
+    // Nothing loaded yet (or it could not be): the Insights card already says so, so no raw error line here.
+    if (!snap.hasData) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
@@ -313,8 +323,6 @@ class _TodayCard extends ConsumerWidget {
               const <({WorkoutSession session, bool counted})>[])
         if (f.session.localDate == today) f,
     ];
-    final briefing = ref.watch(dailyBriefingProvider(today)).briefing;
-
     final entry = plan.entry;
     final _DayState state;
     if (active != null) {
@@ -367,7 +375,6 @@ class _TodayCard extends ConsumerWidget {
     final List<Widget> body;
     switch (state) {
       case _DayState.none:
-        final planned = briefing?.plan.plannedExercises;
         title =
             entry?.status == 'rescheduled'
                 ? 'Moved to tomorrow'
@@ -375,8 +382,8 @@ class _TodayCard extends ConsumerWidget {
                     ? (plan.title ?? 'Workout')
                     : 'No workout planned');
         body = [
-          if (planned != null && planned > 0 && plan.hasPlan)
-            _muted(p, '$planned exercises planned'),
+          if (plan.template != null && !plan.isRest)
+            _PlanMeta(templateVersionId: plan.template!.id),
           const SizedBox(height: 4),
           AppButton.primary('Start workout', height: 58, onPressed: start),
           const SizedBox(height: 12),
@@ -508,7 +515,7 @@ class _TodayCard extends ConsumerWidget {
             key: const Key('home-today-title'),
             style: TextStyle(
               color: p.text,
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -815,74 +822,6 @@ class _StatusDialog extends StatelessWidget {
 // Quick tiles and their dialogs
 // ---------------------------------------------------------------------------------------------------------------
 
-class _QuickTiles extends ConsumerWidget {
-  const _QuickTiles();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    Widget tile(Key key, IconData icon, String label, VoidCallback onTap) =>
-        Expanded(
-          child: InkWell(
-            key: key,
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-            child: Column(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: p.card,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: p.divider),
-                  ),
-                  child: Icon(icon, color: p.link, size: 28),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  style: TextStyle(color: p.text, fontSize: 14),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        );
-    return Row(
-      children: [
-        tile(
-          const Key('quick-log-weight'),
-          Icons.monitor_weight_outlined,
-          'Log weight',
-          () => showLogWeight(context),
-        ),
-        tile(
-          const Key('quick-log-meal'),
-          Icons.restaurant,
-          'Log meal',
-          () => context.go(AppRoutes.lifestyle),
-        ),
-        tile(
-          const Key('quick-add-water'),
-          Icons.water_drop_outlined,
-          'Add water',
-          () => showDialog<void>(
-            context: context,
-            builder: (_) => const _AddWaterDialog(),
-          ),
-        ),
-        tile(
-          const Key('quick-history'),
-          Icons.history,
-          'History',
-          () => context.go(AppRoutes.training),
-        ),
-      ],
-    );
-  }
-}
-
 class _AddWaterDialog extends ConsumerWidget {
   const _AddWaterDialog();
 
@@ -910,200 +849,6 @@ class _AddWaterDialog extends ConsumerWidget {
                 },
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-Future<void> showLogWeight(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (_) => const _LogWeightDialog(),
-);
-
-class _LogWeightDialog extends ConsumerStatefulWidget {
-  const _LogWeightDialog();
-
-  @override
-  ConsumerState<_LogWeightDialog> createState() => _LogWeightDialogState();
-}
-
-class _LogWeightDialogState extends ConsumerState<_LogWeightDialog> {
-  String? _text;
-  String? _error;
-
-  Future<void> _save() async {
-    final kg = double.tryParse((_text ?? '').trim().replaceAll(',', '.'));
-    if (kg == null || kg < 20 || kg > 400) {
-      setState(() => _error = 'Enter a weight between 20 and 400 kg.');
-      return;
-    }
-    final messenger = ScaffoldMessenger.of(context);
-    await ref
-        .read(changeWriterProvider)
-        .upsert('body_measurements', weightPayload(kg, DateTime.now()));
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Weight saved on this phone. It will sync when online.'),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    final weights =
-        ref.watch(measurementsProvider('weight')).valueOrNull ??
-        const <BodyMeasurement>[];
-    _text ??= weights.isEmpty ? '' : _kg(weights.first.value);
-    return ModalCard(
-      title: 'Log weight',
-      subtitle: 'Saved with today’s date',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const FieldLabel('kg'),
-          FieldBox(
-            fieldKey: const Key('quick-weight-field'),
-            initial: _text!,
-            keyboard: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: (v) => _text = v,
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              key: const Key('quick-weight-note'),
-              style: TextStyle(color: p.red, fontSize: 15),
-            ),
-          ],
-          const SizedBox(height: 16),
-          AppButton.primary(
-            'Save',
-            key: const Key('quick-weight-save'),
-            height: 56,
-            onPressed: _save,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Readiness and consistency
-// ---------------------------------------------------------------------------------------------------------------
-
-class _ReadinessAndConsistency extends StatelessWidget {
-  const _ReadinessAndConsistency();
-
-  @override
-  Widget build(BuildContext context) {
-    return const IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: _ReadinessTile()),
-          SizedBox(width: 12),
-          Expanded(child: _ConsistencyTile()),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReadinessTile extends ConsumerWidget {
-  const _ReadinessTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final b = ref.watch(dailyBriefingProvider(_today())).briefing;
-    final readiness = b?.readiness;
-    final score = readiness?.wellnessScore;
-    // From the saved check-ins on this phone, so it is right even before the daily briefing has updated.
-    final today = _today();
-    final checkins = ref.watch(recentCheckinsProvider).valueOrNull ?? const <DailyCheckin>[];
-    final checkedInToday = checkins.any((c) => c.localDate == today);
-    return AppCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Readiness',
-            style: TextStyle(
-              color: p.muted,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Center(
-            child: InkWell(
-              key: const Key('readiness-dial'),
-              borderRadius: BorderRadius.circular(80),
-              onTap:
-                  readiness == null
-                      ? null
-                      : () => showDialog<void>(
-                        context: context,
-                        builder: (_) => const _ReadinessDialog(),
-                      ),
-              child: SizedBox(
-                width: 112,
-                height: 112,
-                child: CustomPaint(
-                  painter: _DialPainter(
-                    fraction: score == null ? 0 : (score / 100).clamp(0, 1),
-                    on: p.link,
-                    off: p.divider,
-                  ),
-                  child: Center(
-                    child: Text(
-                      score == null ? '–' : score.toStringAsFixed(0),
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Center(
-            child: Text(
-              readiness == null
-                  ? (checkedInToday ? 'Checked in today' : 'No check-in today')
-                  : _words(readiness.level),
-              key: const Key('readiness-level'),
-              style: TextStyle(color: p.text, fontSize: 15),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          if (readiness != null) ...[
-            const SizedBox(height: 2),
-            Center(
-              child: Text(
-                checkedInToday ? 'Checked in today' : 'Not checked in today',
-                key: const Key('checkin-status'),
-                style: TextStyle(color: p.muted, fontSize: 13),
-              ),
-            ),
-          ],
-          const Spacer(),
-          const SizedBox(height: 8),
-          Center(
-            child: LinkText(
-              checkedInToday ? 'Update check-in ›' : 'Check in ›',
-              onTap: () => context.go(AppRoutes.lifestyle),
-            ),
-          ),
         ],
       ),
     );
@@ -1141,311 +886,6 @@ class _DialPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DialPainter old) =>
       old.fraction != fraction || old.on != on || old.off != off;
-}
-
-class _ReadinessDialog extends ConsumerWidget {
-  const _ReadinessDialog();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final b = ref.watch(dailyBriefingProvider(_today())).briefing;
-    final r = b?.readiness;
-    final deload = b?.deload;
-    return ModalCard(
-      title: 'Readiness',
-      subtitle: r == null ? null : _words(r.level),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (r?.wellnessScore != null)
-            Text(
-              'Wellness score ${r!.wellnessScore!.toStringAsFixed(0)}',
-              style: TextStyle(color: p.muted, fontSize: 15),
-            ),
-          for (final line in r?.reasoning ?? const <String>[]) ...[
-            const SizedBox(height: 8),
-            Text(
-              line,
-              style: TextStyle(color: p.text, fontSize: 15, height: 1.35),
-            ),
-          ],
-          if (deload != null &&
-              deload.level != 'none' &&
-              deload.level != 'unknown') ...[
-            const SizedBox(height: 14),
-            Text(
-              'Deload: ${_words(deload.level)}',
-              style: TextStyle(
-                color: p.text,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            for (final line in deload.reasoning) ...[
-              const SizedBox(height: 6),
-              Text(line, style: TextStyle(color: p.muted, fontSize: 15)),
-            ],
-          ],
-          const SizedBox(height: 12),
-          MutedText(
-            r?.note ?? 'Guidance from your own check-ins, not medical advice.',
-            size: 14,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConsistencyTile extends ConsumerWidget {
-  const _ConsistencyTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final b = ref.watch(dailyBriefingProvider(_today())).briefing;
-    final finished =
-        ref.watch(finishedSessionsProvider).valueOrNull ??
-        const <({WorkoutSession session, bool counted})>[];
-    final d = DateTime.now();
-    final monday = DateTime(d.year, d.month, d.day - (d.weekday - 1));
-    String two(int n) => n.toString().padLeft(2, '0');
-    String iso(DateTime x) => '${x.year}-${two(x.month)}-${two(x.day)}';
-    final counted = {
-      for (final f in finished)
-        if (f.counted) f.session.localDate,
-    };
-    final first = iso(monday);
-    final thisWeek =
-        finished
-            .where(
-              (f) => f.counted && f.session.localDate.compareTo(first) >= 0,
-            )
-            .length;
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    Widget stat(String label, String value) => Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(label, style: TextStyle(color: p.text, fontSize: 15)),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: p.text,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-    return AppCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Consistency',
-            style: TextStyle(
-              color: p.muted,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 1),
-                    child: Builder(
-                      builder: (_) {
-                        final day = DateTime(
-                          monday.year,
-                          monday.month,
-                          monday.day + i,
-                        );
-                        final isToday = iso(day) == iso(d);
-                        final did = counted.contains(iso(day));
-
-                        return Container(
-                          key: Key('week-day-$i'),
-                          height: 32,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: did ? p.greenFill : p.tile,
-                            borderRadius: BorderRadius.circular(9),
-                            border:
-                                isToday
-                                    ? Border.all(color: p.link, width: 2)
-                                    : null,
-                          ),
-                          child: Text(
-                            letters[i],
-                            style: TextStyle(
-                              color:
-                                  did ? p.green : (isToday ? p.text : p.muted),
-                              fontSize: 12,
-                              fontWeight:
-                                  isToday ? FontWeight.w800 : FontWeight.w500,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          stat('This week', '$thisWeek'),
-          stat(
-            'Streak',
-            b?.currentStreak == null ? '–' : '${b!.currentStreak}',
-          ),
-          stat(
-            'Longest',
-            b?.longestStreak == null ? '–' : '${b!.longestStreak}',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Lifestyle today (with the latest weight)
-// ---------------------------------------------------------------------------------------------------------------
-
-class _LifestyleCard extends ConsumerWidget {
-  const _LifestyleCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.pal;
-    final today = _today();
-    final s = ref.watch(daySummaryProvider(today)).valueOrNull;
-    final weights =
-        ref.watch(measurementsProvider('weight')).valueOrNull ??
-        const <BodyMeasurement>[];
-    final fats =
-        ref.watch(measurementsProvider('body_fat')).valueOrNull ??
-        const <BodyMeasurement>[];
-    final w = weights.isEmpty ? null : weights.first;
-    final f = fats.isEmpty ? null : fats.first;
-    Widget tile(String label, String value, Key key) => Expanded(
-      child: InnerTile(
-        key: key,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                label,
-                style: TextStyle(color: p.muted, fontSize: 13),
-              ),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    final meals =
-        '${s?.mealsEaten ?? 0}${(s?.mealsPlanned ?? 0) > 0 ? '/${s!.mealsPlanned}' : ''}';
-    return TitledCard(
-      title: 'Lifestyle today',
-      link: 'Lifestyle',
-      onLink: () => context.go(AppRoutes.lifestyle),
-      children: [
-        Row(
-          children: [
-            tile(
-              'Supplements',
-              '${s?.supplementsTaken ?? 0}',
-              const Key('tile-supplements'),
-            ),
-            const SizedBox(width: 8),
-            tile('Meals', meals, const Key('tile-meals')),
-            const SizedBox(width: 8),
-            tile('Water', '${s?.waterMl ?? 0} ml', const Key('tile-water')),
-            const SizedBox(width: 8),
-            tile(
-              'Steps',
-              s?.steps?.steps == null ? '–' : '${s!.steps!.steps}',
-              const Key('tile-steps'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Divider(height: 1, color: p.divider),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    w == null ? 'Weight' : 'Weight · ${_short(w.localDate)}',
-                    style: TextStyle(color: p.muted, fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: w == null ? '–' : '${_kg(w.value)} kg',
-                          style: TextStyle(
-                            color: p.text,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text:
-                              ' · body fat ${f == null ? '–' : '${_kg(f.value)} %'}',
-                          style: TextStyle(color: p.muted, fontSize: 15),
-                        ),
-                      ],
-                    ),
-                    key: const Key('home-weight'),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 96,
-              child: AppButton(
-                '+ Log',
-                key: const Key('home-weight-log'),
-                height: 52,
-                onPressed: () => showLogWeight(context),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------

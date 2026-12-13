@@ -8,7 +8,7 @@ import '../data/profile.dart';
 String _dateText(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Edit the profile: name, date of birth, height, weight and level. Saving writes a new profile version on the phone;
+/// Edit the profile: name, date of birth, height and level (weight comes from the latest weigh-in). Saving writes a new profile version on the phone;
 /// it syncs when the server is reachable. Nothing is saved when a value is out of range.
 Future<void> showProfileDialog(BuildContext context, Profile? current) {
   return showDialog<void>(context: context, builder: (_) => _ProfileDialog(current));
@@ -26,7 +26,6 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
   late final TextEditingController _name = TextEditingController(text: widget.current?.name ?? '');
   late final TextEditingController _dob = TextEditingController(text: widget.current?.dateOfBirth ?? '');
   late final TextEditingController _height = TextEditingController(text: _num(widget.current?.heightCm));
-  late final TextEditingController _weight = TextEditingController(text: _num(widget.current?.weightKg));
   late String? _level = widget.current?.level;
   String? _error;
   bool _busy = false;
@@ -38,7 +37,6 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
     _name.dispose();
     _dob.dispose();
     _height.dispose();
-    _weight.dispose();
     super.dispose();
   }
 
@@ -57,9 +55,8 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
   Future<void> _save() async {
     double? parse(TextEditingController c) => c.text.trim().isEmpty ? null : double.tryParse(c.text.trim());
     final h = parse(_height);
-    final w = parse(_weight);
-    if ((_height.text.trim().isNotEmpty && h == null) || (_weight.text.trim().isNotEmpty && w == null)) {
-      setState(() => _error = 'Height and weight must be numbers.');
+    if (_height.text.trim().isNotEmpty && h == null) {
+      setState(() => _error = 'Height must be a number.');
       return;
     }
     setState(() {
@@ -73,7 +70,6 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
             name: _name.text,
             dateOfBirth: _dob.text.trim().isEmpty ? null : _dob.text.trim(),
             heightCm: h,
-            weightKg: w,
             level: _level,
           );
       if (mounted) Navigator.of(context).pop();
@@ -121,14 +117,6 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
               keyboardType: numeric,
               inputFormatters: filter,
               decoration: const InputDecoration(labelText: 'Height (cm)'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('profile-weight'),
-              controller: _weight,
-              keyboardType: numeric,
-              inputFormatters: filter,
-              decoration: const InputDecoration(labelText: 'Weight (kg)'),
             ),
             const SizedBox(height: 12),
             Text('Level', style: TextStyle(color: p.muted, fontSize: 14)),

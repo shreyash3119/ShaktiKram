@@ -75,7 +75,7 @@ void main() {
       ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('home-weight-log')));
+    await tester.tap(find.byKey(const Key('quick-log-weight')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('quick-weight-field')), '5');
     await tester.tap(find.byKey(const Key('quick-weight-save')));

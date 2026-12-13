@@ -42,12 +42,14 @@ void main() {
     await _open(tester, h);
 
     expect(find.byKey(const Key('readiness-level')), findsOneWidget);
-    expect(find.text('Moderate'), findsOneWidget);
+    // Readiness is worked out on the phone (presets until a check-in), not taken from the briefing.
+    expect(find.text('Optimal'), findsOneWidget);
 
-    // The reasons are one tap away, in the readiness dialog.
+    // The breakdown is one tap away, in the readiness dialog.
     await tester.tap(find.byKey(const Key('readiness-dial')));
     await tester.pumpAndSettle();
-    expect(find.text('You logged 5.5 hours of sleep.'), findsOneWidget);
+    expect(find.text('Sleep quality'), findsOneWidget);
+    expect(find.text('Not recorded'), findsOneWidget);
     await tester.tap(find.byKey(const Key('dialog-close')));
     await tester.pumpAndSettle();
 
@@ -77,8 +79,9 @@ void main() {
     h.gateway.insightError = const BackendError.unreachable();
     await _open(tester, h);
 
-    expect(find.text('Low'), findsOneWidget);
+    expect(find.byKey(const Key('home-readiness-percent')), findsOneWidget);
     expect(find.textContaining('Offline'), findsWidgets);
+    expect(find.textContaining('Could not load'), findsNothing);
   });
 
   testWidgets('an unfinished session on the phone shows as a notification', (

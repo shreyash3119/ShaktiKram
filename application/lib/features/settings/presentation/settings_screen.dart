@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
+import '../../lifestyle/data/lifestyle_models.dart' show BodyMeasurement;
+import '../../progress/data/progress_providers.dart' show measurementsProvider, progressTabRequestProvider;
 import '../data/profile.dart';
 import 'profile_dialog.dart';
 import 'settings_common.dart';
@@ -55,9 +57,7 @@ class SettingsScreen extends ConsumerWidget {
                   Expanded(
                     child: StatBlock(profile?.heightCm == null ? '–' : '${num(profile?.heightCm)} cm', 'Height', size: 28),
                   ),
-                  Expanded(
-                    child: StatBlock(profile?.weightKg == null ? '–' : '${num(profile?.weightKg)} kg', 'Weight', size: 28),
-                  ),
+                  Expanded(child: _LinkedWeight(profile: profile)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -85,6 +85,51 @@ class SettingsScreen extends ConsumerWidget {
           child: Text('Personal Fitness Manager v1.0.0', style: TextStyle(color: p.muted, fontSize: 15)),
         ),
       ],
+    );
+  }
+}
+
+/// The weight shown in the profile card. It is not typed here: it is the latest weigh-in saved from Home or
+/// Progress > Body, so it always has a date and cannot drift away from the trend. Tapping it opens Progress > Body.
+class _LinkedWeight extends ConsumerWidget {
+  const _LinkedWeight({required this.profile});
+  final Profile? profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final weights = ref.watch(measurementsProvider('weight')).valueOrNull ?? const <BodyMeasurement>[];
+    final w = weights.isEmpty ? null : weights.first;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    String when(BodyMeasurement m) {
+      final d = DateTime.tryParse(m.localDate);
+      return d == null ? m.localDate : '${months[d.month - 1]} ${d.day}';
+    }
+
+    String kg(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+    return InkWell(
+      key: const Key('profile-weight-link'),
+      onTap: () {
+        ref.read(progressTabRequestProvider.notifier).state = 2;
+        context.go(AppRoutes.progress);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            w == null ? 'Not logged' : '${kg(w.value)} kg',
+            key: const Key('profile-weight-value'),
+            style: TextStyle(
+              color: p.text,
+              fontSize: w == null ? 18 : 28,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          Text(w == null ? 'Weight' : 'Weight · ${when(w)}', style: TextStyle(color: p.muted, fontSize: 14)),
+          Text(w == null ? 'Log in Progress ›' : 'View in Progress ›', style: TextStyle(color: p.link, fontSize: 13)),
+        ],
+      ),
     );
   }
 }

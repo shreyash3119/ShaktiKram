@@ -52,6 +52,17 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
   ];
   int _tab = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    // Opened from another screen (Home > History) before this screen existed: take the requested tab once.
+    final want = ref.read(trainingTabRequestProvider);
+    if (want != null) {
+      _tab = want.clamp(0, _tabs.length - 1);
+      Future.microtask(() => ref.read(trainingTabRequestProvider.notifier).state = null);
+    }
+  }
+
   void _goTo(int tab) => setState(() => _tab = tab);
 
   List<Widget> _content(int tab) {
@@ -313,6 +324,17 @@ Map<String, _DayState> _dayStates(
   }
   return out;
 }
+
+/// Which days of a week count as `done` or `missed`, by date (days with neither are left out). The same rule as the
+/// Overview's week strip, shared with Home.
+Map<String, String> weekDayOutcomes(
+  List<ScheduleEntry?> week,
+  List<({WorkoutSession session, bool counted})> finished,
+  String today,
+) => {
+  for (final e in _dayStates(week, finished, today).entries)
+    if (e.value != _DayState.none) e.key: e.value.name,
+};
 
 class _ThisWeek extends ConsumerWidget {
   const _ThisWeek();

@@ -44,6 +44,27 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
     'Activity',
   ];
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened from another screen (Home) before this screen existed: take the request once.
+    final tab = ref.read(lifestyleTabRequestProvider);
+    final focus = ref.read(lifestyleFocusProvider);
+    if (tab != null) _tab = tab.clamp(0, _tabs.length - 1);
+    if (focus != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus(focus);
+      });
+    }
+    if (tab != null || focus != null) {
+      Future.microtask(() {
+        ref.read(lifestyleTabRequestProvider.notifier).state = null;
+        ref.read(lifestyleFocusProvider.notifier).state = null;
+      });
+    }
+  }
+
   bool _expandCheckin = false;
   final _checkinKey = GlobalKey();
   final _mealsKey = GlobalKey();

@@ -562,8 +562,13 @@ class _TelemetryDialog extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Text(notes, key: const Key('telemetry-notes'), style: TextStyle(color: p.muted, fontSize: 14)),
                 ],
-              ] else
+              ] else ...[
                 Text(message, key: const Key('telemetry-message'), style: TextStyle(color: p.muted, fontSize: 14)),
+                if ((day.entry?.notes ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(day.entry!.notes!.trim(), key: const Key('telemetry-notes'), style: TextStyle(color: p.muted, fontSize: 14)),
+                ],
+              ],
               const Divider(height: 24),
               if (avgs.isNotEmpty) row('Avg heart rate', '${avgs.reduce((a, b) => a + b) ~/ avgs.length} bpm'),
               if (maxes.isNotEmpty) row('Max heart rate', '${maxes.reduce((a, b) => a > b ? a : b)} bpm'),

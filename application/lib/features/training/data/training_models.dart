@@ -208,6 +208,7 @@ class ScheduleEntry {
     this.templateVersionId,
     this.status = 'planned',
     this.sessionId,
+    this.notes,
   });
 
   final String id;
@@ -219,6 +220,9 @@ class ScheduleEntry {
   final String status;
   final String? sessionId;
 
+  /// A note written for the day (Home > Quick note) when no workout was logged on it.
+  final String? notes;
+
   factory ScheduleEntry.fromRecord(Map<String, dynamic> r) => ScheduleEntry(
     id: r['id'] as String,
     localDate: (r['local_date'] as String?) ?? '',
@@ -228,6 +232,7 @@ class ScheduleEntry {
     templateVersionId: r['template_version_id'] as String?,
     status: (r['status'] as String?) ?? 'planned',
     sessionId: r['session_id'] as String?,
+    notes: r['notes'] as String?,
   );
 }
 
