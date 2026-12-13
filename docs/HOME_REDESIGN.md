@@ -45,3 +45,14 @@ Health Connect hydration import; the Workout Calendar does not yet show a readin
 Botanical Slate: completed and optimal `#229A5B`, moderate `#C28122`, missed and low `#C94A4A`, unfilled days and the
 dial track `#243242`. Used only on those two cards. Home has three readiness levels, so the rust orange `#C25424` for a
 "sub-optimal" band is not used.
+
+## Settings design fixes
+- Profile card: Age, Height and Weight are equal columns on one top line (12 dp gaps); the weight's date sits under
+  its number ("Weight · Dec 12"); a divider, then a footer row with Level on the left and "View in Progress ›" on the
+  right ("Log in Progress ›" when no weight yet).
+- Data & sync > Server address: collapsed by default (Configure URLs ▾/▴); expanded shows both addresses masked with an
+  eye toggle each, Save, Use built-in; Test connection and Check sign-in sit side by side with ONE status box
+  underneath ("• Data server: Reachable", "• Reports server: ...", "• Sign-in: Valid session"; "No connection check
+  run yet." before any check). The "(checked against ...)" suffix is gone.
+- Copy: the repeated "Fully synced ..." line is removed from the sync card, the Sync check text is one line, and the
+  backup card says "Last: 10 Dec 2026, 16:35 (Manual)".

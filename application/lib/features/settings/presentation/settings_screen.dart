@@ -51,19 +51,32 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 14),
+              // Equal columns on one top line; the weight's date sits under its number like the other labels.
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: StatBlock(age == null ? '–' : '$age', 'Age', size: 28)),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: StatBlock(profile?.heightCm == null ? '–' : '${num(profile?.heightCm)} cm', 'Height', size: 28),
                   ),
-                  Expanded(child: _LinkedWeight(profile: profile)),
+                  const SizedBox(width: 12),
+                  const Expanded(child: _LinkedWeight()),
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                level == null ? 'Tap Edit to add your details.' : 'Level: ${level[0].toUpperCase()}${level.substring(1)}',
-                style: TextStyle(color: p.muted, fontSize: 15),
+              Divider(height: 1, color: p.divider),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      level == null ? 'Tap Edit to add your details.' : 'Level: ${level[0].toUpperCase()}${level.substring(1)}',
+                      style: TextStyle(color: p.muted, fontSize: 15),
+                    ),
+                  ),
+                  const _ProgressLink(),
+                ],
               ),
             ],
           ),
@@ -89,46 +102,67 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+String _lastWeightDate(BodyMeasurement m) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final d = DateTime.tryParse(m.localDate);
+  return d == null ? m.localDate : '${months[d.month - 1]} ${d.day}';
+}
+
+String _kgText(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+BodyMeasurement? _latestWeight(WidgetRef ref) {
+  final weights = ref.watch(measurementsProvider('weight')).valueOrNull ?? const <BodyMeasurement>[];
+  return weights.isEmpty ? null : weights.first;
+}
+
+void _openProgressBody(BuildContext context, WidgetRef ref) {
+  ref.read(progressTabRequestProvider.notifier).state = 2;
+  context.go(AppRoutes.progress);
+}
+
 /// The weight shown in the profile card. It is not typed here: it is the latest weigh-in saved from Home or
-/// Progress > Body, so it always has a date and cannot drift away from the trend. Tapping it opens Progress > Body.
+/// Progress > Body, so it always has a date and cannot drift away from the trend. Same shape as Age and Height.
 class _LinkedWeight extends ConsumerWidget {
-  const _LinkedWeight({required this.profile});
-  final Profile? profile;
+  const _LinkedWeight();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
-    final weights = ref.watch(measurementsProvider('weight')).valueOrNull ?? const <BodyMeasurement>[];
-    final w = weights.isEmpty ? null : weights.first;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    String when(BodyMeasurement m) {
-      final d = DateTime.tryParse(m.localDate);
-      return d == null ? m.localDate : '${months[d.month - 1]} ${d.day}';
-    }
-
-    String kg(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+    final w = _latestWeight(ref);
     return InkWell(
       key: const Key('profile-weight-link'),
-      onTap: () {
-        ref.read(progressTabRequestProvider.notifier).state = 2;
-        context.go(AppRoutes.progress);
-      },
+      onTap: () => _openProgressBody(context, ref),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            w == null ? 'Not logged' : '${kg(w.value)} kg',
+            w == null ? '–' : '${_kgText(w.value)} kg',
             key: const Key('profile-weight-value'),
-            style: TextStyle(
-              color: p.text,
-              fontSize: w == null ? 18 : 28,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: TextStyle(color: p.text, fontSize: 28, fontWeight: FontWeight.w700),
           ),
-          Text(w == null ? 'Weight' : 'Weight · ${when(w)}', style: TextStyle(color: p.muted, fontSize: 14)),
-          Text(w == null ? 'Log in Progress ›' : 'View in Progress ›', style: TextStyle(color: p.link, fontSize: 13)),
+          const SizedBox(height: 2),
+          Text(w == null ? 'Weight' : 'Weight · ${_lastWeightDate(w)}', style: TextStyle(color: p.muted, fontSize: 13)),
         ],
+      ),
+    );
+  }
+}
+
+/// Footer link of the profile card: where the weight is logged and trended.
+class _ProgressLink extends ConsumerWidget {
+  const _ProgressLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    final w = _latestWeight(ref);
+    return InkWell(
+      key: const Key('profile-progress-link'),
+      onTap: () => _openProgressBody(context, ref),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(w == null ? 'Log in Progress ›' : 'View in Progress ›', style: TextStyle(color: p.link, fontSize: 15)),
       ),
     );
   }

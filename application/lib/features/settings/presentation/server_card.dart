@@ -30,6 +30,11 @@ class _ServerCardState extends ConsumerState<ServerCard> {
   bool _signInOk = false;
   bool _busy = false;
 
+  /// The address fields are hidden until asked for, and masked until the eye is tapped.
+  bool _open = false;
+  bool _showData = false;
+  bool _showReport = false;
+
   @override
   void initState() {
     super.initState();
@@ -57,9 +62,9 @@ class _ServerCardState extends ConsumerState<ServerCard> {
     setState(() {
       _busy = false;
       _dataOk = d.ok;
-      _dataResult = d.message;
+      _dataResult = d.ok ? 'Reachable' : d.message;
       _reportOk = r.ok;
-      _reportResult = r.message;
+      _reportResult = r.ok ? 'Reachable' : r.message;
     });
   }
 
@@ -98,8 +103,7 @@ class _ServerCardState extends ConsumerState<ServerCard> {
     setState(() {
       _busy = false;
       _signInOk = ok;
-      _signInResult =
-          '$text (checked against ${Uri.tryParse(ref.read(startedSupabaseUrlProvider))?.host ?? 'the running address'})';
+      _signInResult = ok ? 'Valid session' : text;
     });
   }
 
@@ -132,98 +136,139 @@ class _ServerCardState extends ConsumerState<ServerCard> {
     final current = ref.watch(serverSettingsProvider);
     final started = ref.watch(startedSupabaseUrlProvider);
     final needsRestart = current.supabaseUrl != started;
-    Widget result(String? text, bool ok, Key key) =>
+    Widget line(String label, String? text, bool ok, Key key) =>
         text == null
             ? const SizedBox.shrink()
             : Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
-                text,
+                '• $label: $text',
                 key: key,
                 style: TextStyle(color: ok ? p.link : p.muted, fontSize: 14),
               ),
             );
-    return SettingsCard(
-      title: 'Server address',
-      children: [
-        const Text(
-          'Use the laptop’s Tailscale address to sync from anywhere. The app works fully without a connection.',
-        ),
+    Widget field(Key key, TextEditingController c, String label, bool shown, VoidCallback toggle, Key eye) =>
         TextField(
-          key: const Key('server-data'),
-          controller: _data,
+          key: key,
+          controller: c,
+          obscureText: !shown,
           keyboardType: TextInputType.url,
           autocorrect: false,
-          decoration: const InputDecoration(
-            labelText: 'Data server (Supabase)',
+          enableSuggestions: false,
+          decoration: InputDecoration(
+            labelText: label,
+            suffixIcon: IconButton(
+              key: eye,
+              tooltip: shown ? 'Hide address' : 'Show address',
+              icon: Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+              onPressed: toggle,
+            ),
           ),
-        ),
-        result(_dataResult, _dataOk, const Key('server-data-result')),
-        const SizedBox(height: 10),
-        TextField(
-          key: const Key('server-report'),
-          controller: _report,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Reports server'),
-        ),
-        result(_reportResult, _reportOk, const Key('server-report-result')),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
+        );
+    final anyResult = _dataResult != null || _reportResult != null || _signInResult != null;
+    return SettingsCard(
+      children: [
+        Row(
           children: [
-            OutlinedButton(
-              key: const Key('server-test'),
-              onPressed: _busy ? null : _test,
-              child: const Text('Test connection'),
+            Expanded(
+              child: Text(
+                'Server address',
+                style: TextStyle(color: p.text, fontSize: 21, fontWeight: FontWeight.w800),
+              ),
             ),
-            OutlinedButton(
-              key: const Key('server-check-signin'),
-              onPressed: _busy ? null : _checkSignIn,
-              child: const Text('Check sign-in'),
+            TextButton.icon(
+              key: const Key('server-configure'),
+              onPressed: () => setState(() => _open = !_open),
+              icon: Text('Configure URLs', style: TextStyle(color: p.link)),
+              label: Icon(_open ? Icons.expand_less : Icons.expand_more, color: p.link, size: 20),
             ),
-            FilledButton(
+          ],
+        ),
+        Text('Custom Tailscale endpoints (optional)', style: TextStyle(color: p.muted, fontSize: 14)),
+        const SizedBox(height: 12),
+        if (_open) ...[
+          field(const Key('server-data'), _data, 'Data server (Supabase)', _showData,
+              () => setState(() => _showData = !_showData), const Key('server-data-eye')),
+          const SizedBox(height: 12),
+          field(const Key('server-report'), _report, 'Reports server', _showReport,
+              () => setState(() => _showReport = !_showReport), const Key('server-report-eye')),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
               key: const Key('server-save'),
               onPressed: _busy ? null : _save,
               child: const Text('Save'),
             ),
-            TextButton(
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
               key: const Key('server-builtin'),
               onPressed: _busy ? null : _builtIn,
               child: const Text('Use built-in'),
             ),
-          ],
-        ),
-        if (_signInResult != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _signInResult!,
-              key: const Key('server-signin-result'),
-              style: TextStyle(
-                color: _signInOk ? p.link : p.muted,
-                fontSize: 14,
+          ),
+          if (_saveResult != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                _saveResult!,
+                key: const Key('server-save-result'),
+                style: TextStyle(color: p.muted, fontSize: 14),
               ),
             ),
-          ),
-        if (_saveResult != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _saveResult!,
-              key: const Key('server-save-result'),
-              style: TextStyle(color: p.muted, fontSize: 14),
+          if (needsRestart && _saveResult == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                'Restart the app to use the saved data address.',
+                key: const Key('server-restart'),
+                style: TextStyle(color: p.muted, fontSize: 14),
+              ),
             ),
-          ),
-        if (needsRestart && _saveResult == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Restart the app to use the saved data address.',
-              key: const Key('server-restart'),
-              style: TextStyle(color: p.muted, fontSize: 14),
+          Divider(height: 20, color: p.divider),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('server-test'),
+                onPressed: _busy ? null : _test,
+                child: const Text('Test connection'),
+              ),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('server-check-signin'),
+                onPressed: _busy ? null : _checkSignIn,
+                child: const Text('Check sign-in'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Every check result in one place, as short lines.
+        Container(
+          key: const Key('server-status'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: p.tile,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!anyResult)
+                Text('No connection check run yet.', key: const Key('server-status-empty'), style: TextStyle(color: p.muted, fontSize: 14)),
+              line('Data server', _dataResult, _dataOk, const Key('server-data-result')),
+              line('Reports server', _reportResult, _reportOk, const Key('server-report-result')),
+              line('Sign-in', _signInResult, _signInOk, const Key('server-signin-result')),
+            ],
+          ),
+        ),
       ],
     );
   }

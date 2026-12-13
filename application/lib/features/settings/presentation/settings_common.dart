@@ -241,10 +241,6 @@ class SyncCard extends ConsumerWidget {
         sync.issueCount > 0
             ? '${sync.issueCount} change${sync.issueCount == 1 ? '' : 's'} require${sync.issueCount == 1 ? 's' : ''} your attention.'
             : null;
-    final fullSync =
-        sync.lastFullSyncAt == null
-            ? 'Not fully synced yet'
-            : 'Fully synced ${dateTimeText(sync.lastFullSyncAt!.toLocal())}';
     final (String title, String right, String? problem) = switch (sync.phase) {
       SyncPhase.synced => ('Up to date', lastSync, null),
       SyncPhase.syncing => (
@@ -329,8 +325,6 @@ class SyncCard extends ConsumerWidget {
           if (detailed) ...[
             const SizedBox(height: 14),
             records,
-            const SizedBox(height: 8),
-            Text(fullSync, key: const Key('sync-full'), style: TextStyle(color: p.muted, fontSize: 14)),
           ],
           if (problem != null) ...[
             const SizedBox(height: 12),
@@ -398,7 +392,7 @@ class BackupBanner extends ConsumerWidget {
           Text(
             none
                 ? 'Backups are never made automatically.'
-                : '${last.createdAt.toLocal().toString().substring(0, 16)} · never made automatically',
+                : 'Last: ${_backupStamp(last.createdAt.toLocal())} (Manual)',
             style: TextStyle(color: none ? p.amber : p.muted, fontSize: 16),
           ),
           const SizedBox(height: 14),
@@ -506,3 +500,10 @@ class SignOutAndDanger extends ConsumerWidget {
 
 /// The development-only live sync check, shown in debug builds on the Data & sync page.
 Widget debugSyncCheck() => kDebugMode ? const SyncCheckCard() : const SizedBox.shrink();
+
+/// 10 Dec 2026, 16:35
+String _backupStamp(DateTime d) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.day} ${months[d.month - 1]} ${d.year}, ${two(d.hour)}:${two(d.minute)}';
+}
