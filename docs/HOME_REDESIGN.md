@@ -40,3 +40,8 @@ No migration, no new tables or columns (`notes` already exist on both tables). N
 
 ## Not done
 Health Connect hydration import; the Workout Calendar does not yet show a readiness score per day.
+
+## Colour correction (Readiness and Consistency)
+Botanical Slate: completed and optimal `#229A5B`, moderate `#C28122`, missed and low `#C94A4A`, unfilled days and the
+dial track `#243242`. Used only on those two cards. Home has three readiness levels, so the rust orange `#C25424` for a
+"sub-optimal" band is not used.

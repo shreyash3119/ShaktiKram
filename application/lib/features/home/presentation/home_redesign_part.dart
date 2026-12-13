@@ -42,9 +42,15 @@ String _thousands(int n) {
   return b.toString();
 }
 
+// Botanical Slate: deep, natural status colors for the Readiness and Consistency cards (no neon).
+const Color _kEmerald = Color(0xFF229A5B); // optimal, completed
+const Color _kOchre = Color(0xFFC28122); // moderate, fair
+const Color _kCrimson = Color(0xFFC94A4A); // low, missed
+const Color _kSlate = Color(0xFF243242); // empty or unfilled
+
 /// Optimal 75 to 100, moderate 50 to 74, low under 50.
 (String, Color) _readinessLook(AppPalette p, int percent) =>
-    percent >= 75 ? ('Optimal', p.green) : (percent >= 50 ? ('Moderate', p.amber) : ('Low', p.red));
+    percent >= 75 ? ('Optimal', _kEmerald) : (percent >= 50 ? ('Moderate', _kOchre) : ('Low', _kCrimson));
 
 // ---------------------------------------------------------------------------------------------------------------
 // Today card: target muscles and planned sets
@@ -424,7 +430,7 @@ class _ReadinessTile extends ConsumerWidget {
                 width: 104,
                 height: 104,
                 child: CustomPaint(
-                  painter: _DialPainter(fraction: (r.percent / 100).clamp(0, 1), on: color, off: p.divider),
+                  painter: _DialPainter(fraction: (r.percent / 100).clamp(0, 1), on: color, off: _kSlate),
                   child: Center(
                     child: Text(
                       '${r.percent}%',
@@ -566,9 +572,9 @@ class _ConsistencyTile extends ConsumerWidget {
                         final isToday = date == today;
                         final state = states[date];
                         final (Color fill, Color fg) = switch (state) {
-                          'done' => (p.green, Colors.white),
-                          'missed' => (p.red, Colors.white),
-                          _ => (p.tile, isToday ? p.text : p.muted),
+                          'done' => (_kEmerald, Colors.white),
+                          'missed' => (_kCrimson, Colors.white),
+                          _ => (_kSlate, isToday ? p.text : p.muted),
                         };
                         return Container(
                           key: Key('week-day-$i'),
