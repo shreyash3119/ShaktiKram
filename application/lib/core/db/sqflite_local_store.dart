@@ -819,14 +819,21 @@ class SqfliteLocalStore implements LocalStore {
       var made = 0;
       var all = await _allOps(txn);
       final candidates = all.where(
-        (o) => isActiveIssue(o, all) && issueKind(o) == IssueKind.reference,
+        (o) =>
+            isActiveIssue(o, all) &&
+            (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind),
       );
+      final when = now ?? DateTime.now();
       for (final o in candidates.toList()) {
         all = await _allOps(txn);
         final byId = {for (final x in all) x.opId: x};
         if (!isActiveIssue(o, all)) continue;
-        if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
-        if ((await _missingRefs(txn, o, all)).isNotEmpty) continue;
+        if (issueKind(o) == IssueKind.serverBehind) {
+          if (!serverBehindDue(o, chainDepth(o, byId), when)) continue;
+        } else {
+          if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
+          if ((await _missingRefs(txn, o, all)).isNotEmpty) continue;
+        }
         await _replaceIn(txn, o, now: now);
         made++;
       }

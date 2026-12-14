@@ -567,6 +567,30 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
         expect(await store.autoRecoverIssues(), 0);
         await expectLater(store.resubmitIssue('op-0'), throwsStateError);
       });
+
+      test('a change the server refused for a missing column is retried by itself, later and later, with the same data', () async {
+        const why = 'validation_failed: unknown or protected field(s): missed_policy, always_off_sunday';
+        final v = {'id': uid(1), 'name': 'Apex', 'missed_policy': 'ask', 'always_off_sunday': true};
+        final c = await store.saveLocal(op('op-1', 'split_versions', uid(1), v, action: 'new_version'));
+        await store.saveLocal(op('op-2', 'split_days', uid(2), {'id': uid(2), 'split_version_id': uid(1)}));
+        await store.recordResult(c, const OpResult(opId: 'op-1', result: 'rejected', errorCode: 'validation_failed', message: why));
+        expect(issueKind((await store.issues()).single), IssueKind.serverBehind);
+        expect((await store.heldOps()).map((o) => o.opId), ['op-2']);
+
+        final t0 = DateTime.utc(2026, 12, 14, 12);
+        expect(await store.autoRecoverIssues(now: t0), 1);
+        final retry = (await store.pendingOps()).first;
+        expect(retry.replacesOpId, 'op-1');
+        expect(retry.action, 'new_version');
+        expect(retry.payload, v);
+        expect(await store.heldOps(), isEmpty);
+
+        // Refused again (the server is still not updated): it waits 40 minutes, not for the next sync.
+        await store.recordResult(retry, OpResult(opId: retry.opId, result: 'rejected', errorCode: 'validation_failed', message: why));
+        expect(await store.autoRecoverIssues(now: t0.add(const Duration(minutes: 10))), 0);
+        expect(await store.autoRecoverIssues(now: t0.add(const Duration(minutes: 41))), 1);
+        expect(await store.issueCount(), 0);
+      });
     });
 
     test('the last fully successful sync time is kept separately', () async {

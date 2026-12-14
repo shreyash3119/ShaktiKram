@@ -270,10 +270,28 @@ PendingSplit splitPendingOps(
   );
 }
 
-enum IssueKind { reference, conflict, duplicate, invalid, missing, unknown }
+enum IssueKind { reference, conflict, duplicate, invalid, serverBehind, missing, unknown }
+
+/// The server refused a field because its database does not have that column yet. That is the app being newer than
+/// the server (a migration not applied), not a wrong value: the same change is accepted once the server is updated.
+bool isServerBehind(OutboxOp op) =>
+    op.errorCode == 'validation_failed' && (op.message ?? '').contains('unknown or protected field');
+
+/// How long to wait before the app retries a change refused because the server is behind: 20 minutes, doubling after
+/// each refusal, never more than 12 hours. The wait counts from the refused attempt, so a server that is still not
+/// updated is asked a few times a day, not on every sync.
+Duration serverBehindWait(int refusalsBefore) {
+  final minutes = 20 * (1 << (refusalsBefore > 6 ? 6 : refusalsBefore));
+  return Duration(minutes: minutes > 720 ? 720 : minutes);
+}
+
+/// Whether [op] (an active serverBehind issue) is due for an automatic retry at [now].
+bool serverBehindDue(OutboxOp op, int chainDepth, DateTime now) =>
+    now.difference(op.clientUpdatedAt) >= serverBehindWait(chainDepth);
 
 IssueKind issueKind(OutboxOp op) {
   if (op.state == OpState.conflict) return IssueKind.conflict;
+  if (isServerBehind(op)) return IssueKind.serverBehind;
   switch (op.errorCode) {
     case 'reference_missing':
       return IssueKind.reference;
@@ -304,6 +322,8 @@ String issueExplanation(OutboxOp op) {
       return 'The server already had this record, so this change was not applied.';
     case IssueKind.invalid:
       return 'The server found a value it cannot accept.';
+    case IssueKind.serverBehind:
+      return 'The server has not had a database update this change needs. Nothing is wrong with your data: apply the pending server update and this change is sent again by itself.';
     case IssueKind.missing:
       return 'The record this change is about is not on the server.';
     case IssueKind.unknown:
@@ -325,6 +345,8 @@ List<IssueAction> issueActions(OutboxOp op, {required bool serverCopyKnown}) {
       return [if (serverCopyKnown) IssueAction.resubmit, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
     case IssueKind.invalid:
       return [IssueAction.resubmitEdited, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+    case IssueKind.serverBehind:
+      return [IssueAction.resubmit, IssueAction.discard];
     case IssueKind.missing:
       return [if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
     case IssueKind.unknown:

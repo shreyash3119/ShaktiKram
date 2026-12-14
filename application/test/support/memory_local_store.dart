@@ -433,11 +433,22 @@ class MemoryLocalStore implements LocalStore {
   @override
   Future<int> autoRecoverIssues({DateTime? now}) async {
     var made = 0;
-    for (final o in _outbox.where((o) => isActiveIssue(o, _outbox) && issueKind(o) == IssueKind.reference).toList()) {
+    final when = now ?? DateTime.now();
+    for (final o in _outbox
+        .where(
+          (o) =>
+              isActiveIssue(o, _outbox) &&
+              (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind),
+        )
+        .toList()) {
       if (!isActiveIssue(o, _outbox)) continue;
       final byId = {for (final x in _outbox) x.opId: x};
-      if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
-      if (_missingRefs(o).isNotEmpty) continue;
+      if (issueKind(o) == IssueKind.serverBehind) {
+        if (!serverBehindDue(o, chainDepth(o, byId), when)) continue;
+      } else {
+        if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
+        if (_missingRefs(o).isNotEmpty) continue;
+      }
       await _replace(o, now: now);
       made++;
     }

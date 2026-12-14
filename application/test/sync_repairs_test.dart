@@ -130,6 +130,30 @@ void main() {
     });
   });
 
+  group('server behind', () {
+    OutboxOp refused(String msg, {String code = 'validation_failed'}) =>
+        _op(1, 'split_versions', uid(1), {'id': uid(1)}, state: OpState.rejected, error: code).copyWith(message: msg);
+
+    test('only a refusal for an unknown column counts', () {
+      expect(issueKind(refused('validation_failed: unknown or protected field(s): missed_policy')), IssueKind.serverBehind);
+      expect(issueKind(refused('validation_failed: name must not be blank')), IssueKind.invalid);
+      expect(issueKind(refused('x', code: 'reference_missing')), IssueKind.reference);
+    });
+
+    test('the wait doubles from 20 minutes and stops at 12 hours', () {
+      expect(serverBehindWait(0), const Duration(minutes: 20));
+      expect(serverBehindWait(1), const Duration(minutes: 40));
+      expect(serverBehindWait(5), const Duration(minutes: 640));
+      expect(serverBehindWait(6), const Duration(hours: 12));
+      expect(serverBehindWait(50), const Duration(hours: 12));
+    });
+
+    test('the owner can retry it by hand, and discard it', () {
+      final actions = issueActions(refused('validation_failed: unknown or protected field(s): a'), serverCopyKnown: false);
+      expect(actions, [IssueAction.resubmit, IssueAction.discard]);
+    });
+  });
+
   test('the in-memory store rebuilds nothing when nothing is lost', () async {
     final store = MemoryLocalStore();
     await store.saveLocal(_op(1, 'sessions', uid(1), {'id': uid(1)}).copyWith(state: OpState.pending));
