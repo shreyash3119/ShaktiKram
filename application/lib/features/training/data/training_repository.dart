@@ -1,5 +1,7 @@
 import '../../../core/db/local_store.dart';
 import 'training_metrics.dart';
+import 'exercise_sets.dart';
+import 'exercise_type.dart';
 import 'training_models.dart';
 import 'workout_calendar.dart';
 
@@ -403,12 +405,16 @@ class TrainingRepository {
     var working = 0;
     var reps = 0;
     var volume = 0.0;
+    final types = await _types();
     for (final e in exercises.where((e) => !e.isSkipped)) {
+      final type = types[e.exerciseId] ?? ExerciseType.weighted;
       for (final s in await sets(e.id)) {
         if (!s.isWorking || !s.completed) continue;
         working++;
         reps += s.reps ?? 0;
-        volume += (s.weightKg ?? 0) * (s.reps ?? 0);
+        // Only a real load is volume: weight lifted, or weight added to the body. Bodyweight reps, assistance and time
+        // are other measures and are not turned into kg.
+        volume += loadVolume(s, type);
       }
     }
     int? duration;
@@ -465,10 +471,16 @@ class TrainingRepository {
     );
   }
 
+  /// How each exercise is logged, by exercise id.
+  Future<Map<String, ExerciseType>> _types() async => {
+    for (final e in await exercises()) e.id: e.exerciseType,
+  };
+
   /// Every exercise of every finished workout with its completed working sets: the one read behind personal records
   /// and "Best" on the Exercises tab.
   Future<List<ExerciseLog>> completedLog() async {
     final out = <ExerciseLog>[];
+    final types = await _types();
     for (final s in await sessions()) {
       if (s.status != 'completed') continue;
       for (final e in await sessionExercises(s.id)) {
@@ -485,6 +497,7 @@ class TrainingRepository {
               localDate: s.localDate,
               exerciseId: e.exerciseId,
               sets: sets,
+              type: types[e.exerciseId] ?? ExerciseType.weighted,
             ),
           );
         }
@@ -496,13 +509,14 @@ class TrainingRepository {
   /// Like [completedLog], but with EVERY completed set (warm-ups included), for the Progress charts.
   Future<List<ExerciseLog>> fullLog() async {
     final out = <ExerciseLog>[];
+    final types = await _types();
     for (final s in await sessions()) {
       if (s.status != 'completed') continue;
       for (final e in await sessionExercises(s.id)) {
         if (e.isSkipped) continue;
         final sets = [for (final x in await this.sets(e.id)) if (x.completed) x];
         if (sets.isNotEmpty) {
-          out.add(ExerciseLog(sessionId: s.id, startedAt: s.startedAt, localDate: s.localDate, exerciseId: e.exerciseId, sets: sets));
+          out.add(ExerciseLog(sessionId: s.id, startedAt: s.startedAt, localDate: s.localDate, exerciseId: e.exerciseId, sets: sets, type: types[e.exerciseId] ?? ExerciseType.weighted));
         }
       }
     }

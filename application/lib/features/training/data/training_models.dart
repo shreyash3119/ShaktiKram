@@ -2,6 +2,8 @@
 /// local store holds). Numbers may arrive as numbers or as text, so they are read defensively.
 library;
 
+import 'exercise_type.dart';
+
 double? _double(Object? v) =>
     v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _int(Object? v) =>
@@ -17,11 +19,15 @@ class Exercise {
     this.notes,
     this.isCustom = true,
     this.removedOn,
+    this.exerciseType = ExerciseType.weighted,
   });
 
   final String id;
   final String name;
   final String? category;
+
+  /// How the exercise is logged (weighted, bodyweight, ...). Older exercises have no value and are weighted.
+  final ExerciseType exerciseType;
   final String? equipmentId;
   final String? notes;
   final bool isCustom;
@@ -39,6 +45,7 @@ class Exercise {
     notes: r['notes'] as String?,
     isCustom: r['is_custom'] != false,
     removedOn: r['removed_on'] as String?,
+    exerciseType: ExerciseType.fromWire(r['exercise_type'] as String?),
   );
 }
 
@@ -349,6 +356,7 @@ class LoggedSet {
     this.restSeconds,
     this.notes,
     this.occurredAt,
+    this.durationSeconds,
   });
 
   final String id;
@@ -366,6 +374,9 @@ class LoggedSet {
   final String? notes;
   final DateTime? occurredAt;
 
+  /// Seconds held or timed (duration exercises only).
+  final int? durationSeconds;
+
   bool get isWorking => setType == 'working';
 
   factory LoggedSet.fromRecord(Map<String, dynamic> r) => LoggedSet(
@@ -381,6 +392,7 @@ class LoggedSet {
     restSeconds: _int(r['rest_s']),
     notes: r['notes'] as String?,
     occurredAt: _time(r['occurred_at']),
+    durationSeconds: _int(r['duration_s']),
   );
 }
 

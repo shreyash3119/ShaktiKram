@@ -1,6 +1,7 @@
 import '../../../core/errors/user_facing_error.dart';
 import '../../../core/sync/change_writer.dart';
 import 'missed_shift.dart';
+import 'exercise_type.dart';
 import 'training_models.dart';
 import 'training_repository.dart';
 
@@ -131,6 +132,7 @@ class TrainingManagementService {
     String? notes,
     required List<String> primaryMuscleIds,
     List<String> secondaryMuscleIds = const [],
+    ExerciseType exerciseType = ExerciseType.weighted,
   }) async {
     final clean = await _checkExercise(
       name: name,
@@ -140,6 +142,8 @@ class TrainingManagementService {
     final exercise = PendingChange.upsert('exercises', {
       'name': clean,
       'is_custom': true,
+      // Left out for the default (weighted), so an exercise is sent exactly as before unless it is another type.
+      if (exerciseType != ExerciseType.weighted) 'exercise_type': exerciseType.wire,
       if (category != null) 'category': category,
       if (equipmentId != null) 'equipment_id': equipmentId,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
@@ -151,7 +155,7 @@ class TrainingManagementService {
     return exercise.id;
   }
 
-  /// Changes an exercise's name, category, equipment, notes and muscles. Past workouts keep pointing at it.
+  /// Changes an exercise's name, category, equipment, notes, logging type ([exerciseType], when given) and muscles. Past workouts keep pointing at it.
   Future<void> updateExercise(
     String exerciseId, {
     required String name,
@@ -160,6 +164,7 @@ class TrainingManagementService {
     String? notes,
     required List<String> primaryMuscleIds,
     List<String> secondaryMuscleIds = const [],
+    ExerciseType? exerciseType,
   }) async {
     final clean = await _checkExercise(
       name: name,
@@ -173,6 +178,8 @@ class TrainingManagementService {
         'category': category,
         'equipment_id': equipmentId,
         'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
+        // null = not changed, so editing a name never sends the type.
+        if (exerciseType != null) 'exercise_type': exerciseType.wire,
       }, id: exerciseId),
     ];
     final wanted = {

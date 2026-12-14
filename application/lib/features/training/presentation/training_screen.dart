@@ -1055,7 +1055,7 @@ class _ExerciseLibraryState extends ConsumerState<_ExerciseLibrary> {
                       ),
                     if (bests[e.id] != null)
                       Text(
-                        'Best: ${kgText(bests[e.id]!.weightKg)} kg × ${bests[e.id]!.reps}',
+                        'Best: ${bests[e.id]!.text}',
                         key: Key('best-${e.id}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

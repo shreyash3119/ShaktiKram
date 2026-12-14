@@ -8,6 +8,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../data/exercise_sets.dart';
+import '../data/exercise_type.dart';
 import '../data/training_management_service.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
@@ -828,10 +830,18 @@ class _DraftRow extends ConsumerWidget {
             )
             .valueOrNull;
     final set = previous?.workingSets.firstOrNull;
+    final type =
+        [
+          for (final e
+              in ref.watch(exerciseLibraryProvider).valueOrNull ??
+                  const <Exercise>[])
+            if (e.id == item.exerciseId) e.exerciseType,
+        ].firstOrNull ??
+        ExerciseType.weighted;
     final last =
-        set == null || set.weightKg == null || set.reps == null
+        set == null || (type == ExerciseType.weighted && (set.weightKg == null || set.reps == null))
             ? null
-            : 'last ${kgText(set.weightKg!)} kg × ${set.reps}';
+            : 'last ${setText(set, type)}';
     final sub = [if (item.target != null) item.target!, if (last != null) last].join(' · ');
     return Container(
       decoration: BoxDecoration(

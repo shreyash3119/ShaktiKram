@@ -5,6 +5,7 @@ import 'package:shaktikram/core/sync/change_writer.dart';
 import 'package:shaktikram/core/sync/sync_status.dart';
 import 'package:shaktikram/features/progress/data/progress_repository.dart';
 import 'package:shaktikram/features/progress/data/progress_service.dart';
+import 'package:shaktikram/features/training/data/exercise_type.dart';
 import 'package:shaktikram/features/training/data/training_management_service.dart';
 import 'package:shaktikram/features/training/data/training_models.dart';
 import 'package:shaktikram/features/training/data/training_repository.dart';
@@ -600,6 +601,61 @@ void main() {
         );
       },
     );
+  });
+
+  group('exercise types', () {
+    test('a bodyweight set is saved without a weight, a timed set with a time', () async {
+      final w = await _ready();
+      final pull = await w.training.createExercise(
+        name: 'Pull-up',
+        primaryMuscleIds: [_chest],
+        exerciseType: ExerciseType.bodyweight,
+      );
+      final plank = await w.training.createExercise(
+        name: 'Plank',
+        primaryMuscleIds: [_chest],
+        exerciseType: ExerciseType.duration,
+      );
+      final session = await w.sessions.startSession();
+      final a = await w.sessions.addExercise(session, pull);
+      final b = await w.sessions.addExercise(session, plank);
+      await w.sessions.logSet(a, reps: 10);
+      await w.sessions.logSet(b, durationSeconds: 75);
+
+      final exercises = {
+        for (final r in await w.harness.local.list('exercises')) r['id']: r,
+      };
+      expect(exercises[pull]!['exercise_type'], 'bodyweight');
+      expect(exercises[plank]!['exercise_type'], 'duration');
+      final sets = await w.harness.local.list('sets');
+      final pullSet = sets.firstWhere((r) => r['reps'] == 10);
+      expect(pullSet.containsKey('weight_kg') && pullSet['weight_kg'] != null, isFalse);
+      expect(sets.firstWhere((r) => r['duration_s'] == 75), isNotNull);
+    });
+
+    test('a normal exercise and set are sent exactly as before (no new fields)', () async {
+      final w = await _ready();
+      final bench = await _exercise(w, 'Bench press');
+      final record = (await w.harness.local.list('exercises')).firstWhere((r) => r['id'] == bench);
+      expect(record.containsKey('exercise_type'), isFalse);
+      final session = await w.sessions.startSession();
+      final se = await w.sessions.addExercise(session, bench);
+      await w.sessions.logSet(se, weightKg: 60, reps: 8);
+      final set = (await w.harness.local.list('sets')).single;
+      expect(set.containsKey('duration_s'), isFalse);
+    });
+
+    test('a time outside 0 to 24 hours is refused', () async {
+      final w = await _ready();
+      final plank = await w.training.createExercise(
+        name: 'Plank',
+        primaryMuscleIds: [_chest],
+        exerciseType: ExerciseType.duration,
+      );
+      final session = await w.sessions.startSession();
+      final se = await w.sessions.addExercise(session, plank);
+      expect(() => w.sessions.logSet(se, durationSeconds: 90000), throwsA(isA<ArgumentError>()));
+    });
   });
 
   group('goals, milestones and assessments', () {

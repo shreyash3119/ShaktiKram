@@ -5,6 +5,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../data/exercise_sets.dart';
+import '../data/exercise_type.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import '../data/workout_session_service.dart';
@@ -197,6 +199,12 @@ class _SessionDialog extends ConsumerWidget {
               const <Exercise>[])
         e.id: e.name,
     };
+    final types = {
+      for (final e
+          in ref.watch(exerciseLibraryProvider).valueOrNull ??
+              const <Exercise>[])
+        e.id: e.exerciseType,
+    };
     final session = detail.session;
     final records =
         ref.watch(personalRecordsProvider).valueOrNull?[session.id] ??
@@ -373,6 +381,7 @@ class _SessionDialog extends ConsumerWidget {
               _ExerciseSets(
                 name: names[e.exercise.exerciseId] ?? 'Exercise',
                 detail: e,
+                type: types[e.exercise.exerciseId] ?? ExerciseType.weighted,
                 recordSetIds: records,
               ),
             ],
@@ -403,9 +412,11 @@ class _ExerciseSets extends StatelessWidget {
     required this.name,
     required this.detail,
     required this.recordSetIds,
+    this.type = ExerciseType.weighted,
   });
 
   final String name;
+  final ExerciseType type;
   final dynamic detail;
   final Set<String> recordSetIds;
 
@@ -415,8 +426,7 @@ class _ExerciseSets extends StatelessWidget {
     final working =
         detail.sets.where((s) => s.isWorking && s.completed).toList();
     final warmups = detail.sets.where((s) => !s.isWorking).toList();
-    String one(LoggedSet s) =>
-        '${s.weightKg == null ? '–' : '${kgText(s.weightKg!)} kg'} × ${s.reps ?? '–'}';
+    String one(LoggedSet s) => setText(s, type);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(

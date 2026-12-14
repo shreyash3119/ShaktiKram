@@ -12,6 +12,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/meters.dart';
+import '../data/exercise_sets.dart';
+import '../data/exercise_type.dart';
 import '../data/live_workout.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
@@ -493,23 +495,43 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     _exit();
   }
 
-  Future<void> _editSet(LoggedSet s) async {
+  Future<void> _editSet(LoggedSet s, ExerciseType type) async {
     final result = await showDialog<(String, String)>(
       context: context,
       builder:
           (_) => _EditSetDialog(
+            type: type,
             kg: s.weightKg == null ? '' : _kgText(s.weightKg!),
-            reps: s.reps == null ? '' : '${s.reps}',
+            // For a timed exercise the second field holds the time.
+            reps:
+                type.usesDuration
+                    ? (s.durationSeconds == null ? '' : durationText(s.durationSeconds!))
+                    : (s.reps == null ? '' : '${s.reps}'),
           ),
     );
     if (result == null || !mounted) return;
-    final kg = double.tryParse(result.$1.trim().replaceAll(',', '.'));
-    final reps = int.tryParse(result.$2.trim());
-    if (kg == null || reps == null) {
-      _toast('Enter weight and reps.');
+    final kgText = result.$1.trim().replaceAll(',', '.');
+    final kg = double.tryParse(kgText);
+    final seconds = type.usesDuration ? parseDuration(result.$2) : null;
+    final reps = type.usesDuration ? null : int.tryParse(result.$2.trim());
+    final problem = setProblem(
+      type,
+      weightKg: type.loadRequired ? kg : null,
+      reps: type.usesReps ? reps : 1,
+      durationSeconds: seconds,
+    );
+    if (problem != null || (kgText.isNotEmpty && kg == null && type.usesLoad)) {
+      _toast(problem ?? 'Enter the weight as a number.');
       return;
     }
-    await _run(() => _service.editSet(s.id, weightKg: kg, reps: reps));
+    await _run(
+      () => _service.editSet(
+        s.id,
+        weightKg: type.usesLoad ? kg : null,
+        reps: reps,
+        durationSeconds: seconds,
+      ),
+    );
   }
 
   Future<void> _leave(SessionDetail detail) async {
@@ -656,14 +678,24 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
   Future<void> _confirmSet(
     SessionExerciseDetail current, {
     required int restSeconds,
+    required ExerciseType type,
     String? prefillKg,
   }) async {
-    final kg = double.tryParse(
-      (_kg ?? prefillKg ?? '').trim().replaceAll(',', '.'),
+    // Only the fields this type uses are read: a bodyweight set sends no weight, a timed set sends a time instead of reps.
+    final kg =
+        type.usesLoad
+            ? double.tryParse((_kg ?? prefillKg ?? '').trim().replaceAll(',', '.'))
+            : null;
+    final seconds = type.usesDuration ? parseDuration(_reps) : null;
+    final reps = type.usesReps ? int.tryParse(_reps.trim()) : null;
+    final problem = setProblem(
+      type,
+      weightKg: kg,
+      reps: reps,
+      durationSeconds: seconds,
     );
-    final reps = int.tryParse(_reps.trim());
-    if (kg == null || reps == null) {
-      _toast('Enter weight and reps first.');
+    if (problem != null) {
+      _toast(problem);
       return;
     }
     // A second tap while this set is still being saved is ignored, so a quick double tap cannot log it twice.
@@ -675,6 +707,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
         current.exercise.id,
         weightKg: kg,
         reps: reps,
+        durationSeconds: seconds,
         setType: _warmup ? 'warmup' : 'working',
         rir: _warmup ? null : _rir,
         rpe: _warmup ? null : _rpe,
@@ -690,7 +723,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
       if (!mounted) return;
       setState(() {
         _beginRest(restSeconds);
-        _kg = _kgText(kg);
+        _kg = kg == null ? null : _kgText(kg);
         _reps = '';
         _setKey = 'after-${DateTime.now().microsecondsSinceEpoch}';
         _refocusReps = keyboardOpen;
@@ -701,7 +734,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
             _liveSessionId!,
             restEndAt: _restEnd,
             restTotalSeconds: _restTotal,
-            kg: _kgText(kg),
+            kg: kg == null ? null : _kgText(kg),
             warmup: _warmup,
           ),
         );
@@ -869,6 +902,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
   Widget _finishedView(String sessionId) {
     final detail = ref.watch(sessionDetailProvider(sessionId)).valueOrNull;
     final names = _exerciseNames();
+    final types = _exerciseTypes();
     final s = detail?.summary;
     return PopScope(
       canPop: true,
@@ -943,7 +977,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
                           subtitle:
                               e.exercise.isSkipped
                                   ? 'Skipped${e.exercise.skipReason == null ? '' : ' · ${e.exercise.skipReason}'}'
-                                  : _setsLine(e.sets),
+                                  : _setsLine(e.sets, types[e.exercise.exerciseId] ?? ExerciseType.weighted),
                         ),
                     ]),
                   ],
@@ -968,7 +1002,13 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
       e.id: e.name,
   };
 
-  static String _setsLine(List<LoggedSet> sets) {
+  Map<String, ExerciseType> _exerciseTypes() => {
+    for (final e
+        in ref.watch(exerciseLibraryProvider).valueOrNull ?? const <Exercise>[])
+      e.id: e.exerciseType,
+  };
+
+  static String _setsLine(List<LoggedSet> sets, ExerciseType type) {
     final working = [
       for (final s in sets)
         if (s.isWorking) s,
@@ -977,10 +1017,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
       return sets.isEmpty ? 'No sets logged' : '${sets.length} warm-up sets';
     }
     return working
-        .map(
-          (s) =>
-              '${s.weightKg == null ? '–' : _kgText(s.weightKg!)}×${s.reps ?? '–'}',
-        )
+        .map((s) => setShort(s, type))
         .join(' · ');
   }
 
@@ -1210,6 +1247,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
         (prescription?['rest_s'] as num?)?.toInt() ??
         ref.watch(appPrefsProvider).restSeconds;
     final prevWorking = previous?.workingSets ?? const <LoggedSet>[];
+    final type = info?.exerciseType ?? ExerciseType.weighted;
 
     final working = [
       for (final s in current.sets)
@@ -1225,7 +1263,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
             ? prevWorking[nextNumber - 1]
             : null;
     final prefillKg =
-        prevForNext?.weightKg == null ? null : _kgText(prevForNext!.weightKg!);
+        !type.usesLoad || prevForNext?.weightKg == null
+            ? null
+            : _kgText(prevForNext!.weightKg!);
     final draftKey = ValueKey(
       'draft-${ex.id}-${current.sets.length}-$_setKey-$_warmup',
     );
@@ -1244,10 +1284,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
                     ? 'Working set ${s.setNumber}'
                     : 'Warm-up ${s.setNumber}',
             number: s.isWorking ? '${s.setNumber}' : 'W',
-            text:
-                '${s.weightKg == null ? '–' : _kgText(s.weightKg!)} kg × ${s.reps ?? '–'}${s.rir == null ? '' : ' · RIR ${s.rir}'}',
+            text: '${setText(s, type)}${s.rir == null ? '' : ' · RIR ${s.rir}'}',
             onRemove: _busy ? null : () => _run(() => _service.deleteSet(s.id)),
-            onEdit: _historical && !_busy ? () => _editSet(s) : null,
+            onEdit: _historical && !_busy ? () => _editSet(s, type) : null,
           ),
         ),
     ];
@@ -1300,7 +1339,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
               previous:
                   prevForNext == null
                       ? 'No previous data'
-                      : 'Previous ${prevForNext.weightKg == null ? '–' : _kgText(prevForNext.weightKg!)} × ${prevForNext.reps ?? '–'}',
+                      : 'Previous ${setText(prevForNext, type)}',
+              type: type,
               kg: _kg ?? prefillKg ?? '',
               reps: _reps,
               autofocusReps: _refocusReps,
@@ -1318,6 +1358,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
                       : () => _confirmSet(
                         current,
                         restSeconds: restSeconds,
+                        type: type,
                         prefillKg: prefillKg,
                       ),
             ),
@@ -1641,8 +1682,9 @@ class _DoneSetRow extends StatelessWidget {
 
 /// Weight and reps of one logged set, for correcting it.
 class _EditSetDialog extends StatefulWidget {
-  const _EditSetDialog({required this.kg, required this.reps});
+  const _EditSetDialog({required this.type, required this.kg, required this.reps});
 
+  final ExerciseType type;
   final String kg;
   final String reps;
 
@@ -1679,24 +1721,29 @@ class _EditSetDialogState extends State<_EditSetDialog> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(
-                  child: FieldBox(
-                    fieldKey: const Key('edit-kg-field'),
-                    initial: _kg,
-                    hint: 'kg',
-                    keyboard: const TextInputType.numberWithOptions(
-                      decimal: true,
+                if (widget.type.usesLoad) ...[
+                  Expanded(
+                    child: FieldBox(
+                      fieldKey: const Key('edit-kg-field'),
+                      initial: _kg,
+                      hint: widget.type.loadHint,
+                      keyboard: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (v) => _kg = v,
                     ),
-                    onChanged: (v) => _kg = v,
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: FieldBox(
                     fieldKey: const Key('edit-reps-field'),
                     initial: _reps,
-                    hint: 'reps',
-                    keyboard: TextInputType.number,
+                    hint: widget.type.usesDuration ? 'time, like 1:30' : 'reps',
+                    keyboard:
+                        widget.type.usesDuration
+                            ? TextInputType.datetime
+                            : TextInputType.number,
                     onChanged: (v) => _reps = v,
                   ),
                 ),
@@ -1736,6 +1783,7 @@ class _DraftRow extends StatelessWidget {
     required this.previous,
     required this.kg,
     required this.reps,
+    this.type = ExerciseType.weighted,
     this.autofocusReps = false,
     required this.onKg,
     required this.onReps,
@@ -1747,6 +1795,7 @@ class _DraftRow extends StatelessWidget {
   final String previous;
   final String kg;
   final String reps;
+  final ExerciseType type;
   final bool autofocusReps;
   final ValueChanged<String> onKg;
   final ValueChanged<String> onReps;
@@ -1809,25 +1858,30 @@ class _DraftRow extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: FieldBox(
-                  fieldKey: const Key('kg-field'),
-                  initial: kg,
-                  hint: 'kg',
-                  keyboard: const TextInputType.numberWithOptions(
-                    decimal: true,
+              if (type.usesLoad) ...[
+                Expanded(
+                  child: FieldBox(
+                    fieldKey: const Key('kg-field'),
+                    initial: kg,
+                    hint: type.loadHint,
+                    keyboard: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: onKg,
                   ),
-                  onChanged: onKg,
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: FieldBox(
-                  fieldKey: const Key('reps-field'),
+                  fieldKey: Key(type.usesDuration ? 'duration-field' : 'reps-field'),
                   autofocus: autofocusReps,
                   initial: reps,
-                  hint: 'reps',
-                  keyboard: TextInputType.number,
+                  hint: type.usesDuration ? 'time, like 1:30' : 'reps',
+                  keyboard:
+                      type.usesDuration
+                          ? TextInputType.datetime
+                          : TextInputType.number,
                   onChanged: onReps,
                 ),
               ),

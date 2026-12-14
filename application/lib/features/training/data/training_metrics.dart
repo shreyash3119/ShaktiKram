@@ -1,3 +1,5 @@
+import 'exercise_sets.dart';
+import 'exercise_type.dart';
 import 'training_models.dart';
 
 /// Estimated one-rep max (Epley): weight x (1 + reps / 30). The same formula the Progress charts use.
@@ -11,8 +13,11 @@ class ExerciseLog {
     required this.localDate,
     required this.exerciseId,
     required this.sets,
+    this.type = ExerciseType.weighted,
   });
 
+  /// How the exercise is logged; it decides what counts as a set and what a record is. Older exercises are weighted.
+  final ExerciseType type;
   final String sessionId;
   final DateTime startedAt;
   final String localDate;
@@ -20,39 +25,42 @@ class ExerciseLog {
   final List<LoggedSet> sets;
 }
 
-/// The best completed working set: the highest estimated 1RM, then the heavier weight.
+/// The best completed working set of an exercise by its own measure: the highest estimated 1RM (then the heavier weight)
+/// for weighted exercises, the most reps for bodyweight, the least assistance for assisted, the longest time for duration.
 class BestSet {
-  const BestSet(this.weightKg, this.reps, this.setId);
+  const BestSet(this.weightKg, this.reps, this.setId, {this.type = ExerciseType.weighted, this.set});
   final double weightKg;
   final int reps;
   final String setId;
+  final ExerciseType type;
+  final LoggedSet? set;
+
+  /// For example `100 kg × 5`, `12 reps`, `1:30`.
+  String get text => set == null ? '${weightKg == weightKg.roundToDouble() ? weightKg.toStringAsFixed(0) : weightKg} kg × $reps' : setText(set!, type);
 }
 
-bool _counts(LoggedSet s) =>
-    s.isWorking && s.completed && (s.weightKg ?? 0) > 0 && (s.reps ?? 0) > 0;
+bool _counts(LoggedSet s, ExerciseType t) => s.isWorking && setCounts(s, t);
 
 /// The best set of each exercise over everything in [logs].
 Map<String, BestSet> bestSets(Iterable<ExerciseLog> logs) {
   final out = <String, BestSet>{};
+  final scores = <String, double>{};
   for (final log in logs) {
-    for (final s in log.sets.where(_counts)) {
-      final best = out[log.exerciseId];
-      if (best == null || _better(s.weightKg!, s.reps!, best)) {
-        out[log.exerciseId] = BestSet(s.weightKg!, s.reps!, s.id);
+    for (final s in log.sets.where((s) => _counts(s, log.type))) {
+      final v = setScore(s, log.type)!;
+      final id = log.exerciseId;
+      final best = out[id];
+      final better = best == null || v > scores[id]! + 1e-9 || ((v - scores[id]!).abs() <= 1e-9 && (s.weightKg ?? 0) > best.weightKg);
+      if (better) {
+        scores[id] = v;
+        out[id] = BestSet(s.weightKg ?? 0, s.reps ?? 0, s.id, type: log.type, set: s);
       }
     }
   }
   return out;
 }
 
-bool _better(double w, int r, BestSet best) {
-  final a = e1rm(w, r);
-  final b = e1rm(best.weightKg, best.reps);
-  if ((a - b).abs() > 1e-9) return a > b;
-  return w > best.weightKg;
-}
-
-/// Personal records: for every exercise, a working set whose estimated 1RM beats every working set done before it,
+/// Personal records: for every exercise, a working set whose measure (estimated 1RM, reps, least assistance or time, by exercise type) beats every working set done before it,
 /// oldest first, so the first time an exercise is ever logged is not a record. Only the best such set of an exercise in
 /// one workout is marked, so a workout shows one record per exercise at most.
 /// Returns the ids of the record sets, by workout.
@@ -65,8 +73,8 @@ Map<String, Set<String>> personalRecordSets(Iterable<ExerciseLog> logs) {
     final before = running[log.exerciseId];
     LoggedSet? top;
     var topValue = 0.0;
-    for (final s in log.sets.where(_counts)) {
-      final v = e1rm(s.weightKg!, s.reps!);
+    for (final s in log.sets.where((s) => _counts(s, log.type))) {
+      final v = setScore(s, log.type)!;
       if (v > topValue + 1e-9) {
         top = s;
         topValue = v;

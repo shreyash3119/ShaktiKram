@@ -7,6 +7,7 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../progress/data/progress_models.dart';
 import '../../progress/data/progress_providers.dart';
+import '../data/exercise_type.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart' hide personalRecordsProvider;
 import 'equipment_groups.dart';
@@ -140,6 +141,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
   late String _notes = widget.exercise?.notes ?? '';
   late String? _category = widget.exercise?.category;
   late String? _equipment = widget.exercise?.equipmentId;
+  late ExerciseType _type = widget.exercise?.exerciseType ?? ExerciseType.weighted;
   final Set<String> _primary = {};
   final Set<String> _secondary = {};
   String? _error;
@@ -163,6 +165,31 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
     }
   }
 
+  /// How the sets of this exercise are logged. Chips rather than tabs: there are five and the labels are long.
+  Widget _typePicker(Widget title) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final t in ExerciseType.values)
+              ChoiceChip(
+                label: Text(t.label),
+                selected: _type == t,
+                onSelected: (_) => setState(() => _type = t),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(_type.help, style: TextStyle(color: p.muted, fontSize: 12, height: 1.35)),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     setState(() {
       _busy = true;
@@ -179,6 +206,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           notes: _notes,
           primaryMuscleIds: _primary.toList(),
           secondaryMuscleIds: _secondary.toList(),
+          exerciseType: _type,
         );
       } else {
         await service.updateExercise(
@@ -189,6 +217,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           notes: _notes,
           primaryMuscleIds: _primary.toList(),
           secondaryMuscleIds: _secondary.toList(),
+          // Only sent when it was changed, so renaming never touches the type.
+          exerciseType: _type == (e.exerciseType) ? null : _type,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -341,6 +371,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                 ),
           ),
           const SizedBox(height: 20),
+          _typePicker(heading('How it is logged')),
+          const SizedBox(height: 20),
           Text(
             'Target muscles',
             style: TextStyle(
@@ -423,6 +455,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                         i == 0 ? null : (i == 1 ? 'compound' : 'isolation'),
               ),
         ),
+        const SizedBox(height: 16),
+        _typePicker(heading('How it is logged')),
         const SizedBox(height: 18),
         EditorPanel(
           color: p.card,
@@ -635,12 +669,29 @@ class _ExerciseDetailPage extends ConsumerWidget {
       return top;
     }
 
+    final type = exercise.exerciseType;
     final heaviest = best('max_weight');
-    final e1rm = best('est_1rm');
+    final e1rm = type.hasE1rm ? best('est_1rm') : null;
+    // The other types have their own record kinds, written by the server (see docs/P4_EXERCISE_TYPES.md). Until it
+    // has processed such a workout there is nothing to show, which reads as a dash.
+    final typedBest = switch (type) {
+      ExerciseType.bodyweight => best('max_reps'),
+      ExerciseType.duration => best('max_duration_s'),
+      ExerciseType.weightedBodyweight => best('max_added_weight'),
+      _ => null,
+    };
     final bestSet =
-        heaviest == null
+        type == ExerciseType.weighted
+            ? (heaviest == null
+                ? '—'
+                : '${_kg(heaviest.weightKg ?? heaviest.value)} kg${heaviest.reps == null ? '' : ' × ${heaviest.reps}'}')
+            : typedBest == null
             ? '—'
-            : '${_kg(heaviest.weightKg ?? heaviest.value)} kg${heaviest.reps == null ? '' : ' × ${heaviest.reps}'}';
+            : switch (type) {
+              ExerciseType.bodyweight => '${typedBest.value.round()} reps',
+              ExerciseType.duration => durationText(typedBest.value.round()),
+              _ => '+${_kg(typedBest.value)} kg',
+            };
     final category =
         exercise.category == null
             ? null
@@ -762,12 +813,14 @@ class _ExerciseDetailPage extends ConsumerWidget {
                   Row(
                     children: [
                       statTile('Best set', bestSet, const Key('stat-best-set')),
-                      const SizedBox(width: 12),
-                      statTile(
-                        'Est. 1RM',
-                        e1rm == null ? '—' : '${_kg(e1rm.value)} kg',
-                        const Key('stat-e1rm'),
-                      ),
+                      if (type.hasE1rm) ...[
+                        const SizedBox(width: 12),
+                        statTile(
+                          'Est. 1RM',
+                          e1rm == null ? '—' : '${_kg(e1rm.value)} kg',
+                          const Key('stat-e1rm'),
+                        ),
+                      ],
                     ],
                   ),
                   if (notes.isNotEmpty) ...[

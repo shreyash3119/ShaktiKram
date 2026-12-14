@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../training/data/exercise_sets.dart';
+import '../../training/data/exercise_type.dart';
 import '../../training/data/training_metrics.dart';
 import '../../training/data/training_models.dart';
 
@@ -107,7 +109,12 @@ List<ClassifiedSet> classifySets(List<LoggedSet> sets, double viewBest) {
 List<StrengthSession> strengthSessions(Iterable<ExerciseLog> logs, {String? from, String? to}) {
   final inView = [
     for (final l in logs)
-      if ((from == null || l.localDate.compareTo(from) >= 0) && (to == null || l.localDate.compareTo(to) <= 0)) l,
+      // The 1RM estimate only means something where a real load is lifted. Bodyweight, assisted and timed exercises are
+      // measured by reps or time (see repSessions), and are never dragged into the strength figures as 0 kg.
+      if (l.type.hasE1rm &&
+          (from == null || l.localDate.compareTo(from) >= 0) &&
+          (to == null || l.localDate.compareTo(to) <= 0))
+        l,
   ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
   var viewBest = 0.0;
   for (final l in inView) {
@@ -135,6 +142,128 @@ List<StrengthSession> strengthSessions(Iterable<ExerciseLog> logs, {String? from
     );
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------- reps and time
+
+/// One exercise in one finished workout measured by reps, assistance or time: the figures for bodyweight, weighted
+/// bodyweight, assisted and timed exercises, which have no e1RM from 0 kg. Units are never mixed: reps stay reps, time
+/// stays seconds, assistance and added weight stay kg and are kept apart.
+class RepSession {
+  const RepSession({
+    required this.sessionId,
+    required this.localDate,
+    required this.exerciseId,
+    required this.type,
+    required this.sets,
+    required this.totalReps,
+    required this.bestReps,
+    this.bestDurationSeconds,
+    this.totalDurationSeconds = 0,
+    this.leastAssistKg,
+    this.mostAddedKg,
+  });
+
+  final String sessionId;
+  final String localDate;
+  final String exerciseId;
+  final ExerciseType type;
+
+  /// Completed sets that carry the measure.
+  final int sets;
+  final int totalReps;
+
+  /// The most reps in one set.
+  final int bestReps;
+  final int? bestDurationSeconds;
+  final int totalDurationSeconds;
+
+  /// Assisted: the smallest assistance used in the workout (null when none was recorded).
+  final double? leastAssistKg;
+
+  /// Weighted bodyweight: the most weight added (null when none was).
+  final double? mostAddedKg;
+
+  /// The one number the trend follows: best reps in a set, or the longest time for a timed exercise.
+  double get headline => type == ExerciseType.duration ? (bestDurationSeconds ?? 0).toDouble() : bestReps.toDouble();
+}
+
+/// The workouts of one exercise that is measured by reps or time, oldest first, limited by [from] / [to] (`YYYY-MM-DD`).
+/// Weighted exercises have no entry here (they are in [strengthSessions]); a weighted bodyweight exercise has both.
+List<RepSession> repSessions(Iterable<ExerciseLog> logs, {String? from, String? to}) {
+  final out = <RepSession>[];
+  final inView = [
+    for (final l in logs)
+      if (l.type != ExerciseType.weighted &&
+          (from == null || l.localDate.compareTo(from) >= 0) &&
+          (to == null || l.localDate.compareTo(to) <= 0))
+        l,
+  ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  for (final l in inView) {
+    final counted = [for (final s in l.sets) if (s.isWorking && setCounts(s, l.type)) s];
+    if (counted.isEmpty) continue;
+    final reps = [for (final s in counted) s.reps ?? 0];
+    final times = [for (final s in counted) s.durationSeconds ?? 0];
+    final assists = [for (final s in counted) if (s.weightKg != null) s.weightKg!];
+    final added = [for (final s in counted) if ((s.weightKg ?? 0) > 0) s.weightKg!];
+    out.add(
+      RepSession(
+        sessionId: l.sessionId,
+        localDate: l.localDate,
+        exerciseId: l.exerciseId,
+        type: l.type,
+        sets: counted.length,
+        totalReps: reps.fold(0, (a, b) => a + b),
+        bestReps: reps.fold(0, math.max),
+        bestDurationSeconds: l.type == ExerciseType.duration ? times.fold<int>(0, math.max) : null,
+        totalDurationSeconds: times.fold(0, (a, b) => a + b),
+        leastAssistKg: l.type == ExerciseType.assisted && assists.isNotEmpty ? assists.reduce(math.min) : null,
+        mostAddedKg: l.type == ExerciseType.weightedBodyweight && added.isNotEmpty ? added.reduce(math.max) : null,
+      ),
+    );
+  }
+  return out;
+}
+
+/// How a reps-, assistance- or time-measured exercise changed between the first and the last sessions in view.
+class RepChange {
+  const RepChange(this.exerciseId, this.type, this.start, this.end, this.sessions, {required this.byAssistance});
+  final String exerciseId;
+  final ExerciseType type;
+  final double start;
+  final double end;
+  final int sessions;
+
+  /// The change is measured on assistance (less is better) rather than on reps or time.
+  final bool byAssistance;
+
+  /// Percent improvement; positive is better for every type (for assistance it is the reduction).
+  double get pct {
+    if (start <= 0) return 0;
+    return (byAssistance ? start - end : end - start) / start * 100;
+  }
+
+  LiftStatus get status => liftStatus(pct);
+}
+
+/// Compares the average of the last 2 sessions with the first 2 (the first and the last when there are 2 or 3).
+/// Assisted exercises are compared on assistance when every session recorded it (a falling assistance is progress),
+/// otherwise on reps. Fewer than 2 sessions: null.
+RepChange? repChange(String exerciseId, List<RepSession> sessions) {
+  if (sessions.length < 2) return null;
+  final type = sessions.first.type;
+  final n = sessions.length >= 4 ? 2 : 1;
+  final byAssist = type == ExerciseType.assisted && sessions.every((s) => s.leastAssistKg != null && s.leastAssistKg! > 0);
+  double value(RepSession s) => byAssist ? s.leastAssistKg! : s.headline;
+  double avg(Iterable<RepSession> l) => l.map(value).reduce((a, b) => a + b) / l.length;
+  return RepChange(
+    exerciseId,
+    type,
+    avg(sessions.take(n)),
+    avg(sessions.skip(sessions.length - n)),
+    sessions.length,
+    byAssistance: byAssist,
+  );
 }
 
 // ------------------------------------------------------------------------------------------------- strength change
@@ -247,7 +376,7 @@ Map<String, GroupSets> groupSets(
     final roles = rolesByExercise[l.exerciseId];
     if (roles == null) continue;
     final week = (DateTime.parse(l.localDate).difference(DateTime.parse(start)).inDays ~/ 7).clamp(0, 3);
-    final n = l.sets.where((s) => s.isWorking && _valid(s)).length;
+    final n = l.sets.where((s) => s.isWorking && setCounts(s, l.type)).length;
     if (n == 0) continue;
     for (final g in roles.primary) {
       direct[g] = (direct[g] ?? 0) + n;
@@ -283,7 +412,8 @@ List<({String weekStart, List<double> share})> repZoneWeeks(Iterable<ExerciseLog
   for (final l in logs) {
     final d = DateTime.parse(l.localDate);
     final monday = datePlusDays(l.localDate, -(d.weekday - 1));
-    for (final s in l.sets.where((s) => s.isWorking && _valid(s))) {
+    if (!l.type.usesReps) continue;
+    for (final s in l.sets.where((s) => s.isWorking && setCounts(s, l.type))) {
       (counts[monday] ??= [0, 0, 0, 0])[repZone(s.reps!)]++;
     }
   }

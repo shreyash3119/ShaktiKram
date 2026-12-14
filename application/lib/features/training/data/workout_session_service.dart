@@ -259,6 +259,7 @@ class WorkoutSessionService {
     String sessionExerciseId, {
     double? weightKg,
     int? reps,
+    int? durationSeconds,
     String setType = 'working',
     bool completed = true,
     int? rir,
@@ -270,6 +271,7 @@ class WorkoutSessionService {
       setType: setType,
       weightKg: weightKg,
       reps: reps,
+      durationSeconds: durationSeconds,
       rir: rir,
       rpe: rpe,
       restSeconds: restSeconds,
@@ -289,6 +291,8 @@ class WorkoutSessionService {
       'completed': completed,
       if (weightKg != null) 'weight_kg': weightKg,
       if (reps != null) 'reps': reps,
+      // Only timed exercises carry a duration, so a normal set is sent exactly as before.
+      if (durationSeconds != null) 'duration_s': durationSeconds,
       if (rir != null) 'rir': rir,
       if (rpe != null) 'rpe': rpe,
       if (restSeconds != null) 'rest_s': restSeconds,
@@ -303,6 +307,7 @@ class WorkoutSessionService {
     String setId, {
     double? weightKg,
     int? reps,
+    int? durationSeconds,
     bool? completed,
     int? rir,
     double? rpe,
@@ -312,6 +317,7 @@ class WorkoutSessionService {
     _checkSetValues(
       weightKg: weightKg,
       reps: reps,
+      durationSeconds: durationSeconds,
       rir: rir,
       rpe: rpe,
       restSeconds: restSeconds,
@@ -319,6 +325,7 @@ class WorkoutSessionService {
     final changes = <String, dynamic>{
       if (weightKg != null) 'weight_kg': weightKg,
       if (reps != null) 'reps': reps,
+      if (durationSeconds != null) 'duration_s': durationSeconds,
       if (completed != null) 'completed': completed,
       if (rir != null) 'rir': rir,
       if (rpe != null) 'rpe': rpe,
@@ -469,6 +476,7 @@ class WorkoutSessionService {
     String setType = 'working',
     double? weightKg,
     int? reps,
+    int? durationSeconds,
     int? rir,
     double? rpe,
     int? restSeconds,
@@ -479,6 +487,8 @@ class WorkoutSessionService {
       throw ArgumentError('Weight must be between 0 and 9999 kg.');}
     if (reps != null && (reps < 0 || reps > 32767)){
       throw ArgumentError('Reps cannot be negative.');}
+    if (durationSeconds != null && (durationSeconds < 0 || durationSeconds > 86400)){
+      throw ArgumentError('Time must be between 0 seconds and 24 hours.');}
     if (rir != null && (rir < 0 || rir > 10)){
       throw ArgumentError('Reps in reserve must be between 0 and 10.');}
     if (rpe != null &&
