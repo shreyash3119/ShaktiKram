@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaktikram/core/db/local_store.dart';
 import 'package:shaktikram/core/db/sync_models.dart';
-
+import 'package:shaktikram/core/db/store_logic.dart';
 String uid(int n) =>
     '00000000-0000-4000-8000-${n.toRadixString(16).padLeft(12, '0')}';
 

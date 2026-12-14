@@ -147,7 +147,9 @@ String? heldReason(
   }
   final refs = refsOf(op).toSet();
   for (final i in issues) {
-    if (i.recordId != null && refs.contains(i.recordId) && !serverHasRecord(i)) {
+    if (i.recordId != null &&
+        refs.contains(i.recordId) &&
+        !serverHasRecord(i)) {
       return 'It points to a record that the server has not accepted.';
     }
   }
@@ -223,13 +225,15 @@ PendingSplit splitPendingOps(
     for (final o in pending) {
       if (reasons.containsKey(o.opId)) continue;
       if (refsOf(o).any(blocked.contains)) {
-        reasons[o.opId] =
-            'It depends on a change that is being held back.';
+        reasons[o.opId] = 'It depends on a change that is being held back.';
         changed = true;
       }
     }
   }
-  final live = [for (final o in pending) if (!reasons.containsKey(o.opId)) o];
+  final live = [
+    for (final o in pending)
+      if (!reasons.containsKey(o.opId)) o,
+  ];
   final queuedRecords = <String, int>{};
   for (final o in live) {
     final id = o.recordId;
@@ -265,17 +269,29 @@ PendingSplit splitPendingOps(
   return PendingSplit(
     ready: ready,
     waiting: waiting,
-    held: [for (final o in pending) if (reasons.containsKey(o.opId)) o],
+    held: [
+      for (final o in pending)
+        if (reasons.containsKey(o.opId)) o,
+    ],
     heldReasons: reasons,
   );
 }
 
-enum IssueKind { reference, conflict, duplicate, invalid, serverBehind, missing, unknown }
+enum IssueKind {
+  reference,
+  conflict,
+  duplicate,
+  invalid,
+  serverBehind,
+  missing,
+  unknown,
+}
 
 /// The server refused a field because its database does not have that column yet. That is the app being newer than
 /// the server (a migration not applied), not a wrong value: the same change is accepted once the server is updated.
 bool isServerBehind(OutboxOp op) =>
-    op.errorCode == 'validation_failed' && (op.message ?? '').contains('unknown or protected field');
+    op.errorCode == 'validation_failed' &&
+    (op.message ?? '').contains('unknown or protected field');
 
 /// How long to wait before the app retries a change refused because the server is behind: 20 minutes, doubling after
 /// each refusal, never more than 12 hours. The wait counts from the refused attempt, so a server that is still not
@@ -340,17 +356,34 @@ List<IssueAction> issueActions(OutboxOp op, {required bool serverCopyKnown}) {
     case IssueKind.reference:
       return [IssueAction.resubmit, IssueAction.discard];
     case IssueKind.conflict:
-      return [IssueAction.resubmit, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+      return [
+        IssueAction.resubmit,
+        if (serverCopyKnown) IssueAction.keepServer,
+        IssueAction.discard,
+      ];
     case IssueKind.duplicate:
-      return [if (serverCopyKnown) IssueAction.resubmit, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+      return [
+        if (serverCopyKnown) IssueAction.resubmit,
+        if (serverCopyKnown) IssueAction.keepServer,
+        IssueAction.discard,
+      ];
     case IssueKind.invalid:
-      return [IssueAction.resubmitEdited, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+      return [
+        IssueAction.resubmitEdited,
+        if (serverCopyKnown) IssueAction.keepServer,
+        IssueAction.discard,
+      ];
     case IssueKind.serverBehind:
       return [IssueAction.resubmit, IssueAction.discard];
     case IssueKind.missing:
       return [if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
     case IssueKind.unknown:
-      return [IssueAction.resubmit, IssueAction.resubmitEdited, if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
+      return [
+        IssueAction.resubmit,
+        IssueAction.resubmitEdited,
+        if (serverCopyKnown) IssueAction.keepServer,
+        IssueAction.discard,
+      ];
   }
 }
 
@@ -359,14 +392,23 @@ const maxUnchangedRetries = 3;
 
 /// Whether [corrected] is a fair correction of [original]: only existing fields change, and each keeps its kind
 /// (text stays text, a number stays a number). Returns a sentence about the problem, or null when fine.
-String? checkCorrectedPayload(Map<String, dynamic> original, Map<String, dynamic> corrected) {
+String? checkCorrectedPayload(
+  Map<String, dynamic> original,
+  Map<String, dynamic> corrected,
+) {
   for (final e in corrected.entries) {
-    if (!original.containsKey(e.key)) return 'A new field "${e.key}" cannot be added.';
+    if (!original.containsKey(e.key)){
+      return 'A new field "${e.key}" cannot be added.';}
     final a = original[e.key];
     final b = e.value;
     if (a == null || b == null) continue;
-    final sameKind = (a is num && b is num) || (a is String && b is String) || (a is bool && b is bool) || (a.runtimeType == b.runtimeType);
-    if (!sameKind) return 'The value of "${e.key}" must stay the same kind as before.';
+    final sameKind =
+        (a is num && b is num) ||
+        (a is String && b is String) ||
+        (a is bool && b is bool) ||
+        (a.runtimeType == b.runtimeType);
+    if (!sameKind){
+      return 'The value of "${e.key}" must stay the same kind as before.';}
   }
   return null;
 }
@@ -384,7 +426,8 @@ String? resubmitProblem(
     final bad = checkCorrectedPayload(orig.payload, corrected);
     if (bad != null) return bad;
   }
-  final edited = corrected != null && corrected.toString() != orig.payload.toString();
+  final edited =
+      corrected != null && corrected.toString() != orig.payload.toString();
   switch (issueKind(orig)) {
     case IssueKind.invalid:
       if (!edited) return 'Correct the value the server refused, then retry.';
@@ -395,9 +438,13 @@ String? resubmitProblem(
         return 'Still waiting for ${missingRefs.length} record${missingRefs.length == 1 ? '' : 's'} this change points to.';
       }
     case IssueKind.duplicate:
-      if (!serverCopyKnown) return 'Sync first so the app knows the server version.';
+      if (!serverCopyKnown){
+        return 'Sync first so the app knows the server version.';}
     case IssueKind.conflict:
-      if (!serverCopyKnown && orig.baseRev != null) return 'Sync first so the app knows the newest server version.';
+      if (!serverCopyKnown && orig.baseRev != null){
+        return 'Sync first so the app knows the newest server version.';}
+    case IssueKind.serverBehind:
+      break;
     case IssueKind.unknown:
       if (!edited && depth + 1 >= maxUnchangedRetries) {
         return 'This failed the same way before. Correct a value, or discard it.';
@@ -405,7 +452,6 @@ String? resubmitProblem(
   }
   return null;
 }
-
 
 /// Whether discarding [orig] also drops the later unsent changes to the same record (and the record itself when the
 /// server never had it). That is right only when [orig] is the oldest unsettled change of its record. A refused later
@@ -461,7 +507,8 @@ List<OutboxOp> orphanRepairs(
     if (history.any((o) => o.state == OpState.pending)) return null;
     if (history.last.action == 'delete') return null;
     if (history.first.resolution == 'discarded') return null;
-    if (history.any((o) => o.action != 'upsert' && o.action != 'delete')) return null;
+    if (history.any((o) => o.action != 'upsert' && o.action != 'delete')){
+      return null;}
     final merged = <String, dynamic>{};
     for (final o in history) {
       if (o.action == 'upsert') merged.addAll(o.payload);
@@ -499,9 +546,9 @@ List<OutboxOp> orphanRepairs(
       if (e.value.first.resolution != 'discarded_with_parent') continue;
       final fix = plan(id);
       if (fix == null) continue;
-      final points = extractRefs(fix.payload).entries.any(
-        (r) => r.key != 'entity_id' && made.contains(r.value),
-      );
+      final points = extractRefs(
+        fix.payload,
+      ).entries.any((r) => r.key != 'entity_id' && made.contains(r.value));
       if (!points) continue;
       out.add(fix);
       made.add(id);
