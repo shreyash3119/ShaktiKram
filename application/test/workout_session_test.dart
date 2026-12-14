@@ -107,6 +107,40 @@ void main() {
     },
   );
 
+  testWidgets(
+    'confirming a set never shows a loading spinner, and a quick double tap saves it once',
+    (tester) async {
+      final (h, _) = await _openSession(tester);
+      await tester.tap(find.byKey(const Key('start-workout')));
+      await tester.pumpAndSettle();
+      await _addFirstExercise(tester);
+
+      await tester.enterText(find.byKey(const Key('kg-field')), '60');
+      await tester.enterText(find.byKey(const Key('reps-field')), '8');
+      final confirm = find.byKey(const Key('confirm-set'));
+      await tester.scrollUntilVisible(
+        confirm,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(confirm);
+      await tester.tap(confirm, warnIfMissed: false);
+      // Every frame while the set is saved and the screen reloads: the workout stays on screen.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byKey(const Key('confirm-set')), findsOneWidget);
+      }
+      await tester.pumpAndSettle();
+
+      expect(await h.local.list('sets'), hasLength(1));
+      expect(find.text('Working set 1'), findsOneWidget);
+      await _close(tester);
+    },
+  );
+
   testWidgets('leaving asks first and Keep going stays', (tester) async {
     await _openSession(tester);
     await tester.tap(find.byKey(const Key('start-workout')));

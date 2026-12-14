@@ -271,6 +271,7 @@ class FieldBox extends StatefulWidget {
     this.suffix,
     this.multiline = false,
     this.bordered = true,
+    this.autofocus = false,
   });
 
   final String initial;
@@ -293,6 +294,9 @@ class FieldBox extends StatefulWidget {
 
   /// Whether a form-style (left-aligned) box draws a thin outline. The newer designs have none.
   final bool bordered;
+
+  /// Takes the keyboard focus when first shown.
+  final bool autofocus;
 
   @override
   State<FieldBox> createState() => _FieldBoxState();
@@ -326,6 +330,7 @@ class _FieldBoxState extends State<FieldBox> {
       child: TextField(
         key: widget.fieldKey,
         controller: _controller,
+        autofocus: widget.autofocus,
         keyboardType:
             widget.multiline ? TextInputType.multiline : widget.keyboard,
         minLines: widget.multiline ? 3 : null,

@@ -103,6 +103,12 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   String? _finishedId;
   bool _busy = false;
 
+  /// A set is being saved. A plain flag, not state: it only blocks a second tap and never redraws the screen.
+  bool _logging = false;
+
+  /// The next draft row takes the keyboard focus (the keyboard was open when the set was confirmed).
+  bool _refocusReps = false;
+
   @override
   void initState() {
     super.initState();
@@ -425,6 +431,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   }
 
   void _resetDraft() {
+    _refocusReps = false;
     _kg = null;
     _reps = '';
     _setKey = '';
@@ -443,7 +450,11 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       _toast('Enter weight and reps first.');
       return;
     }
-    await _run(() async {
+    // A second tap while this set is still being saved is ignored, so a quick double tap cannot log it twice.
+    if (_logging || _busy) return;
+    _logging = true;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    try {
       await _service.logSet(
         current.exercise.id,
         weightKg: kg,
@@ -453,14 +464,28 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         rpe: _warmup ? null : _rpe,
         restSeconds: restSeconds,
       );
+      // Wait for the screen's data to include the new set, so the list and the next draft change in one frame and
+      // there is no flash of the old list.
+      try {
+        await ref.read(sessionDetailProvider(current.exercise.sessionId).future);
+      } catch (_) {
+        // The set is saved; the screen catches up on its own.
+      }
       if (!mounted) return;
       setState(() {
         _restLeft = _historical ? 0 : restSeconds;
         _kg = _kgText(kg);
         _reps = '';
         _setKey = 'after-${DateTime.now().microsecondsSinceEpoch}';
+        _refocusReps = keyboardOpen;
       });
-    });
+    } on ArgumentError catch (e) {
+      if (mounted) _toast('${e.message}');
+    } catch (e) {
+      if (mounted) _toast('The set was not saved: $e');
+    } finally {
+      _logging = false;
+    }
   }
 
   @override
@@ -474,6 +499,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
     final active = ref.watch(activeSessionProvider);
     return active.when(
+      skipLoadingOnReload: true,
       loading:
           () => const Scaffold(
             body: SafeArea(child: Center(child: CircularProgressIndicator())),
@@ -486,6 +512,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         if (session == null) return _picker();
         final detail = ref.watch(sessionDetailProvider(session.id));
         return detail.when(
+          skipLoadingOnReload: true,
           loading:
               () => const Scaffold(
                 body: SafeArea(
@@ -735,6 +762,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   Widget _historicalBuild(WorkoutLogArgs args) {
     final detail = ref.watch(sessionDetailProvider(args.sessionId));
     return detail.when(
+      skipLoadingOnReload: true,
       loading:
           () => const Scaffold(
             body: SafeArea(child: Center(child: CircularProgressIndicator())),
@@ -1036,6 +1064,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                       : 'Previous ${prevForNext.weightKg == null ? '–' : _kgText(prevForNext.weightKg!)} × ${prevForNext.reps ?? '–'}',
               kg: _kg ?? prefillKg ?? '',
               reps: _reps,
+              autofocusReps: _refocusReps,
               onKg: (v) => _kg = v,
               onReps: (v) => _reps = v,
               onConfirm:
@@ -1455,6 +1484,7 @@ class _DraftRow extends StatelessWidget {
     required this.previous,
     required this.kg,
     required this.reps,
+    this.autofocusReps = false,
     required this.onKg,
     required this.onReps,
     required this.onConfirm,
@@ -1465,6 +1495,7 @@ class _DraftRow extends StatelessWidget {
   final String previous;
   final String kg;
   final String reps;
+  final bool autofocusReps;
   final ValueChanged<String> onKg;
   final ValueChanged<String> onReps;
   final VoidCallback? onConfirm;
@@ -1541,6 +1572,7 @@ class _DraftRow extends StatelessWidget {
               Expanded(
                 child: FieldBox(
                   fieldKey: const Key('reps-field'),
+                  autofocus: autofocusReps,
                   initial: reps,
                   hint: 'reps',
                   keyboard: TextInputType.number,
