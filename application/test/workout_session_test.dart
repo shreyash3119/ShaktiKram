@@ -141,6 +141,68 @@ void main() {
     },
   );
 
+  testWidgets('the rest, the typed values and the open exercise survive closing and reopening the app', (tester) async {
+    final (h, _) = await _openSession(tester);
+    await tester.tap(find.byKey(const Key('start-workout')));
+    await tester.pumpAndSettle();
+    await _addFirstExercise(tester);
+
+    await tester.enterText(find.byKey(const Key('kg-field')), '60');
+    await tester.enterText(find.byKey(const Key('reps-field')), '8');
+    await _tapVisible(tester, find.byKey(const Key('confirm-set')));
+    expect(find.text('Rest'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('reps-field')), '5');
+    await tester.pump(const Duration(seconds: 1)); // the typed value is saved a moment after the last key
+    final id = (await h.local.list('workout_sessions')).single['id'] as String;
+    final saved = (await h.local.liveWorkout(id))!;
+    expect(saved['rest_end_at'], isNotNull);
+    expect(saved['draft_kg'], '60');
+    expect(saved['draft_reps'], '5');
+    expect(saved['current_exercise_id'], isNotNull);
+
+    // The app is closed and opened again: the workout is picked up where it was.
+    await _close(tester);
+    await tester.pumpWidget(ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resume workout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rest'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('reps-field'))).controller!.text, '5');
+    expect(await h.local.list('workout_sessions'), hasLength(1));
+    expect(await h.local.list('sets'), hasLength(1));
+    await _close(tester);
+  });
+
+  testWidgets('a paused workout is still paused, and a finished one leaves nothing saved behind', (tester) async {
+    final (h, _) = await _openSession(tester);
+    await tester.tap(find.byKey(const Key('start-workout')));
+    await tester.pumpAndSettle();
+    await _addFirstExercise(tester);
+    await tester.enterText(find.byKey(const Key('kg-field')), '60');
+    await tester.enterText(find.byKey(const Key('reps-field')), '8');
+    await _tapVisible(tester, find.byKey(const Key('confirm-set')));
+    await _tapVisible(tester, find.text('Pause workout'));
+    final id = (await h.local.list('workout_sessions')).single['id'] as String;
+    expect((await h.local.liveWorkout(id))!['paused_at'], isNotNull);
+
+    await _close(tester);
+    await tester.pumpWidget(ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resume workout'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('paused'), findsWidgets);
+    expect((await h.local.list('workout_sessions')).single['status'], 'paused');
+
+    await _tapVisible(tester, find.text('Resume workout'));
+    expect((await h.local.liveWorkout(id))!['paused_at'], isNull);
+    await _tapVisible(tester, find.text('Finish workout'));
+    await tester.tap(find.text('Finish'));
+    await tester.pumpAndSettle();
+    expect(await h.local.liveWorkout(id), isNull);
+    await _close(tester);
+  });
+
   testWidgets('leaving asks first and Keep going stays', (tester) async {
     await _openSession(tester);
     await tester.tap(find.byKey(const Key('start-workout')));

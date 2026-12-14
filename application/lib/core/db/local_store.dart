@@ -4,6 +4,18 @@ import 'export_log.dart';
 import 'insight_cache.dart';
 import 'sync_models.dart';
 
+/// The columns of the `live_workout` table that can be written.
+const liveWorkoutColumns = {
+  'current_exercise_id',
+  'paused_at',
+  'rest_end_at',
+  'rest_total_s',
+  'draft_kg',
+  'draft_reps',
+  'draft_warmup',
+  'note',
+};
+
 /// The phone's copy of the data and the queue of changes waiting to be sent.
 ///
 /// Screens read records from here (architecture rule 4) and write through [saveLocal], which stores the change
@@ -69,6 +81,15 @@ abstract class LocalStore {
 
   /// Saves (or replaces) the answer for [key].
   Future<void> writeInsight(String key, String payload, DateTime fetchedAt);
+
+  /// The saved screen state of a running workout (see `migrationV6`), or null. Local only, never synced.
+  Future<Map<String, Object?>?> liveWorkout(String sessionId);
+
+  /// Saves the given columns (see [liveWorkoutColumns]) for a running workout, keeping the others as they were. A value
+  /// of null clears that column.
+  Future<void> saveLiveWorkout(String sessionId, Map<String, Object?> values, {DateTime? now});
+
+  Future<void> clearLiveWorkout(String sessionId);
 
   /// Forgets every cached insight (they are copies; the server still has the originals).
   Future<void> clearInsights();

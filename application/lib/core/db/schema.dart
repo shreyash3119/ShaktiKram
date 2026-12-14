@@ -2,7 +2,7 @@
 ///
 /// Rules: a new version only ever adds a new list here and a step in `SqfliteLocalStore._upgrade`.
 /// Existing statements are never edited, and no migration deletes user data.
-const databaseVersion = 5;
+const databaseVersion = 6;
 
 /// Version 1 (step 4): records, the outbox and the sync cursor.
 const schemaV1 = <String>[
@@ -94,4 +94,24 @@ const migrationV5 = <String>[
   'ALTER TABLE outbox ADD COLUMN resolution TEXT',
   'CREATE INDEX outbox_by_record ON outbox (entity, record_id)',
   'CREATE INDEX outbox_by_replaces ON outbox (replaces_op_id)',
+];
+
+/// Version 6 (v1.0.0 reliability): what the workout screen needs to pick up exactly where it was after the app was
+/// closed, killed or the phone restarted. One row per running workout. Local only: it is never synced and never part of
+/// the outbox. It holds screen state, not workout records (sets and exercises stay in `records`), so losing a row only
+/// loses the rest countdown, an unconfirmed draft and the pause start, never a logged set.
+const migrationV6 = <String>[
+  '''
+CREATE TABLE live_workout (
+  session_id TEXT PRIMARY KEY,
+  current_exercise_id TEXT,
+  paused_at TEXT,
+  rest_end_at TEXT,
+  rest_total_s INTEGER,
+  draft_kg TEXT,
+  draft_reps TEXT,
+  draft_warmup INTEGER,
+  note TEXT,
+  updated_at TEXT NOT NULL
+)''',
 ];

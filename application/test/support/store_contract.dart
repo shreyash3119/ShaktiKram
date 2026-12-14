@@ -568,6 +568,26 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
         await expectLater(store.resubmitIssue('op-0'), throwsStateError);
       });
 
+      test('the saved state of a running workout merges, clears a value with null, ignores unknown columns and is removed', () async {
+        expect(await store.liveWorkout('s1'), isNull);
+        await store.saveLiveWorkout('s1', {'current_exercise_id': 'e1', 'rest_end_at': '2026-12-14T10:00:00.000Z', 'nope': 'x'});
+        await store.saveLiveWorkout('s1', {'draft_reps': '5'});
+        final row = (await store.liveWorkout('s1'))!;
+        expect(row['current_exercise_id'], 'e1');
+        expect(row['draft_reps'], '5');
+        expect(row.containsKey('nope'), isFalse);
+        await store.saveLiveWorkout('s1', {'rest_end_at': null});
+        final cleared = (await store.liveWorkout('s1'))!;
+        expect(cleared['rest_end_at'], isNull);
+        expect(cleared['current_exercise_id'], 'e1');
+        // Screen state only: it never becomes a change to send, and another workout's state is separate.
+        expect(await store.pendingOps(), isEmpty);
+        await store.saveLiveWorkout('s2', {'draft_kg': '60'});
+        await store.clearLiveWorkout('s1');
+        expect(await store.liveWorkout('s1'), isNull);
+        expect((await store.liveWorkout('s2'))!['draft_kg'], '60');
+      });
+
       test('a change the server refused for a missing column is retried by itself, later and later, with the same data', () async {
         const why = 'validation_failed: unknown or protected field(s): missed_policy, always_off_sunday';
         final v = {'id': uid(1), 'name': 'Apex', 'missed_policy': 'ask', 'always_off_sunday': true};

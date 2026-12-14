@@ -22,6 +22,7 @@ class _Rec {
 class MemoryLocalStore implements LocalStore {
   final Map<String, _Rec> _records = {};
   final List<OutboxOp> _outbox = [];
+  final Map<String, Map<String, Object?>> _live = {};
   int _seq = 0;
   int _lastRev = 0;
   DateTime? _lastSync;
@@ -429,6 +430,24 @@ class MemoryLocalStore implements LocalStore {
     if (problem != null) throw StateError(problem);
     return _replace(orig, payload: payload, now: now, newOpId: newOpId);
   }
+
+  @override
+  Future<Map<String, Object?>?> liveWorkout(String sessionId) async {
+    final row = _live[sessionId];
+    return row == null ? null : Map<String, Object?>.from(row);
+  }
+
+  @override
+  Future<void> saveLiveWorkout(String sessionId, Map<String, Object?> values, {DateTime? now}) async {
+    final row = _live.putIfAbsent(sessionId, () => {'session_id': sessionId});
+    for (final e in values.entries) {
+      if (liveWorkoutColumns.contains(e.key)) row[e.key] = e.value;
+    }
+    row['updated_at'] = (now ?? DateTime.now()).toUtc().toIso8601String();
+  }
+
+  @override
+  Future<void> clearLiveWorkout(String sessionId) async => _live.remove(sessionId);
 
   @override
   Future<int> autoRecoverIssues({DateTime? now}) async {

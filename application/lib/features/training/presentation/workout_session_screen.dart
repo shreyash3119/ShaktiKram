@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/meters.dart';
+import '../data/live_workout.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import '../data/training_repository.dart';
@@ -87,10 +89,33 @@ class WorkoutSessionScreen extends ConsumerStatefulWidget {
       _WorkoutSessionScreenState();
 }
 
-class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
+class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> with WidgetsBindingObserver {
   Timer? _ticker;
   int _exercise = 0;
-  int _restLeft = 0;
+
+  /// When the rest ends. The countdown is worked out from this time, never counted down by the timer, so it is right
+  /// after the screen was away, the phone was locked or the app was closed and reopened (it is saved, see
+  /// [LiveWorkoutService]).
+  DateTime? _restEnd;
+  int _restTotal = 0;
+
+  /// The rest-over alert is scheduled with Android (it rings even if the app is closed).
+  bool _alarmArmed = false;
+
+  int get _restLeft {
+    final end = _restEnd;
+    if (end == null) return 0;
+    final ms = end.difference(_pausedAt ?? _now).inMilliseconds;
+    return ms <= 0 ? 0 : (ms + 999) ~/ 1000;
+  }
+
+  // Saved screen state of the running workout (see LiveWorkoutService).
+  String? _liveSessionId;
+  bool _liveReady = false; // what was saved has been read (or there was nothing to read)
+  bool _liveStarted = false;
+  bool _liveClosed = false; // the workout ended here: nothing more is saved for it
+  String? _savedExerciseId;
+  Timer? _draftTimer;
   int? _rir;
   double? _rpe;
   bool _warmup = false;
@@ -112,15 +137,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _liveReady = _historical;
     _warmup = ref.read(appPrefsProvider).warmupDefault;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
         _now = DateTime.now();
-        if (_pausedAt == null && _restLeft > 0) {
-          _restLeft--;
-          if (_restLeft == 0) _restEnded();
-        }
+        _tickRest();
       });
     });
   }
@@ -132,10 +156,183 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     if (prefs.restSound) SystemSound.play(SystemSoundType.alert);
   }
 
+  bool get _inForeground => WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
+
+  /// Called every second inside setState. When the screen is in front, the app plays the rest-over sound itself and
+  /// removes the scheduled alert just before it would ring (so it is not heard twice). When the app is in the
+  /// background, the scheduled alert does the job.
+  void _tickRest() {
+    final end = _restEnd;
+    if (end == null || _pausedAt != null) return;
+    final left = end.difference(_now);
+    if (_inForeground && _alarmArmed && left <= const Duration(milliseconds: 1500)) _cancelRestAlarm();
+    if (left <= Duration.zero) {
+      _restEnd = null;
+      _persistRest();
+      if (_inForeground) _restEnded();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!mounted) return;
+      setState(() {
+        _now = DateTime.now();
+        final end = _restEnd;
+        if (end != null && _pausedAt == null && !_now.isBefore(end)) {
+          // The rest ended while the app was away; the alert already told you.
+          _restEnd = null;
+          _cancelRestAlarm();
+          _persistRest();
+        }
+      });
+    } else if (state == AppLifecycleState.paused) {
+      _persistDraftNow();
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _persistDraftNow();
     super.dispose();
+  }
+
+  // ---- Saved workout state (rest, pause, open exercise, typed values) ----
+
+  LiveWorkoutService get _live => ref.read(liveWorkoutServiceProvider);
+
+  /// A failed save of screen state never interrupts the workout (the logged sets are saved separately).
+  void _persistSafe(Future<void> save) => unawaited(save.catchError((Object _) {}));
+
+  bool get _canPersist => !_historical && _liveReady && !_liveClosed && _liveSessionId != null;
+
+  void _persistRest() {
+    if (!_canPersist) return;
+    _persistSafe(_live.setRest(_liveSessionId!, _restEnd, _restTotal));
+  }
+
+  void _persistDraftNow() {
+    _draftTimer?.cancel();
+    if (!_canPersist) return;
+    _persistSafe(
+      _live.saveDraft(_liveSessionId!, kg: _kg, reps: _reps.isEmpty ? null : _reps, warmup: _warmup),
+    );
+  }
+
+  /// Saves what is typed a moment after the last key (not on every key).
+  void _draftChanged() {
+    if (!_canPersist) return;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 600), _persistDraftNow);
+  }
+
+  void _scheduleRestAlarm() {
+    final end = _restEnd;
+    if (end == null || _historical) return;
+    final prefs = ref.read(appPrefsProvider);
+    _alarmArmed = true;
+    _persistSafe(
+      ref
+          .read(notificationGatewayProvider)
+          .scheduleRestEnd(
+            end,
+            title: 'Rest is over',
+            body: 'Time for your next set.',
+            sound: prefs.restSound,
+            vibrate: prefs.restVibration,
+          ),
+    );
+  }
+
+  void _cancelRestAlarm() {
+    _alarmArmed = false;
+    _persistSafe(ref.read(notificationGatewayProvider).cancelRestEnd());
+  }
+
+  /// Starts a rest of [seconds] (call inside setState).
+  void _beginRest(int seconds) {
+    if (_historical || seconds <= 0) {
+      _restEnd = null;
+      return;
+    }
+    _restEnd = DateTime.now().add(Duration(seconds: seconds));
+    _restTotal = seconds;
+    _scheduleRestAlarm();
+  }
+
+  void _addRest(int seconds) {
+    if (_restEnd == null) return;
+    setState(() {
+      _restEnd = _restEnd!.add(Duration(seconds: seconds));
+      _restTotal += seconds;
+    });
+    _persistRest();
+    if (_pausedAt == null) _scheduleRestAlarm();
+  }
+
+  void _skipRest() {
+    setState(() => _restEnd = null);
+    _cancelRestAlarm();
+    _persistRest();
+  }
+
+  /// The workout was finished or thrown away here: its saved screen state and rest alert go, and nothing more is saved.
+  void _closeLive() {
+    _draftTimer?.cancel();
+    final id = _liveSessionId;
+    _liveClosed = true;
+    _restEnd = null;
+    _cancelRestAlarm();
+    if (id != null) _persistSafe(_live.clear(id));
+  }
+
+  /// Reads what was saved for the running workout and applies it, once per screen: the open exercise, a pause, a running
+  /// rest and typed-but-unconfirmed values. The logged sets themselves always come from the records.
+  Future<void> _restoreLive(SessionDetail detail) async {
+    LiveWorkout? live;
+    try {
+      live = await _live.load(detail.session.id);
+    } catch (_) {
+      live = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _liveReady = true;
+      final saved = live;
+      if (saved == null) return;
+      final index = detail.exercises.indexWhere((e) => e.exercise.id == saved.currentExerciseId);
+      if (index >= 0) _exercise = index;
+      _savedExerciseId = saved.currentExerciseId;
+      if (saved.pausedAt != null) {
+        if (detail.session.status == 'paused') {
+          _pausedAt = saved.pausedAt;
+        } else {
+          _persistSafe(_live.setPausedAt(detail.session.id, null)); // a pause that did not complete
+        }
+      }
+      final end = saved.restEndAt;
+      if (end != null) {
+        if (_pausedAt != null || end.isAfter(DateTime.now())) {
+          _restEnd = end;
+          _restTotal = saved.restTotalSeconds ?? 0;
+          if (_pausedAt == null) _scheduleRestAlarm();
+        } else {
+          _persistSafe(_live.setRest(detail.session.id, null, null));
+          _cancelRestAlarm();
+        }
+      }
+      if (saved.draftKg != null || saved.draftReps != null) {
+        _kg = saved.draftKg;
+        _reps = saved.draftReps ?? '';
+        _warmup = saved.draftWarmup;
+        _setKey = 'restored-${DateTime.now().microsecondsSinceEpoch}';
+      }
+    });
   }
 
   WorkoutSessionService get _service => ref.read(workoutSessionServiceProvider);
@@ -348,6 +545,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       );
       if (!mounted || sure != 'discard') return;
       await _run(() => _service.discardSession(detail.session.id));
+      _closeLive();
       if (mounted) _exit();
     }
   }
@@ -373,6 +571,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       );
       if (!mounted || choice != 'discard') return;
       await _run(() => _service.discardSession(detail.session.id));
+      _closeLive();
       if (mounted) _exit();
       return;
     }
@@ -392,6 +591,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         detail.session.id,
         postNotes: _workoutNote,
       );
+      _closeLive();
       if (mounted) setState(() => _finishedId = detail.session.id);
     });
   }
@@ -402,7 +602,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   bool _orphanPauseHandled = false;
 
   void _endOrphanPause(WorkoutSession s) {
-    if (_orphanPauseHandled || _pausedAt != null || s.status != 'paused') {
+    if (!_liveReady || _orphanPauseHandled || _pausedAt != null || s.status != 'paused') {
       return;
     }
     _orphanPauseHandled = true;
@@ -419,18 +619,34 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
   Future<void> _pause(WorkoutSession s) async {
     final at = DateTime.now();
+    // The pause start is saved first: a pause that is recorded as paused always has its start.
+    await _live.setPausedAt(s.id, at).catchError((Object _) {});
     await _service.setPaused(s.id, paused: true);
+    if (_alarmArmed) _cancelRestAlarm();
     if (mounted) setState(() => _pausedAt = at);
   }
 
   Future<void> _resume(WorkoutSession s) async {
     final at = _pausedAt;
-    final seconds = at == null ? 0 : DateTime.now().difference(at).inSeconds;
+    final now = DateTime.now();
+    final seconds = at == null ? 0 : now.difference(at).inSeconds;
     await _service.setPaused(s.id, paused: false, addPausedSeconds: seconds);
-    if (mounted) setState(() => _pausedAt = null);
+    await _live.setPausedAt(s.id, null).catchError((Object _) {});
+    if (!mounted) return;
+    setState(() {
+      _pausedAt = null;
+      // A rest that was running keeps the time it had left: it moves on by the length of the pause.
+      final end = _restEnd;
+      if (end != null && at != null) _restEnd = end.add(now.difference(at));
+    });
+    if (_restEnd != null) {
+      _persistRest();
+      _scheduleRestAlarm();
+    }
   }
 
   void _resetDraft() {
+    _draftChanged();
     _refocusReps = false;
     _kg = null;
     _reps = '';
@@ -473,12 +689,23 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _restLeft = _historical ? 0 : restSeconds;
+        _beginRest(restSeconds);
         _kg = _kgText(kg);
         _reps = '';
         _setKey = 'after-${DateTime.now().microsecondsSinceEpoch}';
         _refocusReps = keyboardOpen;
       });
+      if (_canPersist) {
+        _persistSafe(
+          _live.afterSet(
+            _liveSessionId!,
+            restEndAt: _restEnd,
+            restTotalSeconds: _restTotal,
+            kg: _kgText(kg),
+            warmup: _warmup,
+          ),
+        );
+      }
     } on ArgumentError catch (e) {
       if (mounted) _toast('${e.message}');
     } catch (e) {
@@ -870,6 +1097,18 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       _exercise = exercises.isEmpty ? 0 : exercises.length - 1;
     }
     final current = exercises.isEmpty ? null : exercises[_exercise];
+    if (!_liveClosed && !_historical) {
+      _liveSessionId = session.id;
+      if (!_liveStarted) {
+        _liveStarted = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _restoreLive(detail));
+      }
+      final id = current?.exercise.id;
+      if (_liveReady && id != null && id != _savedExerciseId) {
+        _savedExerciseId = id;
+        _persistSafe(_live.setCurrentExercise(session.id, id));
+      }
+    }
     _endOrphanPause(session);
     final paused = _pausedAt != null;
 
@@ -928,7 +1167,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             ),
             const SizedBox(height: 12),
             const MutedText(
-              'Sets are saved as you confirm them. Pausing stops the clock while this screen is open; leaving the screen ends the pause.',
+              'Sets are saved as you confirm them. Pausing stops the clock. Leaving the screen ends the pause; if the app is closed while paused, the pause is kept.',
               size: 14.5,
             ),
           ],
@@ -1065,8 +1304,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
               kg: _kg ?? prefillKg ?? '',
               reps: _reps,
               autofocusReps: _refocusReps,
-              onKg: (v) => _kg = v,
-              onReps: (v) => _reps = v,
+              onKg: (v) {
+                _kg = v;
+                _draftChanged();
+              },
+              onReps: (v) {
+                _reps = v;
+                _draftChanged();
+              },
               onConfirm:
                   _busy
                       ? null
@@ -1111,7 +1356,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => setState(() => _restLeft += 15),
+                    onTap: () => _addRest(15),
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
@@ -1126,7 +1371,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                   ),
                   const SizedBox(width: 14),
                   GestureDetector(
-                    onTap: () => setState(() => _restLeft = 0),
+                    onTap: _skipRest,
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
@@ -1237,11 +1482,18 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     return max == null || max == min ? '$sets × $min' : '$sets × $min–$max';
   }
 
-  void _goTo(int index) => setState(() {
-    _exercise = index;
-    _restLeft = 0;
-    _resetDraft();
-  });
+  void _goTo(int index) {
+    final hadRest = _restEnd != null;
+    setState(() {
+      _exercise = index;
+      _restEnd = null;
+      _resetDraft();
+    });
+    if (hadRest) {
+      _cancelRestAlarm();
+      _persistRest();
+    }
+  }
 
   Future<void> _skip(SessionExercise ex) async {
     await _run(() => _service.skipExercise(ex.id, reason: 'Skipped'));

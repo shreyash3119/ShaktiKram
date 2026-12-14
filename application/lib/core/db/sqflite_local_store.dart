@@ -31,6 +31,7 @@ class SqfliteLocalStore implements LocalStore {
           ...migrationV3,
           ...migrationV4,
           ...migrationV5,
+          ...migrationV6,
         ]) {
           await db.execute(statement);
         }
@@ -84,6 +85,12 @@ class SqfliteLocalStore implements LocalStore {
     // old version in place and the next start runs it again.
     if (from < 5) {
       for (final statement in migrationV5) {
+        await db.execute(statement);
+      }
+    }
+    // Adds one new table; nothing existing is touched.
+    if (from < 6) {
+      for (final statement in migrationV6) {
         await db.execute(statement);
       }
     }
@@ -591,6 +598,34 @@ class SqfliteLocalStore implements LocalStore {
       'payload': payload,
       'fetched_at': fetchedAt.toUtc().toIso8601String(),
     }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<Map<String, Object?>?> liveWorkout(String sessionId) async {
+    final rows = await _db.query('live_workout', where: 'session_id = ?', whereArgs: [sessionId], limit: 1);
+    return rows.isEmpty ? null : Map<String, Object?>.from(rows.first);
+  }
+
+  @override
+  Future<void> saveLiveWorkout(String sessionId, Map<String, Object?> values, {DateTime? now}) async {
+    final clean = {
+      for (final e in values.entries)
+        if (liveWorkoutColumns.contains(e.key)) e.key: e.value,
+      'updated_at': (now ?? DateTime.now()).toUtc().toIso8601String(),
+    };
+    await _db.transaction((txn) async {
+      await txn.insert(
+        'live_workout',
+        {'session_id': sessionId, 'updated_at': clean['updated_at']},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+      await txn.update('live_workout', clean, where: 'session_id = ?', whereArgs: [sessionId]);
+    });
+  }
+
+  @override
+  Future<void> clearLiveWorkout(String sessionId) async {
+    await _db.delete('live_workout', where: 'session_id = ?', whereArgs: [sessionId]);
   }
 
   @override
