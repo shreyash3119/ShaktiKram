@@ -59,6 +59,8 @@ for f in glob.glob('application/lib/**/*.dart',recursive=True):
         app.setdefault(ent,{}).setdefault(os.path.relpath(f,'application/lib'),set()).update(keys)
     for m in re.finditer(r'PendingChange\.(?:upsert|newVersion)\(\s*(\w+)',s): pass
 bad=0
+# Columns written through call forms this script does not read (checked by hand).
+EXTRA={('personal_targets','muscle_targets'),('split_versions','always_off_sunday'),('split_versions','missed_policy'),('split_versions','stop_shifts_at_week_end')}
 for ent,files in sorted(app.items()):
     if ent not in cols: 
         print('ENTITY NOT A TABLE?',ent,list(files)[:2]); continue
@@ -70,4 +72,22 @@ for ent,files in sorted(app.items()):
                 print('NEEDS PENDING MIGRATION',cols[ent][k],ent,k)
 print('mismatches',bad)
 
+# --sql: print a query to run on the RUNNING database. It lists every field the app sends that the database does not
+# have as a column (the same test the server applies: pfs_check_payload_keys). Empty result = nothing would be refused.
+if '--sql' in sys.argv:
+    pairs=set()
+    for ent,files in app.items():
+        for keys in files.values():
+            for k in keys:
+                if k not in protected: pairs.add((ent,k))
+    pairs|=EXTRA
+    vals=',\n  '.join("('%s','%s')"%p for p in sorted(pairs))
+    print('''\n-- ---- run on the running database ----
+select v.t as "table", v.c as missing_column
+from (values
+  %s
+) as v(t, c)
+where to_regclass('public.' || v.t) is null
+   or not exists (select 1 from pg_attribute a where a.attrelid = to_regclass('public.' || v.t) and a.attname = v.c and a.attnum > 0 and not a.attisdropped)
+order by 1, 2;''' % vals)
 sys.exit(1 if bad else 0)
