@@ -472,6 +472,22 @@ class FakeServer implements BackendGateway {
           'ck_sets_set_type_values',
         );
       }
+      // Same rule as the server's d_pfs_set_measure_check: a completed set of a typed exercise needs its measure.
+      final duration = row['duration_s'];
+      if (duration != null && (duration as num) < 0) {
+        throw const BackendError('validation_failed', 'ck_sets_duration_nonnegative');
+      }
+      final se = tables['session_exercises']?[row['session_exercise_id']];
+      final type = tables['exercises']?[se?['exercise_id']]?['exercise_type'];
+      if (row['completed'] != false && type != null) {
+        final reps = row['reps'];
+        if (type == 'duration' && (duration == null || duration <= 0)) {
+          throw const BackendError('validation_failed', 'a timed set needs duration_s');
+        }
+        if (['bodyweight', 'weighted_bodyweight', 'assisted'].contains(type) && (reps == null || reps < 1)) {
+          throw const BackendError('validation_failed', 'a set of this exercise type needs reps');
+        }
+      }
     }
     if (entity == 'session_exercises' && row['deleted_at'] == null) {
       if (table.values.any(
