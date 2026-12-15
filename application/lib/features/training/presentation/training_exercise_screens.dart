@@ -141,7 +141,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
   late String _notes = widget.exercise?.notes ?? '';
   late String? _category = widget.exercise?.category;
   late String? _equipment = widget.exercise?.equipmentId;
-  late ExerciseType _type = widget.exercise?.exerciseType ?? ExerciseType.weighted;
+  late ExerciseType _type =
+      widget.exercise?.exerciseType ?? ExerciseType.weighted;
   final Set<String> _primary = {};
   final Set<String> _secondary = {};
   String? _error;
@@ -167,7 +168,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
 
   /// How the sets of this exercise are logged. Chips rather than tabs: there are five and the labels are long.
   Widget _typePicker(Widget title) {
-    final p = context.palette;
+    final p = context.pal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -185,7 +186,10 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           ],
         ),
         const SizedBox(height: 6),
-        Text(_type.help, style: TextStyle(color: p.muted, fontSize: 12, height: 1.35)),
+        Text(
+          _type.help,
+          style: TextStyle(color: p.muted, fontSize: 12, height: 1.35),
+        ),
       ],
     );
   }

@@ -15,8 +15,16 @@
 enum ExerciseType {
   weighted('weighted', 'Weighted', 'A load you lift: weight and reps.'),
   bodyweight('bodyweight', 'Bodyweight', 'Your own body: reps only.'),
-  weightedBodyweight('weighted_bodyweight', 'Weighted bodyweight', 'Your body plus added weight: added kg (optional) and reps.'),
-  assisted('assisted', 'Assisted', 'A machine or band takes some load off: assistance (kg) and reps.'),
+  weightedBodyweight(
+    'weighted_bodyweight',
+    'Weighted bodyweight',
+    'Your body plus added weight: added kg (optional) and reps.',
+  ),
+  assisted(
+    'assisted',
+    'Assisted',
+    'A machine or band takes some load off: assistance (kg) and reps.',
+  ),
   duration('duration', 'Duration', 'Held or timed: how long.');
 
   const ExerciseType(this.wire, this.label, this.help);
@@ -34,7 +42,8 @@ enum ExerciseType {
   }
 
   /// Takes a weight field (the load, the added weight or the assistance).
-  bool get usesLoad => this == weighted || this == weightedBodyweight || this == assisted;
+  bool get usesLoad =>
+      this == weighted || this == weightedBodyweight || this == assisted;
 
   /// The weight must be given (a weighted set without a weight is incomplete).
   bool get loadRequired => this == weighted;
@@ -65,7 +74,7 @@ String durationText(int seconds) {
   final h = s ~/ 3600;
   final m = (s % 3600) ~/ 60;
   final sec = s % 60;
-  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '${m}:${two(sec)}';
+  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '$m:${two(sec)}';
 }
 
 /// Reads a duration typed as seconds (`90`), minutes and seconds (`1:30`) or hours, minutes and seconds (`1:02:03`).
