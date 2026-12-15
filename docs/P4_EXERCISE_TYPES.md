@@ -57,3 +57,11 @@ Status: **app part done, backend part (Claude B) pending.** Nothing here is comp
 5. Old weighted exercises behave exactly as before (kg + reps, e1RM, PRs).
 6. Before the backend migration: the new sets sync as "waiting for server" and retry later; nothing is lost.
 7. Progress → Muscles counts bodyweight sets in the 28-day totals.
+
+## Status after Claude B's backend (2026-12-15)
+Checked against his package (details in `docs/BACKEND_EXERCISE_TYPES.md` section 7, and `HANDOVER_CLAUDE_A_EXERCISE_TYPES.md`):
+- Column names, values, nullability and NULL-vs-0 rules match the app. Record kinds `max_reps`, `max_duration_s`, `max_added_weight`, `min_assistance` match what the exercise screen reads. Volume (weighted load plus added load of weighted bodyweight) matches `loadVolume`.
+- The server refuses a completed timed set without `duration_s` and a completed bodyweight/weighted-bodyweight/assisted set without reps; the app validates the same before saving, and the fake test server enforces it.
+- `99_app_exercise_type_payloads.test.sql` pushes the app's exact payloads through the sync API.
+Still open: `min_assistance` display (lower is better, improvement = previous_value − value); calling `api_recompute_records` after an exercise type is changed (the owner can run `backend/scripts/recompute_records.sql`); the phone's own suggestion rules for the new `reduce_assistance` / `add_duration` actions are server-side only for now; P4b charts.
+Apply order: backend patch (`P4-backend-claude-b.patch`), back up and apply the migration, then this patch.
