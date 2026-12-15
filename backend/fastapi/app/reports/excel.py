@@ -14,14 +14,17 @@ from app.reports.periods import Period
 SHEETS = [
     ("Workout sessions", """select local_date as "Date", name as "Workout", status as "Status", (started_at at time zone pfs_tz()) as "Started (local time)",
         round(duration_s / 60.0) as "Duration (min)", exercises_done as "Exercises done", exercises_skipped as "Exercises skipped",
-        working_sets as "Working sets", total_reps as "Total reps", volume_kg as "Volume (kg)", array_to_string(muscles_trained, ', ') as "Muscles trained"
+        working_sets as "Working sets", total_reps as "Total reps", volume_kg as "Volume (kg)", array_to_string(muscles_trained, ', ') as "Muscles trained",
+        bodyweight_reps as "Bodyweight reps", duration_total_s as "Timed work (s)"
         from v_session_summary where local_date between :d1 and :d2 order by started_at"""),
     ("Exercise sets", """select st.local_date as "Date", ws.name as "Workout", e.name as "Exercise", st.set_type as "Set type", st.set_number as "Set no.",
-        st.weight_kg as "Weight (kg)", st.reps as "Reps", st.rir as "RIR", st.rpe as "RPE", st.rest_s as "Rest (s)", st.completed as "Completed", st.notes as "Notes"
+        st.weight_kg as "Weight (kg)", st.reps as "Reps", st.rir as "RIR", st.rpe as "RPE", st.rest_s as "Rest (s)", st.completed as "Completed", st.notes as "Notes",
+        e.exercise_type as "Exercise type", st.duration_s as "Duration (s)"
         from sets st join session_exercises se on se.id = st.session_exercise_id join workout_sessions ws on ws.id = se.session_id join exercises e on e.id = se.exercise_id
         where st.deleted_at is null and se.deleted_at is null and ws.deleted_at is null and st.local_date between :d1 and :d2 order by st.occurred_at, st.set_type, st.set_number"""),
     ("Strength progression", """select b.local_date as "Date", e.name as "Exercise", b.top_weight_kg as "Top weight (kg)", b.max_reps as "Most reps in a set",
-        b.best_e1rm_kg as "Best estimated 1RM (kg, estimate)", b.volume_kg as "Volume (kg)"
+        b.best_e1rm_kg as "Best estimated 1RM (kg, estimate)", b.volume_kg as "Volume (kg)",
+        b.exercise_type as "Exercise type", b.total_reps as "Total reps", b.max_duration_s as "Longest set (s)", b.min_assistance_kg as "Lowest assistance (kg)"
         from v_exercise_session_best b join exercises e on e.id = b.exercise_id
         where b.session_status = 'completed' and b.local_date between :d1 and :d2 order by e.name, b.occurred_at"""),
     ("Personal records", """select pr.achieved_on as "Date", coalesce(e.name, 'Whole workout') as "Exercise", pr.kind as "Record type", pr.value as "Value",
@@ -133,7 +136,8 @@ def _summary_sheet(ws, period: Period, s: dict):
     ws.append(["Period", period.label]); ws.append(["From", period.start]); ws.append(["To", period.end]); ws.append([])
     ws.append(["Key figures", "Value"]); ws["A6"].font = Font(bold=True); ws["B6"].font = Font(bold=True)
     t, a = s["training"], s["training"]["attendance"]
-    for label, v in [("Workouts completed", t["sessions"]), ("Working sets", t["working_sets"]), ("Total volume (kg)", t["volume_kg"]),
+    for label, v in [("Workouts completed", t["sessions"]), ("Working sets", t["working_sets"]), ("Total volume (kg, external load only)", t["volume_kg"]),
+                     ("Bodyweight reps (not in the volume)", t["bodyweight_reps"]), ("Timed work (s, not in the volume)", t["duration_total_s"]),
                      ("Scheduled sessions", a["scheduled"]), ("Completed sessions", a["completed"]), ("Missed sessions", a["missed"]),
                      ("Days inside planned breaks", a["break_days"]), ("Consistency (%)", a["consistency_pct"]), ("Personal records", len(s["strength"]["records"])),
                      ("Average sleep (h)", s["recovery"]["sleep"].get("avg_hours")), ("Average steps", s["lifestyle"]["steps"].get("avg_steps"))]:
@@ -142,7 +146,7 @@ def _summary_sheet(ws, period: Period, s: dict):
     for o in s["observations"]:
         ws.append([o["text"]])
     ws.append([]); ws.append(["These are observations from your own records and estimates. They are not medical advice and not a diagnosis."])
-    ws.column_dimensions["A"].width = 34; ws.column_dimensions["B"].width = 24
+    ws.column_dimensions["A"].width = 38; ws.column_dimensions["B"].width = 24
 
 
 def build_workbook(conn, period: Period, summary: dict, sections=None) -> bytes:

@@ -1,4 +1,5 @@
-"""Builds the report summary for a period from the database views. Read-only. Every figure here is an observation or an estimate."""
+"""Builds the report summary for a period from the database views. Read-only. Every figure here is an observation or an estimate.
+Units are never mixed: volume_kg is external-load volume only (weighted load plus added load of weighted-bodyweight sets); bodyweight reps and timed seconds are reported apart."""
 from datetime import date
 from decimal import Decimal
 
@@ -32,6 +33,10 @@ def pct_change(a, b):
     return round((float(b) - float(a)) / float(a) * 100, 1)
 
 
+def _g(x):
+    return f"{float(x):g}"
+
+
 def data_date_range(conn):
     r = one(conn, """select min(d) as first, max(d) as last from (
         select local_date as d from workout_sessions where deleted_at is null union all select local_date from body_measurements where deleted_at is null
@@ -44,9 +49,11 @@ def data_date_range(conn):
 
 def _training(conn, d1, d2):
     t = one(conn, """select count(*) as sessions, coalesce(sum(volume_kg), 0) as volume_kg, coalesce(sum(working_sets), 0) as working_sets,
-                            coalesce(sum(total_reps), 0) as total_reps, round(avg(duration_s) / 60.0) as avg_duration_min
+                            coalesce(sum(total_reps), 0) as total_reps, coalesce(sum(bodyweight_reps), 0) as bodyweight_reps,
+                            coalesce(sum(duration_total_s), 0) as duration_total_s, round(avg(duration_s) / 60.0) as avg_duration_min
                      from v_session_summary where status = 'completed' and local_date between :d1 and :d2""", d1=d1, d2=d2)
-    t["weekly"] = rows(conn, """select date_trunc('week', local_date)::date as week_start, count(*) as sessions, sum(volume_kg) as volume_kg
+    t["weekly"] = rows(conn, """select date_trunc('week', local_date)::date as week_start, count(*) as sessions, sum(volume_kg) as volume_kg,
+                                       sum(total_reps) as total_reps, sum(duration_total_s) as duration_total_s
                                 from v_session_summary where status = 'completed' and local_date between :d1 and :d2 group by 1 order by 1""", d1=d1, d2=d2)
     a = one(conn, """select count(*) filter (where is_scheduled_training and (is_done or is_missed)) as scheduled,
                             count(*) filter (where is_scheduled_training and is_done) as completed, count(*) filter (where is_missed) as missed,
@@ -59,15 +66,43 @@ def _training(conn, d1, d2):
     return t
 
 
+def _progress(e):
+    """The measure that shows progress for this exercise type, with its first and last value in the period.
+    lower_is_better is true for assistance: a negative change_pct is an improvement there."""
+    t = e["exercise_type"]
+    if t in ("weighted", "weighted_bodyweight") and e["first_e1rm_kg"] is not None:
+        m, a, b, lower = "e1rm_kg", e["first_e1rm_kg"], e["last_e1rm_kg"], False
+    elif t == "assisted" and e["first_assistance_kg"] is not None:
+        m, a, b, lower = "assistance_kg", e["first_assistance_kg"], e["last_assistance_kg"], True
+    elif t == "duration" and e["first_max_duration_s"] is not None:
+        m, a, b, lower = "max_duration_s", e["first_max_duration_s"], e["last_max_duration_s"], False
+    elif e["first_max_reps"] is not None:
+        m, a, b, lower = "max_reps", e["first_max_reps"], e["last_max_reps"], False
+    else:
+        return {"measure": None, "first": None, "last": None, "change_pct": None, "lower_is_better": False}
+    return {"measure": m, "first": a, "last": b, "change_pct": pct_change(a, b) if e["sessions"] >= 2 else None, "lower_is_better": lower}
+
+
 def _strength(conn, d1, d2):
-    ex = rows(conn, """select e.name as exercise, count(*) as sessions,
+    ex = rows(conn, """select e.name as exercise, e.exercise_type, count(*) as sessions,
                          (array_agg(b.best_e1rm_kg order by b.occurred_at) filter (where b.best_e1rm_kg is not null))[1] as first_e1rm_kg,
                          (array_agg(b.best_e1rm_kg order by b.occurred_at desc) filter (where b.best_e1rm_kg is not null))[1] as last_e1rm_kg,
-                         max(b.top_weight_kg) as top_weight_kg, sum(b.volume_kg) as volume_kg
+                         max(b.top_weight_kg) as top_weight_kg, sum(b.volume_kg) as volume_kg,
+                         max(b.max_reps) as max_reps, sum(b.total_reps) as total_reps,
+                         (array_agg(b.max_reps order by b.occurred_at) filter (where b.max_reps is not null))[1] as first_max_reps,
+                         (array_agg(b.max_reps order by b.occurred_at desc) filter (where b.max_reps is not null))[1] as last_max_reps,
+                         max(b.max_duration_s) as max_duration_s, sum(b.total_duration_s) as total_duration_s,
+                         (array_agg(b.max_duration_s order by b.occurred_at) filter (where b.max_duration_s is not null))[1] as first_max_duration_s,
+                         (array_agg(b.max_duration_s order by b.occurred_at desc) filter (where b.max_duration_s is not null))[1] as last_max_duration_s,
+                         min(b.min_assistance_kg) as lowest_assistance_kg,
+                         (array_agg(b.min_assistance_kg order by b.occurred_at) filter (where b.min_assistance_kg is not null))[1] as first_assistance_kg,
+                         (array_agg(b.min_assistance_kg order by b.occurred_at desc) filter (where b.min_assistance_kg is not null))[1] as last_assistance_kg
                        from v_exercise_session_best b join exercises e on e.id = b.exercise_id
-                       where b.session_status = 'completed' and b.local_date between :d1 and :d2 group by e.id, e.name order by sum(b.volume_kg) desc""", d1=d1, d2=d2)
+                       where b.session_status = 'completed' and b.local_date between :d1 and :d2 group by e.id, e.name, e.exercise_type
+                       order by coalesce(sum(b.volume_kg), 0) desc, sum(b.total_reps) desc, e.name""", d1=d1, d2=d2)
     for e in ex:
         e["e1rm_change_pct"] = pct_change(e["first_e1rm_kg"], e["last_e1rm_kg"]) if e["sessions"] >= 2 else None
+        e["progress"] = _progress(e)
     series = {}
     for r in rows(conn, """select e.name as exercise, b.local_date, b.best_e1rm_kg from v_exercise_session_best b join exercises e on e.id = b.exercise_id
                            where b.session_status = 'completed' and b.best_e1rm_kg is not null and b.local_date between :d1 and :d2 order by e.name, b.occurred_at""", d1=d1, d2=d2):
@@ -160,6 +195,13 @@ def observations(s: dict) -> list:
     t, a = s["training"], s["training"]["attendance"]
     if t["sessions"]:
         add("training_volume", f"{t['sessions']} workouts, {t['working_sets']} working sets and a total volume of {round(t['volume_kg']):,} kg were logged.")
+        if t["bodyweight_reps"] or t["duration_total_s"]:
+            parts = []
+            if t["bodyweight_reps"]:
+                parts.append(f"{int(t['bodyweight_reps']):,} reps without an external load")
+            if t["duration_total_s"]:
+                parts.append(f"{int(t['duration_total_s']):,} seconds of timed work")
+            add("bodyweight_work", "Also logged, and not part of the kg volume: " + " and ".join(parts) + ".")
     if a["scheduled"]:
         add("consistency", f"{a['completed']} of {a['scheduled']} scheduled sessions were completed ({a['consistency_pct']}%). Rest days, rescheduled days and planned breaks are not counted as missed.")
     if a["break_days"]:
@@ -169,6 +211,15 @@ def observations(s: dict) -> list:
         add("records", f"{len(recs)} personal record(s) were set in this period.")
     for e in [e for e in s["strength"]["exercises"] if e["e1rm_change_pct"] is not None][:3]:
         add("strength_change", f"Estimated 1RM for {e['exercise']} changed by {e['e1rm_change_pct']:+}% between its first and last session (an estimate, not a measurement).")
+    for e in [e for e in s["strength"]["exercises"] if e["progress"]["measure"] not in (None, "e1rm_kg") and e["progress"]["change_pct"] is not None][:3]:
+        p = e["progress"]
+        a1, b1 = _g(p["first"]), _g(p["last"])
+        if p["measure"] == "max_reps":
+            add("reps_change", f"Most reps in one set for {e['exercise']} went from {a1} to {b1} ({p['change_pct']:+}%).")
+        elif p["measure"] == "max_duration_s":
+            add("duration_change", f"Longest timed set for {e['exercise']} went from {a1} s to {b1} s ({p['change_pct']:+}%).")
+        else:
+            add("assistance_change", f"Assistance for {e['exercise']} went from {a1} kg to {b1} kg ({p['change_pct']:+}%; less assistance is progress).")
     for m in s["body"]["measurements"]:
         if m["change"] is not None and m["measurement_type"] in ("weight", "body_fat", "waist"):
             how = f" ({m['method'].replace('_', ' ')})" if m["method"] else ""

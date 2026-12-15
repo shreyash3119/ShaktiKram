@@ -1,0 +1,571 @@
+{
+  "function": "calc_progression",
+  "cases": [
+    {
+      "name": "bodyweight inside the range: add a rep",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 8
+          },
+          {
+            "reps": 8
+          },
+          {
+            "reps": 8
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_reps",
+        "suggested_weight_kg": null,
+        "target_reps": 9,
+        "reason_codes": [
+          "within_range"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight at the top of the range: keep adding reps",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_reps",
+        "suggested_weight_kg": null,
+        "target_reps": 13,
+        "reason_codes": [
+          "top_of_range_bodyweight"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight with fewer sets than prescribed: repeat",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "repeat",
+        "suggested_weight_kg": null,
+        "target_reps": 12,
+        "reason_codes": [
+          "incomplete_sets"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight below the range: repeat",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 8
+          },
+          {
+            "reps": 7
+          },
+          {
+            "reps": 6
+          }
+        ]
+      },
+      "expect": {
+        "action": "repeat",
+        "suggested_weight_kg": null,
+        "target_reps": 8,
+        "reason_codes": [
+          "below_rep_range"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight with no reps in reserve: repeat",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 12,
+            "rir": 0
+          },
+          {
+            "reps": 12,
+            "rir": 0
+          },
+          {
+            "reps": 12,
+            "rir": 0
+          }
+        ]
+      },
+      "expect": {
+        "action": "repeat",
+        "suggested_weight_kg": null,
+        "target_reps": 12,
+        "reason_codes": [
+          "effort_very_high"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight with a restriction: review",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          }
+        ],
+        "restricted": true
+      },
+      "expect": {
+        "action": "review",
+        "suggested_weight_kg": null,
+        "reason_codes": [
+          "restriction_active"
+        ]
+      }
+    },
+    {
+      "name": "bodyweight deload: bottom of the range, no weight",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "bodyweight",
+        "sets": [
+          {
+            "reps": 10
+          },
+          {
+            "reps": 10
+          },
+          {
+            "reps": 10
+          }
+        ],
+        "deload_active": true
+      },
+      "expect": {
+        "action": "deload",
+        "suggested_weight_kg": null,
+        "target_reps": 8,
+        "reason_codes": [
+          "deload_period"
+        ]
+      }
+    },
+    {
+      "name": "weighted bodyweight, nothing added yet: first weight step",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "weighted_bodyweight",
+        "sets": [
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          },
+          {
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "increase",
+        "suggested_weight_kg": 2.5,
+        "target_reps": 8,
+        "reason_codes": [
+          "top_of_range_all_sets"
+        ]
+      }
+    },
+    {
+      "name": "weighted bodyweight with added load: add a rep",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "weighted_bodyweight",
+        "sets": [
+          {
+            "weight_kg": 5,
+            "reps": 10
+          },
+          {
+            "weight_kg": 5,
+            "reps": 10
+          },
+          {
+            "weight_kg": 5,
+            "reps": 10
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_reps",
+        "suggested_weight_kg": 5,
+        "target_reps": 11,
+        "reason_codes": [
+          "within_range"
+        ]
+      }
+    },
+    {
+      "name": "assisted at the top of the range: reduce assistance",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 5,
+        "exercise_type": "assisted",
+        "sets": [
+          {
+            "weight_kg": 30,
+            "reps": 12
+          },
+          {
+            "weight_kg": 30,
+            "reps": 12
+          },
+          {
+            "weight_kg": 30,
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "reduce_assistance",
+        "suggested_weight_kg": 25,
+        "target_reps": 8,
+        "reason_codes": [
+          "top_of_range_all_sets"
+        ]
+      }
+    },
+    {
+      "name": "assisted inside the range: add a rep",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 5,
+        "exercise_type": "assisted",
+        "sets": [
+          {
+            "weight_kg": 30,
+            "reps": 10
+          },
+          {
+            "weight_kg": 30,
+            "reps": 10
+          },
+          {
+            "weight_kg": 30,
+            "reps": 10
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_reps",
+        "suggested_weight_kg": 30,
+        "target_reps": 11,
+        "reason_codes": [
+          "within_range"
+        ]
+      }
+    },
+    {
+      "name": "assisted tie: the lower assistance counts",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 5,
+        "exercise_type": "assisted",
+        "sets": [
+          {
+            "weight_kg": 30,
+            "reps": 10
+          },
+          {
+            "weight_kg": 30,
+            "reps": 10
+          },
+          {
+            "weight_kg": 20,
+            "reps": 8
+          },
+          {
+            "weight_kg": 20,
+            "reps": 8
+          }
+        ]
+      },
+      "expect": {
+        "action": "repeat",
+        "suggested_weight_kg": 20,
+        "target_reps": 8,
+        "reason_codes": [
+          "incomplete_sets"
+        ]
+      }
+    },
+    {
+      "name": "assisted: assistance never goes below zero",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 5,
+        "exercise_type": "assisted",
+        "sets": [
+          {
+            "weight_kg": 2.5,
+            "reps": 12
+          },
+          {
+            "weight_kg": 2.5,
+            "reps": 12
+          },
+          {
+            "weight_kg": 2.5,
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "reduce_assistance",
+        "suggested_weight_kg": 0,
+        "target_reps": 8,
+        "reason_codes": [
+          "top_of_range_all_sets"
+        ]
+      }
+    },
+    {
+      "name": "assisted with no assistance left: keep adding reps",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 5,
+        "exercise_type": "assisted",
+        "sets": [
+          {
+            "weight_kg": 0,
+            "reps": 12
+          },
+          {
+            "weight_kg": 0,
+            "reps": 12
+          },
+          {
+            "weight_kg": 0,
+            "reps": 12
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_reps",
+        "suggested_weight_kg": 0,
+        "target_reps": 13,
+        "reason_codes": [
+          "top_of_range_bodyweight"
+        ]
+      }
+    },
+    {
+      "name": "duration: all sets done, add seconds",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "duration",
+        "sets": [
+          {
+            "duration_s": 30
+          },
+          {
+            "duration_s": 30
+          },
+          {
+            "duration_s": 30
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_duration",
+        "suggested_weight_kg": null,
+        "target_reps": null,
+        "target_duration_s": 35,
+        "reason_codes": [
+          "duration_progress"
+        ]
+      }
+    },
+    {
+      "name": "duration: fewer sets than prescribed, repeat",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "duration",
+        "sets": [
+          {
+            "duration_s": 30
+          },
+          {
+            "duration_s": 30
+          }
+        ]
+      },
+      "expect": {
+        "action": "repeat",
+        "target_duration_s": 30,
+        "reason_codes": [
+          "incomplete_sets"
+        ]
+      }
+    },
+    {
+      "name": "duration: no history",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "duration",
+        "sets": []
+      },
+      "expect": {
+        "action": "no_history",
+        "suggested_weight_kg": null,
+        "reason_codes": [
+          "no_history"
+        ]
+      }
+    },
+    {
+      "name": "duration: own step size",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "duration",
+        "duration_step_s": 10,
+        "sets": [
+          {
+            "duration_s": 40
+          },
+          {
+            "duration_s": 40
+          },
+          {
+            "duration_s": 40
+          }
+        ]
+      },
+      "expect": {
+        "action": "add_duration",
+        "target_duration_s": 50,
+        "reason_codes": [
+          "duration_progress"
+        ]
+      }
+    },
+    {
+      "name": "weighted given explicitly behaves like the default",
+      "input": {
+        "rep_min": 8,
+        "rep_max": 12,
+        "target_sets": 3,
+        "increment_kg": 2.5,
+        "exercise_type": "weighted",
+        "sets": [
+          {
+            "weight_kg": 60,
+            "reps": 12,
+            "rir": 2
+          },
+          {
+            "weight_kg": 60,
+            "reps": 12,
+            "rir": 2
+          },
+          {
+            "weight_kg": 60,
+            "reps": 12,
+            "rir": 2
+          }
+        ]
+      },
+      "expect": {
+        "action": "increase",
+        "suggested_weight_kg": 62.5,
+        "target_reps": 8,
+        "reason_codes": [
+          "top_of_range_all_sets"
+        ]
+      }
+    }
+  ]
+}

@@ -21,6 +21,7 @@ PY="$(command -v python)"
 P="psql -v ON_ERROR_STOP=1 -q"
 
 $P -d "$DB" -f backend/tests/sample_data.sql
+$P -d "$DB" -f backend/tests/sample_data_bodyweight.sql
 $P -d postgres -c "alter role pfs_reader login password 'pfs_reader_test'"
 
 echo "Checking Stage 5 test dependencies..."

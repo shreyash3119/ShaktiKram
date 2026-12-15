@@ -19,6 +19,7 @@ BODY = ParagraphStyle("body", parent=_ss["BodyText"], fontSize=9, leading=12)
 SMALL = ParagraphStyle("small", parent=BODY, fontSize=8, textColor=colors.HexColor("#555555"))
 CELL = ParagraphStyle("cell", parent=BODY, fontSize=8, leading=10)
 NOTE = "These are observations from your own records and estimates. They are not medical advice and not a diagnosis."
+MEASURE_LABELS = {"e1rm_kg": "Est. 1RM (kg)", "max_reps": "Most reps in a set", "max_duration_s": "Longest set (s)", "assistance_kg": "Assistance (kg, lower is better)"}
 
 
 def _f(v, nd=1):
@@ -80,7 +81,9 @@ def build_pdf(s: dict, sections=None) -> bytes:
             kpi.append([labels[m["key"]], _f(m["current"], 0 if m["key"] in ("volume_kg", "avg_steps") else 1), _f(m["previous"], 0 if m["key"] in ("volume_kg", "avg_steps") else 1),
                         "-" if m["change_pct"] is None else f"{m['change_pct']:+}%"])
     else:
-        kpi += [["Workouts", t["sessions"]], ["Working sets", t["working_sets"]], ["Total volume (kg)", _f(t["volume_kg"], 0)], ["Consistency (%)", _f(a["consistency_pct"])],
+        kpi += [["Workouts", t["sessions"]], ["Working sets", t["working_sets"]], ["Total volume (kg, external load only)", _f(t["volume_kg"], 0)],
+                ["Bodyweight reps (not in the volume)", _f(t["bodyweight_reps"], 0)], ["Timed work (s, not in the volume)", _f(t["duration_total_s"], 0)],
+                ["Consistency (%)", _f(a["consistency_pct"])],
                 ["Personal records", len(s["strength"]["records"])], ["Average sleep (h)", _f(s["recovery"]["sleep"].get("avg_hours"))],
                 ["Average steps", _f(s["lifestyle"]["steps"].get("avg_steps"), 0)]]
     story += _section("Overview", _table(kpi, [70 * mm, 35 * mm] + ([35 * mm, 25 * mm] if "comparison" in s else [])))
@@ -95,8 +98,12 @@ def build_pdf(s: dict, sections=None) -> bytes:
 
     mark = len(story)
     ex = s["strength"]["exercises"][:10]
-    str_parts = [_table([["Exercise", "Sessions", "First 1RM (kg)", "Last 1RM (kg)", "Change", "Top weight (kg)"]] +
-                        [[e["exercise"], e["sessions"], _f(e["first_e1rm_kg"]), _f(e["last_e1rm_kg"]), "-" if e["e1rm_change_pct"] is None else f"{e['e1rm_change_pct']:+}%", _f(e["top_weight_kg"])] for e in ex])] if ex else [Paragraph("No workouts in this period.", BODY)]
+    str_parts = [_table([["Exercise", "Sessions", "Measure", "First", "Last", "Change", "Top weight (kg)"]] +
+                        [[e["exercise"], e["sessions"], MEASURE_LABELS.get(e["progress"]["measure"], "-"), _f(e["progress"]["first"]), _f(e["progress"]["last"]),
+                          "-" if e["progress"]["change_pct"] is None else f"{e['progress']['change_pct']:+}%", _f(e["top_weight_kg"])] for e in ex])] if ex else [Paragraph("No workouts in this period.", BODY)]
+    if ex:
+        str_parts.append(Paragraph("The measure depends on the exercise type: weighted work uses an estimated 1RM, bodyweight work uses reps, timed work uses seconds, "
+                                   "assisted work uses the assistance in kg (less is progress). Different units are never added together.", SMALL))
     recs = s["strength"]["records"][:12]
     if recs:
         str_parts += [Spacer(1, 4), _table([["Date", "Exercise", "Record", "Value", "Previous"]] + [[r["achieved_on"], r["exercise"], _words(r["kind"]), _f(r["value"]), _f(r["previous_value"])] for r in recs]),

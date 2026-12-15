@@ -1,0 +1,131 @@
+{
+  "function": "calc_trend",
+  "cases": [
+    {
+      "name": "assistance falling steadily: improving (lower is better)",
+      "input": {
+        "series": [
+          30,
+          25,
+          20,
+          15
+        ],
+        "lower_is_better": true
+      },
+      "expect": {
+        "signal": "improving",
+        "change_pct": -50.0
+      }
+    },
+    {
+      "name": "assistance rising after the best: declining",
+      "input": {
+        "series": [
+          20,
+          15,
+          10,
+          16
+        ],
+        "lower_is_better": true
+      },
+      "expect": {
+        "signal": "declining",
+        "change_pct": -20.0
+      }
+    },
+    {
+      "name": "assistance flat: plateau",
+      "input": {
+        "series": [
+          20,
+          20.1,
+          19.9,
+          20
+        ],
+        "lower_is_better": true
+      },
+      "expect": {
+        "signal": "plateau",
+        "change_pct": 0.0
+      }
+    },
+    {
+      "name": "assistance reached zero: improving",
+      "input": {
+        "series": [
+          10,
+          5,
+          2,
+          0
+        ],
+        "lower_is_better": true
+      },
+      "expect": {
+        "signal": "improving",
+        "change_pct": -100.0
+      }
+    },
+    {
+      "name": "assistance already zero at the start: no trend",
+      "input": {
+        "series": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lower_is_better": true
+      },
+      "expect": {
+        "signal": "insufficient_data",
+        "change_pct": null
+      }
+    },
+    {
+      "name": "max reps 6 to 12: improving",
+      "input": {
+        "series": [
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "expect": {
+        "signal": "improving",
+        "change_pct": 100.0
+      }
+    },
+    {
+      "name": "hold time growing: improving",
+      "input": {
+        "series": [
+          30,
+          45,
+          60,
+          60
+        ]
+      },
+      "expect": {
+        "signal": "improving",
+        "change_pct": 100.0
+      }
+    },
+    {
+      "name": "flag off explicitly: higher is better as before",
+      "input": {
+        "series": [
+          100,
+          102,
+          104,
+          106
+        ],
+        "lower_is_better": false
+      },
+      "expect": {
+        "signal": "improving",
+        "change_pct": 6.0
+      }
+    }
+  ]
+}
