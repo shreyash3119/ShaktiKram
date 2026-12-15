@@ -503,7 +503,7 @@ class TrainingRepository {
         }
       }
     }
-    return out;
+    return inferBodyweight(out);
   }
 
   /// Like [completedLog], but with EVERY completed set (warm-ups included), for the Progress charts.
@@ -520,7 +520,7 @@ class TrainingRepository {
         }
       }
     }
-    return out;
+    return inferBodyweight(out);
   }
 
   /// A session with its exercises, their sets and its totals, in one read (for the history and workout screens).

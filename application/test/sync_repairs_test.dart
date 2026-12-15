@@ -154,6 +154,59 @@ void main() {
     });
   });
 
+  group('set number reuse', () {
+    Map<String, dynamic> set(String id, int n) => {'id': id, 'session_exercise_id': uid(9), 'set_type': 'working', 'set_number': n, 'reps': 8};
+    final key = '${uid(9)}|working|3';
+
+    test('the refusal is its own kind and is retried by hand or by itself', () {
+      final op = _op(3, 'sets', uid(2), set(uid(2), 3), state: OpState.rejected, error: 'validation_failed')
+          .copyWith(message: 'duplicate key value violates unique constraint "uq_sets_number"');
+      expect(issueKind(op), IssueKind.ordering);
+      expect(issueActions(op, serverCopyKnown: false), [IssueAction.resubmit, IssueAction.discard]);
+      expect(resubmitProblem(op, depth: 0, serverCopyKnown: false, missingRefs: const []), isNull);
+      // Another refusal on another table keeps its old kind.
+      final other = _op(3, 'split_versions', uid(2), {'id': uid(2)}, state: OpState.rejected, error: 'validation_failed')
+          .copyWith(message: 'duplicate key value violates unique constraint "uq_sets_number"');
+      expect(issueKind(other), IssueKind.invalid);
+    });
+
+    test('a new set waits while the delete of the set that had its number is itself waiting', () {
+      // The old set 3 was created and deleted while offline, and a new set 3 was logged after that.
+      final ops = [
+        _op(1, 'sets', uid(1), set(uid(1), 3)),
+        _op(2, 'sets', uid(1), {}, action: 'delete'),
+        _op(3, 'sets', uid(2), set(uid(2), 3)),
+      ];
+      bool no(OutboxOp _) => false;
+      final before = splitPendingOps(ops, issueRecordOnServer: no, onServer: (_) => false);
+      expect(before.ready.map((o) => o.seq), [1, 3], reason: 'what used to happen: the new set went in the same pass as the old one');
+      final after = splitPendingOps(ops, issueRecordOnServer: no, onServer: (_) => false, setKeys: {uid(1): key});
+      expect(after.ready.map((o) => o.seq), [1]);
+      expect(after.waiting.map((o) => o.seq), [2, 3]);
+    });
+
+    test('nothing is held back when the delete can go first', () {
+      // The old set is already on the server, so its delete is ready and precedes the new set in the same pass.
+      final ops = [
+        _op(2, 'sets', uid(1), {}, action: 'delete'),
+        _op(3, 'sets', uid(2), set(uid(2), 3)),
+      ];
+      final out = splitPendingOps(ops, issueRecordOnServer: (_) => false, onServer: (id) => id == uid(1), setKeys: {uid(1): key});
+      expect(out.ready.map((o) => o.seq), [2, 3]);
+      expect(out.waiting, isEmpty);
+    });
+
+    test('a set with another number or another exercise is not held', () {
+      final ops = [
+        _op(1, 'sets', uid(1), set(uid(1), 3)),
+        _op(2, 'sets', uid(1), {}, action: 'delete'),
+        _op(3, 'sets', uid(2), set(uid(2), 4)),
+      ];
+      final out = splitPendingOps(ops, issueRecordOnServer: (_) => false, onServer: (_) => false, setKeys: {uid(1): key});
+      expect(out.ready.map((o) => o.seq), [1, 3]);
+    });
+  });
+
   test('the in-memory store rebuilds nothing when nothing is lost', () async {
     final store = MemoryLocalStore();
     await store.saveLocal(_op(1, 'sessions', uid(1), {'id': uid(1)}).copyWith(state: OpState.pending));

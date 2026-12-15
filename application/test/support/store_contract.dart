@@ -588,6 +588,25 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
         expect((await store.liveWorkout('s2'))!['draft_kg'], '60');
       });
 
+      test('a set that took the number of a just-deleted set is not sent before that delete, and a refused one is retried', () async {
+        final key = {'session_exercise_id': uid(9), 'set_type': 'working', 'set_number': 3};
+        final a = await store.saveLocal(op('op-1', 'sets', uid(1), {'id': uid(1), ...key, 'reps': 5}));
+        await store.saveLocal(op('op-2', 'sets', uid(1), {}, action: 'delete'));
+        final b = await store.saveLocal(op('op-3', 'sets', uid(2), {'id': uid(2), ...key, 'reps': 8}));
+        // Only the create of the old set goes first; its delete and the new set follow in a later pass, in that order.
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-1']);
+        await store.recordResult(a, const OpResult(opId: 'op-1', result: 'applied', rev: 10));
+        expect((await store.pendingOps()).map((o) => o.opId), ['op-2', 'op-3']);
+
+        // If the server still refuses the new set for its number, it is sent again by itself (a few times).
+        await store.recordResult(b, const OpResult(opId: 'op-3', result: 'rejected', errorCode: 'validation_failed', message: 'duplicate key value violates unique constraint "uq_sets_number"'));
+        expect(issueKind((await store.issues()).single), IssueKind.ordering);
+        expect(await store.autoRecoverIssues(), 1);
+        final retry = (await store.pendingOps()).firstWhere((o) => o.replacesOpId == 'op-3');
+        expect(retry.payload['set_number'], 3);
+        expect(await store.issueCount(), 0);
+      });
+
       test('a change the server refused for a missing column is retried by itself, later and later, with the same data', () async {
         const why = 'validation_failed: unknown or protected field(s): missed_policy, always_off_sunday';
         final v = {'id': uid(1), 'name': 'Apex', 'missed_policy': 'ask', 'always_off_sunday': true};

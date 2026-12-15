@@ -370,10 +370,23 @@ class SqfliteLocalStore implements LocalStore {
       'SELECT id FROM records WHERE server_rev IS NOT NULL',
     );
     final serverIds = {for (final r in rows) r['id'] as String};
+    // Number keys of the sets that have a delete queued (see splitPendingOps).
+    final deleted = {
+      for (final o in all)
+        if (o.state == OpState.pending && o.entity == 'sets' && o.action == 'delete' && o.recordId != null) o.recordId!,
+    };
+    final setKeys = <String, String>{};
+    for (final id in deleted) {
+      final r = await db.query('records', columns: ['data'], where: 'entity = ? AND id = ?', whereArgs: ['sets', id], limit: 1);
+      if (r.isEmpty) continue;
+      final k = setNumberKey(jsonDecode(r.first['data'] as String) as Map<String, dynamic>);
+      if (k != null) setKeys[id] = k;
+    }
     return splitPendingOps(
       all,
       issueRecordOnServer: (i) => withServer.contains(i.opId),
       onServer: serverIds.contains,
+      setKeys: setKeys,
     );
   }
 
@@ -856,7 +869,7 @@ class SqfliteLocalStore implements LocalStore {
       final candidates = all.where(
         (o) =>
             isActiveIssue(o, all) &&
-            (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind),
+            (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind || issueKind(o) == IssueKind.ordering),
       );
       final when = now ?? DateTime.now();
       for (final o in candidates.toList()) {
@@ -865,6 +878,8 @@ class SqfliteLocalStore implements LocalStore {
         if (!isActiveIssue(o, all)) continue;
         if (issueKind(o) == IssueKind.serverBehind) {
           if (!serverBehindDue(o, chainDepth(o, byId), when)) continue;
+        } else if (issueKind(o) == IssueKind.ordering) {
+          if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
         } else {
           if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
           if ((await _missingRefs(txn, o, all)).isNotEmpty) continue;

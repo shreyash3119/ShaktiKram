@@ -14,7 +14,11 @@ class ExerciseLog {
     required this.exerciseId,
     required this.sets,
     this.type = ExerciseType.weighted,
+    this.inferred = false,
   });
+
+  /// True when [type] was worked out from the sets (see [inferBodyweight]) rather than chosen for the exercise.
+  final bool inferred;
 
   /// How the exercise is logged; it decides what counts as a set and what a record is. Older exercises are weighted.
   final ExerciseType type;
@@ -23,6 +27,37 @@ class ExerciseLog {
   final String localDate;
   final String exerciseId;
   final List<LoggedSet> sets;
+
+  ExerciseLog withType(ExerciseType t, {bool inferred = false}) => ExerciseLog(
+    sessionId: sessionId,
+    startedAt: startedAt,
+    localDate: localDate,
+    exerciseId: exerciseId,
+    sets: sets,
+    type: t,
+    inferred: inferred,
+  );
+}
+
+/// Exercises that were saved as weighted but have only ever been logged without a weight (nothing, or 0 kg) are read as
+/// bodyweight exercises: their sets would otherwise count for nothing. This changes no stored data and no stored type; it
+/// is dropped by itself the first time a weight above 0 is logged, and the owner can make it permanent by choosing the
+/// type. Needs at least one completed set with reps. Exercises that already have another type are never touched.
+List<ExerciseLog> inferBodyweight(List<ExerciseLog> logs) {
+  final unloaded = <String, bool>{};
+  for (final l in logs) {
+    if (l.type != ExerciseType.weighted) continue;
+    for (final s in l.sets) {
+      if (!s.completed || (s.reps ?? 0) < 1) continue;
+      final none = (s.weightKg ?? 0) == 0;
+      unloaded[l.exerciseId] = (unloaded[l.exerciseId] ?? true) && none;
+    }
+  }
+  if (!unloaded.values.any((v) => v)) return logs;
+  return [
+    for (final l in logs)
+      l.type == ExerciseType.weighted && (unloaded[l.exerciseId] ?? false) ? l.withType(ExerciseType.bodyweight, inferred: true) : l,
+  ];
 }
 
 /// The best completed working set of an exercise by its own measure: the highest estimated 1RM (then the heavier weight)

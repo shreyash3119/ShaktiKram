@@ -155,6 +155,14 @@ class TrainingManagementService {
     return exercise.id;
   }
 
+  /// Changes only how an exercise is logged. Past sets are not rewritten: a bodyweight exercise that was logged at 0 kg keeps
+  /// those sets, which now count by their reps.
+  Future<void> setExerciseType(String exerciseId, ExerciseType type) async {
+    await writer.apply([
+      PendingChange.upsert('exercises', {'exercise_type': type.wire}, id: exerciseId),
+    ]);
+  }
+
   /// Changes an exercise's name, category, equipment, notes, logging type ([exerciseType], when given) and muscles. Past workouts keep pointing at it.
   Future<void> updateExercise(
     String exerciseId, {

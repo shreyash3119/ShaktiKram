@@ -138,7 +138,14 @@ class MemoryLocalStore implements LocalStore {
       for (final e in _records.entries)
         if (e.value.serverRev != null) e.key.substring(e.key.indexOf('/') + 1),
     };
-    return splitPendingOps(_outbox, issueRecordOnServer: serverHas, onServer: serverIds.contains);
+    final setKeys = <String, String>{};
+    for (final o in _outbox) {
+      if (o.state != OpState.pending || o.entity != 'sets' || o.action != 'delete' || o.recordId == null) continue;
+      final r = _records['sets/${o.recordId}'];
+      final k = r == null ? null : setNumberKey(r.data);
+      if (k != null) setKeys[o.recordId!] = k;
+    }
+    return splitPendingOps(_outbox, issueRecordOnServer: serverHas, onServer: serverIds.contains, setKeys: setKeys);
   }
 
   @override
@@ -457,13 +464,15 @@ class MemoryLocalStore implements LocalStore {
         .where(
           (o) =>
               isActiveIssue(o, _outbox) &&
-              (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind),
+              (issueKind(o) == IssueKind.reference || issueKind(o) == IssueKind.serverBehind || issueKind(o) == IssueKind.ordering),
         )
         .toList()) {
       if (!isActiveIssue(o, _outbox)) continue;
       final byId = {for (final x in _outbox) x.opId: x};
       if (issueKind(o) == IssueKind.serverBehind) {
         if (!serverBehindDue(o, chainDepth(o, byId), when)) continue;
+      } else if (issueKind(o) == IssueKind.ordering) {
+        if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
       } else {
         if (chainDepth(o, byId) + 1 >= maxReferenceRetries) continue;
         if (_missingRefs(o).isNotEmpty) continue;

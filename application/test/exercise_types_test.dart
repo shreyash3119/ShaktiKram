@@ -154,6 +154,42 @@ void main() {
     });
   });
 
+  group('weighted exercises that were only ever logged without a weight', () {
+    test('are read as bodyweight, so their sets count (the reported Chest dips / Pull-ups case)', () {
+      final logs = [
+        _log('2026-12-04', [_s(kg: 0, reps: 8), _s(kg: 0, reps: 9)], ExerciseType.weighted),
+        _log('2026-12-14', [_s(kg: 0, reps: 12)], ExerciseType.weighted),
+      ];
+      final out = inferBodyweight(logs);
+      expect(out.every((l) => l.type == ExerciseType.bodyweight && l.inferred), isTrue);
+      expect(strengthSessions(out), isEmpty); // no fake 0 kg strength chart
+      expect(repSessions(out), hasLength(2));
+      expect(repSessions(out).last.bestReps, 12);
+      final change = repChange('x', repSessions(out))!;
+      expect(change.pct, closeTo((12 - 9) / 9 * 100, 0.01));
+      expect(bestSets(out)['x']!.text, '12 reps');
+    });
+    test('a weighted exercise with any real weight is left alone', () {
+      final logs = [
+        _log('2026-12-04', [_s(kg: 0, reps: 8)], ExerciseType.weighted),
+        _log('2026-12-14', [_s(kg: 10, reps: 8)], ExerciseType.weighted),
+      ];
+      expect(inferBodyweight(logs).every((l) => l.type == ExerciseType.weighted && !l.inferred), isTrue);
+    });
+    test('another type is never changed, and one exercise does not affect another', () {
+      final logs = [
+        _log('2026-12-04', [_s(secs: 60)], ExerciseType.duration, ex: 'a'),
+        _log('2026-12-04', [_s(kg: 0, reps: 5)], ExerciseType.weighted, ex: 'b'),
+        _log('2026-12-04', [_s(kg: 40, reps: 5)], ExerciseType.weighted, ex: 'c'),
+      ];
+      final out = {for (final l in inferBodyweight(logs)) l.exerciseId: l.type};
+      expect(out, {'a': ExerciseType.duration, 'b': ExerciseType.bodyweight, 'c': ExerciseType.weighted});
+    });
+    test('with no completed set with reps nothing is inferred', () {
+      expect(inferBodyweight([_log('2026-12-04', [_s(kg: 0, reps: 8, done: false)], ExerciseType.weighted)]).single.inferred, isFalse);
+    });
+  });
+
   group('analytics', () {
     test('bodyweight and timed exercises stay out of strength sessions', () {
       expect(strengthSessions([_log('2026-12-01', [_s(reps: 10)], ExerciseType.bodyweight)]), isEmpty);

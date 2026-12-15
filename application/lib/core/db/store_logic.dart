@@ -193,6 +193,7 @@ PendingSplit splitPendingOps(
   List<OutboxOp> all, {
   required bool Function(OutboxOp issue) issueRecordOnServer,
   required bool Function(String recordId) onServer,
+  Map<String, String> setKeys = const {},
 }) {
   final issues = all.where((o) => isActiveIssue(o, all)).toList();
   final pending = all.where((o) => o.state == OpState.pending).toList();
@@ -262,6 +263,31 @@ PendingSplit splitPendingOps(
       waitingKeys.add(key);
     }
   }
+  // A new set must not go ahead of the delete of an older set that has the same number: the delete of that record can
+  // wait for one of its own earlier changes, and the server allows only one live set per number. [setKeys] holds the
+  // number key of the sets that have a delete queued.
+  if (setKeys.isNotEmpty) {
+    final stuckDeletes = <String, int>{};
+    for (final d in pending) {
+      if (d.entity != 'sets' || d.action != 'delete' || d.recordId == null) {
+        continue;
+      }
+      if (ready.any((r) => r.opId == d.opId)) continue;
+      final k = setKeys[d.recordId!];
+      if (k != null) stuckDeletes[k] = d.seq ?? 0;
+    }
+    if (stuckDeletes.isNotEmpty) {
+      for (final o in List.of(ready)) {
+        if (o.entity != 'sets' || o.action == 'delete') continue;
+        final k = setNumberKey(o.payload);
+        final dSeq = k == null ? null : stuckDeletes[k];
+        if (dSeq != null && dSeq < (o.seq ?? 0)) {
+          ready.remove(o);
+          waiting.add(o);
+        }
+      }
+    }
+  }
   waiting.sort((a, b) => (a.seq ?? 0).compareTo(b.seq ?? 0));
   if (ready.isEmpty && waiting.isNotEmpty) {
     ready.add(waiting.removeAt(0));
@@ -283,9 +309,26 @@ enum IssueKind {
   duplicate,
   invalid,
   serverBehind,
+  ordering,
   missing,
   unknown,
 }
+
+/// The natural key of a set: its number within its exercise and kind. The server allows one live set per key.
+String? setNumberKey(Map<String, dynamic> data) {
+  final se = data['session_exercise_id'];
+  final n = data['set_number'];
+  if (se == null || n == null) return null;
+  return '$se|${data['set_type'] ?? 'working'}|$n';
+}
+
+/// The server refused a set because another live set already has its number. That happens when a set was deleted and
+/// a new one took its number before the delete reached the server. The delete is applied by now, so sending the new
+/// set again works; a genuine clash is retried a few times and then left to the owner.
+bool isSetNumberClash(OutboxOp op) =>
+    op.entity == 'sets' &&
+    op.errorCode == 'validation_failed' &&
+    (op.message ?? '').contains('uq_sets_number');
 
 /// The server refused a field because its database does not have that column yet. That is the app being newer than
 /// the server (a migration not applied), not a wrong value: the same change is accepted once the server is updated.
@@ -308,6 +351,7 @@ bool serverBehindDue(OutboxOp op, int chainDepth, DateTime now) =>
 IssueKind issueKind(OutboxOp op) {
   if (op.state == OpState.conflict) return IssueKind.conflict;
   if (isServerBehind(op)) return IssueKind.serverBehind;
+  if (isSetNumberClash(op)) return IssueKind.ordering;
   switch (op.errorCode) {
     case 'reference_missing':
       return IssueKind.reference;
@@ -340,6 +384,8 @@ String issueExplanation(OutboxOp op) {
       return 'The server found a value it cannot accept.';
     case IssueKind.serverBehind:
       return 'The server has not had a database update this change needs. Nothing is wrong with your data: apply the pending server update and this change is sent again by itself.';
+    case IssueKind.ordering:
+      return 'A set you deleted was still on the server when this one was sent, and they had the same number. The delete has reached the server since, so this set is sent again by itself.';
     case IssueKind.missing:
       return 'The record this change is about is not on the server.';
     case IssueKind.unknown:
@@ -374,6 +420,7 @@ List<IssueAction> issueActions(OutboxOp op, {required bool serverCopyKnown}) {
         IssueAction.discard,
       ];
     case IssueKind.serverBehind:
+    case IssueKind.ordering:
       return [IssueAction.resubmit, IssueAction.discard];
     case IssueKind.missing:
       return [if (serverCopyKnown) IssueAction.keepServer, IssueAction.discard];
@@ -444,6 +491,7 @@ String? resubmitProblem(
       if (!serverCopyKnown && orig.baseRev != null){
         return 'Sync first so the app knows the newest server version.';}
     case IssueKind.serverBehind:
+    case IssueKind.ordering:
       break;
     case IssueKind.unknown:
       if (!edited && depth + 1 >= maxUnchangedRetries) {
