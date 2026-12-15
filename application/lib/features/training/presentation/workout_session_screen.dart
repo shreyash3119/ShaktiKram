@@ -95,6 +95,13 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
   Timer? _ticker;
   int _exercise = 0;
 
+  /// Where a newly added exercise goes: 0 before the open one, 1 right after it (the default), 2 at the start, 3 at the end.
+  int _insertMode = 1;
+
+  /// The exercise to stay on while the order changes. The open exercise is found by this id on every build, so adding or
+  /// moving exercises never leaves the screen on a different one. Cleared when the person moves on or removes one.
+  String? _pinId;
+
   /// When the rest ends. The countdown is worked out from this time, never counted down by the timer, so it is right
   /// after the screen was away, the phone was locked or the app was closed and reopened (it is saved, see
   /// [LiveWorkoutService]).
@@ -1049,6 +1056,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     final session = detail.session;
     final names = _exerciseNames();
     final exercises = detail.exercises;
+    _followPin(exercises);
     if (_exercise >= exercises.length) {
       _exercise = exercises.isEmpty ? 0 : exercises.length - 1;
     }
@@ -1130,6 +1138,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     final session = detail.session;
     final names = _exerciseNames();
     final exercises = detail.exercises;
+    _followPin(exercises);
     if (_exercise >= exercises.length) {
       _exercise = exercises.isEmpty ? 0 : exercises.length - 1;
     }
@@ -1457,6 +1466,24 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
           ),
         ],
       ),
+      if (exercises.length > 1) ...[
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            LinkText(
+              'Do this later',
+              key: const Key('do-later'),
+              onTap: _busy || _exercise + 1 >= exercises.length ? null : () => _doLater(detail.session, exercises),
+            ),
+            LinkText(
+              'Change order',
+              key: const Key('change-order'),
+              onTap: () => _openOrder(detail.session),
+            ),
+          ],
+        ),
+      ],
       const SizedBox(height: 4),
       const GroupLabel('Session tools'),
       const SizedBox(height: AppTheme.gap),
@@ -1523,9 +1550,17 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     return max == null || max == min ? '$sets × $min' : '$sets × $min–$max';
   }
 
+  void _followPin(List<SessionExerciseDetail> exercises) {
+    final id = _pinId;
+    if (id == null) return;
+    final i = exercises.indexWhere((e) => e.exercise.id == id);
+    if (i >= 0) _exercise = i;
+  }
+
   void _goTo(int index) {
     final hadRest = _restEnd != null;
     setState(() {
+      _pinId = null;
       _exercise = index;
       _restEnd = null;
       _resetDraft();
@@ -1551,7 +1586,12 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     );
     if (!mounted || choice != 'remove') return;
     await _run(() => _service.removeExercise(ex.id));
-    if (mounted && _exercise > 0) setState(() => _exercise--);
+    if (mounted && _exercise > 0) {
+      setState(() {
+        _pinId = null;
+        _exercise--;
+      });
+    }
   }
 
   Widget _addExerciseCard(
@@ -1562,6 +1602,15 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     return TitledCard(
       title: empty ? 'Add your first exercise' : 'Add exercise',
       children: [
+        if (!empty) ...[
+          PillTabs(
+            labels: const ['Before this', 'After this', 'At start', 'At end'],
+            index: _insertMode,
+            container: true,
+            onChanged: (i) => setState(() => _insertMode = i),
+          ),
+          const SizedBox(height: 10),
+        ],
         AppButton(
           'Search exercises',
           key: const Key('open-picker-session'),
@@ -1590,12 +1639,150 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
         if (!have.contains(id)) id,
     ];
     if (added.isEmpty) return;
+    // Where to put them, relative to the exercise that is open now. Nothing else about the workout changes.
+    final list = ref.read(sessionDetailProvider(session.id)).valueOrNull?.exercises ?? const <SessionExerciseDetail>[];
+    final open = list.isEmpty ? null : list[_exercise.clamp(0, list.length - 1)].exercise.id;
     await _run(() async {
-      for (final id in added) {
-        await _service.addExercise(session.id, id);
+      final ids = await _service.addExercisesAt(
+        session.id,
+        added,
+        after: _insertMode == 1 ? open : null,
+        before: _insertMode == 0 ? open : null,
+        start: _insertMode == 2,
+      );
+      if (!mounted) return;
+      if (_insertMode == 0 && ids.isNotEmpty) {
+        // "Before this one" means do it now: open the first new exercise.
+        _goTo(_exercise);
+        setState(() => _pinId = ids.first);
+      } else {
+        // Anything else leaves the person where they are, whatever the numbering did.
+        setState(() => _pinId = open);
       }
-      if (mounted) setState(() => _resetDraft());
     });
+  }
+
+  /// Moves the open exercise behind the next one (a machine is taken): one change to one record, then the next
+  /// exercise opens. Sets, status and timers of both are untouched.
+  Future<void> _doLater(WorkoutSession session, List<SessionExerciseDetail> exercises) async {
+    final mine = exercises[_exercise].exercise.id;
+    final next = exercises[_exercise + 1].exercise.id;
+    await _run(() async {
+      await _service.moveExercise(session.id, mine, _exercise + 1);
+      if (!mounted) return;
+      _goTo(_exercise);
+      setState(() => _pinId = next);
+    });
+  }
+
+  /// Lists the exercises to drag into a new order. Everything here is for this workout only; saving the order to the
+  /// template is its own button.
+  Future<void> _openOrder(WorkoutSession session) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.pal.card,
+      builder: (ctx) => Consumer(
+        builder: (ctx, ref, _) {
+          final p = ctx.pal;
+          final list = ref.watch(sessionDetailProvider(session.id)).valueOrNull?.exercises ?? const <SessionExerciseDetail>[];
+          final names = {
+            for (final e in ref.watch(exerciseLibraryProvider).valueOrNull ?? const <Exercise>[]) e.id: e.name,
+          };
+          final open = list.isEmpty ? null : list[_exercise.clamp(0, list.length - 1)].exercise.id;
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Exercise order', style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hold and drag. This changes this workout only; your sets and timers stay as they are.',
+                      style: TextStyle(color: p.muted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: ReorderableListView.builder(
+                        key: const Key('order-list'),
+                        shrinkWrap: true,
+                        buildDefaultDragHandles: false,
+                        itemCount: list.length,
+                        onReorder: (from, to) async {
+                          if (to > from) to -= 1;
+                          if (to == from) return;
+                          setState(() => _pinId = open);
+                          try {
+                            await _service.moveExercise(session.id, list[from].exercise.id, to);
+                          } catch (e) {
+                            if (mounted) _toast('$e');
+                          }
+                        },
+                        itemBuilder: (_, i) {
+                          final e = list[i];
+                          final sets = e.sets.where((s) => s.completed).length;
+                          return ListTile(
+                            key: ValueKey(e.exercise.id),
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${i + 1}. ${names[e.exercise.exerciseId] ?? 'Exercise'}',
+                              style: TextStyle(color: p.text, fontWeight: e.exercise.id == open ? FontWeight.w800 : FontWeight.w600),
+                            ),
+                            subtitle: Text(
+                              e.exercise.isSkipped ? 'Skipped' : (sets == 0 ? 'Not started' : '$sets sets logged'),
+                              style: TextStyle(color: p.muted, fontSize: 12),
+                            ),
+                            trailing: ReorderableDragStartListener(
+                              index: i,
+                              child: Padding(padding: const EdgeInsets.all(8), child: Icon(Icons.drag_handle, color: p.muted)),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    if (session.templateVersionId != null) ...[
+                      const SizedBox(height: 8),
+                      AppButton(
+                        'Save this order to the template',
+                        key: const Key('save-order-template'),
+                        kind: ButtonKind.tonal,
+                        onPressed: () => _saveToTemplate(ctx, session),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _saveToTemplate(BuildContext sheet, WorkoutSession session) async {
+    final choice = await _ask(
+      title: 'Update the template?',
+      body:
+          'The template gets a new version with these exercises in this order. Workouts you already did keep the version they used. Leave it as it is to change this workout only.',
+      choices: const [
+        ('This workout only', 'no', ButtonKind.tonal),
+        ('Update template', 'yes', ButtonKind.primary),
+      ],
+    );
+    if (choice != 'yes' || !mounted) return;
+    try {
+      await ref.read(trainingManagementServiceProvider).saveSessionToTemplate(session.id);
+      if (!mounted) return;
+      if (sheet.mounted) Navigator.of(sheet).pop();
+      _toast('Template updated.');
+    } catch (e) {
+      if (mounted) _toast('$e');
+    }
   }
 }
 

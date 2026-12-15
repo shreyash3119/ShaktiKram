@@ -225,6 +225,17 @@ class SqfliteLocalStore implements LocalStore {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> serverCopiesByRef(String entity, String field, String refId) async {
+    final rows = await _db.rawQuery(
+      'SELECT r.server_data AS data FROM record_refs f '
+      'JOIN records r ON r.entity = f.entity AND r.id = f.id '
+      'WHERE f.entity = ? AND f.field = ? AND f.ref = ? AND r.server_data IS NOT NULL',
+      [entity, field, refId],
+    );
+    return [for (final r in rows) _decode(r['data'])];
+  }
+
+  @override
   Future<int> recordCount() async {
     final rows = await _db.rawQuery(
       'SELECT COUNT(*) AS c FROM records WHERE deleted = 0',

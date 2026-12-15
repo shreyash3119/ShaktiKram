@@ -329,6 +329,47 @@ class TrainingManagementService {
     await writer.apply([version, ..._templateRows(version.id, exercises)]);
   }
 
+  /// Saves the exercises of a workout, in the order they now have, as a new version of the template it started from.
+  /// This is the explicit "update the template" choice: a workout never changes its template on its own. Exercises that
+  /// were in the template keep their targets; ones added during the workout get the default targets; removed ones are
+  /// dropped. Workouts already done keep the version they used. Returns the template id.
+  Future<String> saveSessionToTemplate(String sessionId) async {
+    final session = await repository.session(sessionId);
+    final startedFrom = session?.templateVersionId == null ? null : await repository.templateVersion(session!.templateVersionId!);
+    if (startedFrom == null) {
+      throw const ManagementError('This workout did not start from a template.');
+    }
+    final current = await repository.currentVersionOfTemplate(startedFrom.templateId) ?? startedFrom;
+    final lines = <String, TemplateExercise>{
+      for (final l in await repository.templateExercises(startedFrom.id)) l.exerciseId: l,
+      for (final l in await repository.templateExercises(current.id)) l.exerciseId: l,
+    };
+    final drafts = <TemplateExerciseDraft>[];
+    for (final e in await repository.sessionExercises(sessionId)) {
+      final l = lines[e.exerciseId];
+      drafts.add(
+        l == null
+            ? TemplateExerciseDraft(exerciseId: e.exerciseId)
+            : TemplateExerciseDraft(
+              exerciseId: l.exerciseId,
+              targetSets: l.targetSets,
+              repMin: l.repMin,
+              repMax: l.repMax,
+              restSeconds: l.restSeconds,
+              startWeightKg: l.startWeightKg,
+              notes: l.notes,
+            ),
+      );
+    }
+    await updateTemplate(
+      startedFrom.templateId,
+      name: current.name,
+      exercises: drafts,
+      reason: 'Exercises or their order changed in a workout',
+    );
+    return startedFrom.templateId;
+  }
+
   /// Copies a template under a new name. Returns the new template id.
   Future<String> duplicateTemplate(String templateId) async {
     final current = await repository.currentVersionOfTemplate(templateId);

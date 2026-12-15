@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaktikram/core/auth/session_controller.dart';
@@ -601,6 +603,148 @@ void main() {
         );
       },
     );
+  });
+
+  group('insert and reorder exercises in a workout', () {
+    Future<(_World, String, List<String>)> workout(int n) async {
+      final w = await _ready();
+      final ex = [for (var i = 0; i < n + 3; i++) await _exercise(w, 'Exercise $i')];
+      final session = await w.sessions.startSession();
+      final ids = <String>[];
+      for (var i = 0; i < n; i++) {
+        ids.add(await w.sessions.addExercise(session, ex[i]));
+      }
+      await w.sync();
+      return (w, session, [session, ...ex, ...ids]);
+    }
+
+    Future<List<String>> order(_World w, String session) async => [for (final e in await w.repo.sessionExercises(session)) e.id];
+
+    Future<List<String>> serverOrder(_World w, String session) async {
+      final rows = [for (final r in w.server.tables['session_exercises']!.values) if (r['session_id'] == session && r['deleted_at'] == null) r];
+      rows.sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
+      return [for (final r in rows) r['id'] as String];
+    }
+
+    test('after the open one, before it, at the start and at the end', () async {
+      final (w, session, all) = await workout(3);
+      final ex = all.sublist(1, 7); // exercise ids
+      final a = all.sublist(7); // session exercise ids a0 a1 a2
+      final mid = (await w.sessions.addExercisesAt(session, [ex[3]], after: a[0])).single;
+      expect(await order(w, session), [a[0], mid, a[1], a[2]]);
+      final before = (await w.sessions.addExercisesAt(session, [ex[4]], before: a[1])).single;
+      expect(await order(w, session), [a[0], mid, before, a[1], a[2]]);
+      final first = (await w.sessions.addExercisesAt(session, [ex[5]], start: true)).single;
+      final end = (await w.sessions.addExercisesAt(session, [ex[2]])).single;
+      final now = await order(w, session);
+      expect(now.first, first);
+      expect(now.last, end);
+      // The server takes every one of those without a position clash, and agrees on the order.
+      await w.sync();
+      expect(await w.harness.local.issueCount(), 0);
+      expect(w.pending(), 0);
+      expect(await serverOrder(w, session), await order(w, session));
+    });
+
+    test('several exercises added together keep the order they were chosen in', () async {
+      final (w, session, all) = await workout(2);
+      final ex = all.sublist(1, 6);
+      final a = all.sublist(6);
+      final added = await w.sessions.addExercisesAt(session, [ex[2], ex[3], ex[4]], after: a[0]);
+      expect(await order(w, session), [a[0], ...added, a[1]]);
+      await w.sync();
+      expect(await w.harness.local.issueCount(), 0);
+      expect(await serverOrder(w, session), await order(w, session));
+    });
+
+    test('moving keeps the record, its sets and status; only its position is sent', () async {
+      final (w, session, all) = await workout(3);
+      final a = all.sublist(all.length - 3);
+      await w.sessions.logSet(a[0], weightKg: 60, reps: 8);
+      await w.sessions.skipExercise(a[1], reason: 'Machine taken');
+      await w.sync();
+      final before = w.server.tables['sets']!.length;
+      expect(before, 1);
+      await w.sessions.moveExercise(session, a[0], 2); // to the end
+      expect(await order(w, session), [a[1], a[2], a[0]]);
+      final pending = await w.harness.local.pendingOps();
+      expect(pending.every((o) => o.entity == 'session_exercises' && o.payload.keys.every((k) => k == 'position' || k == 'id')), isTrue, reason: 'only positions');
+      await w.sync();
+      expect(await w.harness.local.issueCount(), 0);
+      expect(w.server.tables['sets']!.length, before);
+      expect((await w.repo.sets(a[0])).single.reps, 8);
+      expect((await w.repo.sessionExerciseById(a[1]))!.isSkipped, isTrue);
+      expect(w.server.tables['session_exercises']!.length, 3, reason: 'no record was recreated');
+      expect(await serverOrder(w, session), [a[1], a[2], a[0]]);
+    });
+
+    test('many random inserts and moves, synced in between and not, never meet a position clash', () async {
+      final (w, session, all) = await workout(4);
+      final rnd = Random(7);
+      var next = 4;
+      final extras = [for (var i = 0; i < 4; i++) await _exercise(w, 'More $i')];
+      for (var step = 0; step < 40; step++) {
+        final cur = await order(w, session);
+        if (rnd.nextInt(3) == 0 && next - 4 < extras.length) {
+          final at = rnd.nextInt(cur.length);
+          final kind = rnd.nextInt(3);
+          await w.sessions.addExercisesAt(
+            session,
+            [extras[next++ - 4]],
+            after: kind == 0 ? cur[at] : null,
+            before: kind == 1 ? cur[at] : null,
+            start: kind == 2,
+          );
+        } else {
+          await w.sessions.moveExercise(session, cur[rnd.nextInt(cur.length)], rnd.nextInt(cur.length));
+        }
+        if (rnd.nextInt(4) == 0) await w.sync();
+      }
+      await w.sync();
+      expect(await w.harness.local.issueCount(), 0);
+      expect(w.pending(), 0);
+      expect(await serverOrder(w, session), await order(w, session));
+    });
+
+    test('a workout is never written to its template unless asked; asking saves a new version in the new order', () async {
+      final w = await _ready();
+      final e1 = await _exercise(w, 'Squat');
+      final e2 = await _exercise(w, 'Row');
+      final e3 = await _exercise(w, 'Curl');
+      final template = await w.training.createTemplate(
+        name: 'Day A',
+        exercises: [
+          TemplateExerciseDraft(exerciseId: e1, targetSets: 4, repMin: 5, repMax: 5),
+          TemplateExerciseDraft(exerciseId: e2, targetSets: 3),
+        ],
+      );
+      final v1 = (await w.repo.currentVersionOfTemplate(template))!;
+      final session = await w.sessions.startSession(
+        templateVersionId: v1.id,
+      );
+      final list = await w.repo.sessionExercises(session);
+      await w.sessions.addExercisesAt(session, [e3], start: true);
+      await w.sessions.moveExercise(session, list[0].id, 2);
+      // Nothing about the template changed.
+      expect((await w.repo.currentVersionOfTemplate(template))!.id, v1.id);
+      expect((await w.repo.templateExercises(v1.id)).map((l) => l.exerciseId), [e1, e2]);
+
+      await w.training.saveSessionToTemplate(session);
+      final v2 = (await w.repo.currentVersionOfTemplate(template))!;
+      expect(v2.version, 2);
+      final lines = await w.repo.templateExercises(v2.id);
+      expect(lines.map((l) => l.exerciseId), [e3, e2, e1]);
+      expect(lines.last.targetSets, 4, reason: 'targets of exercises that were in the template are kept');
+      expect((await w.repo.templateExercises(v1.id)).map((l) => l.exerciseId), [e1, e2], reason: 'the old version stays for workouts already done');
+      await w.sync();
+      expect(await w.harness.local.issueCount(), 0);
+    });
+
+    test('a workout without a template cannot be saved to one', () async {
+      final w = await _ready();
+      final session = await w.sessions.startSession();
+      expect(() => w.training.saveSessionToTemplate(session), throwsA(isA<ManagementError>()));
+    });
   });
 
   group('exercise types', () {

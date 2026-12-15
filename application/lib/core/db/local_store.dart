@@ -44,6 +44,10 @@ abstract class LocalStore {
     bool includeDeleted = false,
   });
 
+  /// What the server last confirmed for the records of [entity] linked to [refId] by [field], deleted ones included.
+  /// A change not yet sent can still release or hold a value there (a position, say), so choosing a free one needs this.
+  Future<List<Map<String, dynamic>>> serverCopiesByRef(String entity, String field, String refId);
+
   Future<int> recordCount();
 
   /// Empties this phone's copy of the synced data so the next sync downloads it again. Refuses (throws [StateError])

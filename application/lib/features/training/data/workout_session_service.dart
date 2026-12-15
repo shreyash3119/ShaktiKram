@@ -1,5 +1,6 @@
 import '../../../core/sync/change_writer.dart';
 import '../../../core/time/local_stamp.dart';
+import 'exercise_order.dart';
 import 'training_repository.dart';
 
 /// A workout is already running; finish or discard it first.
@@ -207,22 +208,78 @@ class WorkoutSessionService {
   }
 
   /// Adds an exercise that was not in the plan, at the end. Returns the session exercise id.
-  Future<String> addExercise(String sessionId, String exerciseId) async {
-    final existing = await repository.sessionExercises(sessionId);
-    final next =
-        existing.isEmpty
-            ? 1
-            : existing.map((e) => e.position).reduce((a, b) => a > b ? a : b) +
-                1;
-    final change = PendingChange.upsert(_exercise, {
-      'session_id': sessionId,
-      'exercise_id': exerciseId,
-      'position': next,
-      'status': 'added',
-    });
-    await writer.apply([change]);
-    return change.id;
+  Future<String> addExercise(String sessionId, String exerciseId) async =>
+      (await addExercisesAt(sessionId, [exerciseId])).single;
+
+  /// Adds exercises that were not in the plan at a chosen place: right [after] or [before] one of the workout's exercises
+  /// (a session exercise id), at the [start], or at the end (nothing given). They keep the order given. Only the new
+  /// exercises are written, plus every exercise's position once when there was no free position between neighbours (see
+  /// [planPositions]). Nothing already logged is touched, and the template is never changed. Returns the new ids.
+  Future<List<String>> addExercisesAt(
+    String sessionId,
+    List<String> exerciseIds, {
+    String? after,
+    String? before,
+    bool start = false,
+  }) async {
+    if (exerciseIds.isEmpty) return const [];
+    final rows = await _orderRows(sessionId);
+    var index = rows.length;
+    if (start) {
+      index = 0;
+    } else if (after != null) {
+      final i = rows.indexWhere((r) => r.id == after);
+      if (i >= 0) index = i + 1;
+    } else if (before != null) {
+      final i = rows.indexWhere((r) => r.id == before);
+      if (i >= 0) index = i;
+    }
+    final plan = planPositions(
+      rows: rows,
+      taken: await repository.takenExercisePositions(sessionId),
+      index: index,
+      count: exerciseIds.length,
+    );
+    final added = [
+      for (var i = 0; i < exerciseIds.length; i++)
+        PendingChange.upsert(_exercise, {
+          'session_id': sessionId,
+          'exercise_id': exerciseIds[i],
+          'position': plan.slots[i],
+          'status': 'added',
+        }),
+    ];
+    await writer.apply([..._moves(plan), ...added]);
+    return [for (final c in added) c.id];
   }
+
+  /// Moves one exercise so it is at [toIndex] in the order of the others (0 = first). The record stays the same one: its
+  /// sets, status, notes and the workout's clock and rest timer are not touched, only its `position`.
+  Future<void> moveExercise(String sessionId, String sessionExerciseId, int toIndex) async {
+    final all = await _orderRows(sessionId);
+    final from = all.indexWhere((r) => r.id == sessionExerciseId);
+    if (from < 0) return;
+    final others = [...all]..removeAt(from);
+    final index = toIndex.clamp(0, others.length);
+    if (index == from) return;
+    final plan = planPositions(
+      rows: others,
+      taken: await repository.takenExercisePositions(sessionId),
+      index: index,
+    );
+    await writer.apply([
+      ..._moves(plan),
+      PendingChange.upsert(_exercise, {'position': plan.slots.single}, id: sessionExerciseId),
+    ]);
+  }
+
+  Future<List<OrderRow>> _orderRows(String sessionId) async => [
+    for (final e in await repository.sessionExercises(sessionId)) (id: e.id, position: e.position),
+  ];
+
+  List<PendingChange> _moves(OrderPlan plan) => [
+    for (final m in plan.moved.entries) PendingChange.upsert(_exercise, {'position': m.value}, id: m.key),
+  ];
 
   /// Marks an exercise as skipped, with the reason.
   Future<void> skipExercise(String sessionExerciseId, {String? reason}) =>

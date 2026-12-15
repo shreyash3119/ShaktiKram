@@ -588,6 +588,16 @@ void runStoreContract(String name, Future<LocalStore> Function() create) {
         expect((await store.liveWorkout('s2'))!['draft_kg'], '60');
       });
 
+      test('the server copy of linked records is kept apart from local edits', () async {
+        final se = {'id': uid(1), 'session_id': uid(9), 'exercise_id': uid(2), 'position': 2, 'status': 'added'};
+        await store.applyPulled([pulled('session_exercises', 5, se)], 5);
+        await store.saveLocal(op('op-p', 'session_exercises', uid(1), {'position': 7}));
+        expect((await store.listByRef('session_exercises', 'session_id', uid(9))).single['position'], 7);
+        final server = await store.serverCopiesByRef('session_exercises', 'session_id', uid(9));
+        expect(server.single['position'], 2, reason: 'the server still has the old position until the change is sent');
+        expect(await store.serverCopiesByRef('session_exercises', 'session_id', uid(8)), isEmpty);
+      });
+
       test('a set that took the number of a just-deleted set is not sent before that delete, and a refused one is retried', () async {
         final key = {'session_exercise_id': uid(9), 'set_type': 'working', 'set_number': 3};
         final a = await store.saveLocal(op('op-1', 'sets', uid(1), {'id': uid(1), ...key, 'reps': 5}));

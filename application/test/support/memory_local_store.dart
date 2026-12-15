@@ -52,6 +52,13 @@ class MemoryLocalStore implements LocalStore {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> serverCopiesByRef(String entity, String field, String refId) async => [
+    for (final e in _records.entries)
+      if (e.key.startsWith('$entity/') && e.value.serverData != null && (e.value.data[field] == refId || e.value.serverData![field] == refId))
+        e.value.serverData!,
+  ];
+
+  @override
   Future<List<Map<String, dynamic>>> listByRef(
     String entity,
     String field,

@@ -292,6 +292,22 @@ class TrainingRepository {
       ..sort((a, b) => a.position.compareTo(b.position));
   }
 
+  /// Every `position` in a workout that a new or moved exercise must not take: the ones its exercises hold now (deleted
+  /// ones too, until the server has the delete) and the ones the server still has for them.
+  Future<Set<int>> takenExercisePositions(String sessionId) async {
+    int? pos(Map<String, dynamic> r) => (r['position'] as num?)?.toInt();
+    final out = <int>{};
+    for (final r in await _store.listByRef('session_exercises', 'session_id', sessionId, includeDeleted: true)) {
+      final p = pos(r);
+      if (p != null) out.add(p);
+    }
+    for (final r in await _store.serverCopiesByRef('session_exercises', 'session_id', sessionId)) {
+      final p = pos(r);
+      if (p != null) out.add(p);
+    }
+    return out;
+  }
+
   Future<SessionExercise?> sessionExerciseById(String id) async {
     final r = await _store.get('session_exercises', id);
     return r == null || r['deleted_at'] != null
