@@ -1,22 +1,44 @@
-# Startup time
+# Startup (P8: no custom splash, no artificial delay)
 
-## What the launch did (before)
-1. Android native launch screen.
-2. `main()` awaited, one after the other: `Supabase.initialize`, `SharedPreferences.getInstance`, `SqfliteLocalStore.open` (opens the database; migrations only on first run or upgrade).
-3. `runApp`; the session controller reads the device store (milliseconds, no network when a session and registration are stored), and the router showed the Flutter `SplashScreen` ("Starting…" spinner) until it finished, then moved to Home.
-4. After the app is ready, sync and the Health Connect import start (unawaited, as before).
+Not compiled or run here (no Flutter SDK, no device). Measure on a release build (see the end).
 
-## What changed
-- `main.dart`: the three independent set-up steps now run together (`Future.wait`); the wait is the slowest of them instead of the sum. Same calls, same arguments, same error behaviour.
-- `main.dart`: `deferFirstFrame()` until the session phase is known and the router has applied its redirect (`_FirstFrameGate`), so the native launch screen is followed directly by Home (or sign-in). A 3-second safety timer releases it if the check ever stays unfinished; a start-up failure releases it too. No artificial delay.
-- `splash_screen.dart`: the Flutter splash route no longer draws a spinner or text (it still exists as the session machine's "checking" location, so `sessionRedirect` and its tests are unchanged).
+## What the launch is now
+1. Android's own launch window: a plain navy (`#0B111D`) background. On Android 12 and newer the system always shows its own
+   launch screen first; it is configured as navy with a fully transparent icon (`splash_blank.xml`), which is the least Android allows.
+2. `main()` runs the set-up that has to happen: `AppConfig` check, then `Supabase.initialize`, `SharedPreferences` and
+   `SqfliteLocalStore.open` together (`Future.wait`). While that runs, a plain navy `ColoredBox` is on screen: no picture, text or spinner.
+3. The app starts. The session controller reads only the device store (no network when a session and registration are stored)
+   and the router moves to Home, sign-in, connecting or revoked as soon as it has answered.
+4. Sync, reminders and the Health Connect import start after that, as before.
+
+## What was removed
+- The full-screen launch picture (`LaunchPicture`) and the cover that held it over the app (`_LaunchCover`), including its 3-second safety timer.
+- `splash_screen.dart`; the gate route is now `AppRoutes.checking` (`/checking`) and draws nothing.
+- `branding/splash_img.png`, `branding/splash_img_android12.png`, `branding/README.md`, `tools/prepare_splash.py` and the generated
+  `splash.png` / `android12splash.png` in every `drawable-*` folder; the `splash_img` entry under `assets:`.
+- The `flutter_native_splash` dev dependency and its config. `flutter_launcher_icons` and the app logo are unchanged.
+  Run `flutter pub get` so `pubspec.lock` drops the package.
+
+## What is kept (essential)
+- Config check (`AppConfig.problem`) and the start-up error screen (`StartupProblemApp`).
+- Supabase, local database and preferences set-up; the session check and device registration rules; the router's redirects.
+- The app lock (`AppLockGate` in `app.dart` wraps every screen, so a PIN / fingerprint lock still covers the app from the first frame).
+- Android `LaunchTheme` and `NormalTheme` (solid background, no white flash).
+
+## Behaviour to expect
+- Cold start goes native window -> navy -> Home. For a frame or two between the set-up finishing and the router's redirect the
+  app draws its plain background; nothing is drawn on top of it and nothing waits for a timer.
+- If the session check were ever slow, the app now shows the empty background instead of the picture; nothing was added to
+  hide it. The check itself is local, so it should not be.
 
 ## Not changed
-Database, schema, migrations, reads and writes; sync, triggers, retries; Supabase/backend/repositories; Riverpod providers; navigation; every screen and theme. `SyncRunner` and `StepImportRunner` still start exactly as before.
+Database, schema, sync, backend, providers, every screen and theme, `sessionRedirect` rules (only the route's name changed).
 
-## Not measured
-There is no Flutter SDK or device here, so I have no before/after numbers and nothing was run. To compare, on a release build:
-`flutter run --release --trace-startup --profile` (writes `build/start_up_info.json`, `timeToFirstFrameMicros`) or `adb shell am start -W -n <package>/.MainActivity` (look at `TotalTime`), before and after the patch.
+## Measure (before and after, same phone, release build)
+- Time to first frame: `flutter run --release --trace-startup --profile` then `timeToFirstFrameMicros` in `build/start_up_info.json`.
+- Cold start: `adb shell am force-stop <package>` then `adb shell am start -W -n <package>/.MainActivity` (`TotalTime`, `WaitTime`).
+- Size: `flutter build apk --release --split-per-abi --analyze-size`; the removed picture alone was about 455 KB.
 
 ## What could still be slow (not touched)
-`Supabase.initialize` restores the stored session and, when the access token has expired, may try to refresh it over the network. That is backend behaviour and was left alone. If startup is still slow on a device, that is the first thing to measure.
+`Supabase.initialize` restores the stored session and may try to refresh an expired token over the network. Measure that first
+if startup is still slow.

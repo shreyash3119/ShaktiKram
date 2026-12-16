@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/connecting_screen.dart';
 import '../../features/auth/presentation/revoked_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
-import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/lifestyle/presentation/lifestyle_screen.dart';
 import '../../features/lifestyle/presentation/steps_history_screen.dart';
@@ -47,12 +46,12 @@ class AppRoutes {
   static const session = '/workout'; // full screen, outside the bottom bar
 
   // Outside the main navigation: shown while there is no usable session.
-  static const splash = '/splash';
+  static const checking = '/checking';
   static const signIn = '/sign-in';
   static const connecting = '/connecting';
   static const revoked = '/revoked';
 
-  static const gateRoutes = {splash, signIn, connecting, revoked};
+  static const gateRoutes = {checking, signIn, connecting, revoked};
 }
 
 /// Decides where the owner must be for a given session phase. Returns null to stay where they are.
@@ -61,7 +60,7 @@ String? sessionRedirect(SessionPhase phase, String location) {
     case SessionPhase.ready:
       return AppRoutes.gateRoutes.contains(location) ? AppRoutes.home : null;
     case SessionPhase.checking:
-      return location == AppRoutes.splash ? null : AppRoutes.splash;
+      return location == AppRoutes.checking ? null : AppRoutes.checking;
     case SessionPhase.signedOut:
       return location == AppRoutes.signIn ? null : AppRoutes.signIn;
     case SessionPhase.connecting:
@@ -90,8 +89,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
     routes: [
       GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
+        // Only the place the session machine waits at while it reads what is stored on the phone. It draws nothing.
+        path: AppRoutes.checking,
+        builder: (context, state) => const Scaffold(body: SizedBox.shrink()),
       ),
       GoRoute(
         path: AppRoutes.signIn,

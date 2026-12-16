@@ -242,9 +242,9 @@ void main() {
     test('every other phase is held on its own screen', () {
       expect(
         sessionRedirect(SessionPhase.checking, AppRoutes.home),
-        AppRoutes.splash,
+        AppRoutes.checking,
       );
-      expect(sessionRedirect(SessionPhase.checking, AppRoutes.splash), isNull);
+      expect(sessionRedirect(SessionPhase.checking, AppRoutes.checking), isNull);
       expect(
         sessionRedirect(SessionPhase.signedOut, AppRoutes.home),
         AppRoutes.signIn,
