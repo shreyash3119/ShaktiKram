@@ -208,4 +208,61 @@ void main() {
     expect(reminderClock(18 * 60 + 5), '6:05 pm');
     expect(reminderClock(12 * 60), '12:00 pm');
   });
+
+  group('keeping the phone\'s alarms in line with the plan (no cancel-all window)', () {
+    String sig(PlannedReminder r) => reminderSignature(r, exact: true, zone: 'Asia/Kolkata');
+    List<PlannedReminder> plan(DateTime at) => planReminders(settings: const ReminderSettings(), now: at, pendingChanges: 3);
+    Map<int, String?> held(List<PlannedReminder> l, {String Function(PlannedReminder)? f}) => {for (final r in l) r.id: (f ?? sig)(r)};
+
+    test('alarms that are already right are neither cancelled nor set again, even a day later', () {
+      final today = plan(now);
+      final tomorrow = plan(now.add(const Duration(days: 1))); // the first-ring dates moved, the reminders did not
+      expect(diffReminders(pending: held(today), wanted: tomorrow, signatureOf: sig).isEmpty, isTrue);
+    });
+
+    test('a missing alarm is set, a changed one is set again, a removed one is cancelled', () {
+      final wanted = plan(now);
+      final pending = held(wanted)
+        ..remove(wanted.first.id) // lost
+        ..[wanted[1].id] = 'v1|old'
+        ..[4999] = 'v1|stale'; // a reminder that is switched off now
+      final d = diffReminders(pending: pending, wanted: wanted, signatureOf: sig);
+      expect(d.schedule.map((r) => r.id).toSet(), {wanted.first.id, wanted[1].id});
+      expect(d.cancel, [4999]);
+    });
+
+    test('the rest alert and other live notifications (ids from 9000) are never cancelled', () {
+      final wanted = plan(now);
+      final d = diffReminders(pending: {...held(wanted), 9101: 'rest', 9000: null}, wanted: wanted, signatureOf: sig);
+      expect(d.cancel, isEmpty);
+      expect(d.isEmpty, isTrue);
+    });
+
+    test('an alarm from an older app version (no stored signature) is set once more, never duplicated', () {
+      final wanted = plan(now);
+      final d = diffReminders(pending: {for (final r in wanted) r.id: null}, wanted: wanted, signatureOf: sig);
+      expect(d.schedule, hasLength(wanted.length));
+      expect(d.cancel, isEmpty);
+    });
+
+    test('a change of exact timing, time zone, time of day or wording sets the alarm again', () {
+      final r = plan(now).first;
+      final base = reminderSignature(r, exact: true, zone: 'Asia/Kolkata');
+      expect(reminderSignature(r, exact: false, zone: 'Asia/Kolkata'), isNot(base));
+      expect(reminderSignature(r, exact: true, zone: 'Europe/London'), isNot(base));
+      final later = PlannedReminder(id: r.id, channel: r.channel, title: r.title, body: r.body, at: r.at.add(const Duration(minutes: 30)), repeat: r.repeat);
+      expect(reminderSignature(later, exact: true, zone: 'Asia/Kolkata'), isNot(base));
+      final reworded = PlannedReminder(id: r.id, channel: r.channel, title: r.title, body: 'other', at: r.at, repeat: r.repeat);
+      expect(reminderSignature(reworded, exact: true, zone: 'Asia/Kolkata'), isNot(base));
+    });
+  });
+
+  group('reminder status line', () {
+    test('says what is wrong in plain words', () {
+      expect(reminderStatusText(expected: 0, scheduled: 0, notificationsAllowed: true), 'No reminders are switched on.');
+      expect(reminderStatusText(expected: 9, scheduled: 9, notificationsAllowed: true), 'All 9 reminders are set on this phone.');
+      expect(reminderStatusText(expected: 9, scheduled: 4, notificationsAllowed: true), contains('4 of 9'));
+      expect(reminderStatusText(expected: 9, scheduled: 9, notificationsAllowed: false), contains('blocked'));
+    });
+  });
 }

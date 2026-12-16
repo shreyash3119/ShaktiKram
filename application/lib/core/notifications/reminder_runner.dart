@@ -9,6 +9,9 @@ import 'notification_gateway.dart';
 import 'reminder_planner.dart';
 import 'reminder_settings.dart';
 
+/// Settings raises this to ask for the reminders to be checked and set again now ("Set them again").
+final reminderRefreshProvider = StateProvider<int>((ref) => 0);
+
 /// Keeps the phone's pending notifications in line with Settings: when the app is ready, when a reminder switch, day or
 /// time changes, when changes start or stop waiting to be synced (for the sync reminder), and whenever the app comes
 /// forward or goes away. Every reminder repeats, so the phone keeps firing them even if the app is not opened again for
@@ -77,6 +80,7 @@ class _ReminderRunnerState extends ConsumerState<ReminderRunner> with WidgetsBin
   @override
   Widget build(BuildContext context) {
     ref.listen<ReminderSettings>(reminderSettingsProvider, (_, __) => _refresh());
+    ref.listen<int>(reminderRefreshProvider, (_, __) => _refresh());
     ref.listen<SessionPhase>(
       sessionControllerProvider.select((s) => s.phase),
       (_, next) {

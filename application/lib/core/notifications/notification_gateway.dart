@@ -34,8 +34,16 @@ abstract class NotificationGateway {
   /// Asks Android for permission to show notifications (Android 13+). Returns whether they are allowed.
   Future<bool> requestPermission();
 
-  /// Replaces everything pending with [reminders].
+  /// Brings the phone's reminder alarms in line with [reminders]: only what is missing or different is set, only what is
+  /// no longer wanted is removed. Alarms that are already right are left alone, so this is safe to call as often as
+  /// needed (and is never half done if the app is stopped in the middle).
   Future<void> replaceAll(List<PlannedReminder> reminders);
+
+  /// Whether Android lets the app show notifications at all (the Android 13+ permission and the app's notification switch).
+  Future<bool> notificationsAllowed();
+
+  /// How many reminder alarms the phone holds right now (not counting the rest alert or other live notifications).
+  Future<int> scheduledReminderCount();
 
   Future<void> showNow(String title, String body);
 
@@ -62,6 +70,12 @@ class NoNotificationGateway implements NotificationGateway {
 
   @override
   Future<void> replaceAll(List<PlannedReminder> reminders) async {}
+
+  @override
+  Future<bool> notificationsAllowed() async => false;
+
+  @override
+  Future<int> scheduledReminderCount() async => 0;
 
   @override
   Future<void> showNow(String title, String body) async {}
@@ -161,15 +175,43 @@ class LocalNotificationGateway implements NotificationGateway {
   @override
   Future<void> replaceAll(List<PlannedReminder> reminders) async {
     await init();
-    // Only the reminders are replaced. The app's own live notifications (rest timer, ids from reservedNotificationIdStart)
-    // are left alone, so putting the app in the background never cancels a running rest alert.
-    for (final p in await _plugin.pendingNotificationRequests()) {
-      if (p.id < reservedNotificationIdStart) await _plugin.cancel(p.id);
+    // A repeating reminder means "this clock time in the phone's zone", so the zone is read again every time: after
+    // travelling or a daylight-saving change the signature changes and the reminders are set again for the new zone.
+    try {
+      tz.setLocalLocation(await _localLocation());
+    } catch (e) {
+      debugPrint('Time zone not refreshed: $e');
     }
     // Exact, even in battery saver / Doze, when Android allows it; otherwise the phone may deliver a few minutes (or, in
     // deep sleep, much) later. Either way the reminders are repeating alarms the phone keeps without the app.
-    final mode = await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
-    for (final r in reminders) {
+    final exact = await canScheduleExact();
+    final zone = tz.local.name;
+    final pending = {for (final p in await _plugin.pendingNotificationRequests()) p.id: p.payload};
+    // Only the difference is applied. The app's own live notifications (rest timer, ids from reservedNotificationIdStart)
+    // are never part of it, so putting the app in the background never cancels a running rest alert.
+    final diff = diffReminders(
+      pending: pending,
+      wanted: reminders,
+      signatureOf: (r) => reminderSignature(r, exact: exact, zone: zone),
+      reservedFrom: reservedNotificationIdStart,
+    );
+    for (final id in diff.cancel) {
+      try {
+        await _plugin.cancel(id);
+      } catch (e) {
+        debugPrint('Could not cancel reminder $id: $e');
+      }
+    }
+    for (final r in diff.schedule) {
+      await _scheduleReminder(r, exact: exact, zone: zone);
+    }
+  }
+
+  /// Sets one reminder. If Android refuses the exact alarm (the permission was taken away a moment ago), the reminder is
+  /// still set, as an alarm that may arrive a little late, rather than being lost. Its stored signature then says
+  /// "not exact", so the next refresh tries the exact one again.
+  Future<void> _scheduleReminder(PlannedReminder r, {required bool exact, required String zone}) async {
+    for (final useExact in exact ? [true, false] : [false]) {
       try {
         await _plugin.zonedSchedule(
           r.id,
@@ -177,16 +219,38 @@ class LocalNotificationGateway implements NotificationGateway {
           r.body,
           tz.TZDateTime.from(r.at, tz.local),
           _details(r.channel),
-          androidScheduleMode: mode,
+          androidScheduleMode: useExact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: reminderSignature(r, exact: useExact, zone: zone),
           matchDateTimeComponents: switch (r.repeat) {
             ReminderRepeat.none => null,
             ReminderRepeat.daily => DateTimeComponents.time,
             ReminderRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
           },
         );
+        return;
       } catch (e) {
-        debugPrint('Could not schedule reminder ${r.id}: $e');
+        debugPrint('Could not schedule reminder ${r.id} (${useExact ? 'exact' : 'inexact'}): $e');
       }
+    }
+  }
+
+  @override
+  Future<bool> notificationsAllowed() async {
+    await init();
+    try {
+      return await _android?.areNotificationsEnabled() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<int> scheduledReminderCount() async {
+    await init();
+    try {
+      return (await _plugin.pendingNotificationRequests()).where((p) => p.id < reservedNotificationIdStart).length;
+    } catch (_) {
+      return 0;
     }
   }
 

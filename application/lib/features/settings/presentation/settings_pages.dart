@@ -11,6 +11,7 @@ import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
+import 'reliability_card.dart';
 import 'server_card.dart';
 import 'settings_common.dart';
 
@@ -202,49 +203,6 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Whether Android lets reminders arrive on the exact minute; a tap opens the system screen that allows it.
-class _ExactAlarmRow extends ConsumerStatefulWidget {
-  const _ExactAlarmRow();
-
-  @override
-  ConsumerState<_ExactAlarmRow> createState() => _ExactAlarmRowState();
-}
-
-class _ExactAlarmRowState extends ConsumerState<_ExactAlarmRow> {
-  bool? _exact;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final v = await ref.read(notificationGatewayProvider).canScheduleExact();
-    if (mounted) setState(() => _exact = v);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return PlainRow(
-      'Exact reminder timing',
-      key: const Key('exact-alarm-row'),
-      sub: _exact == true
-          ? 'On. Reminders arrive on the minute, even when the phone is resting.'
-          : 'Off. Android may delay reminders. Tap to allow "Alarms & reminders" for ShaktiKram.',
-      chevron: _exact != true,
-      onTap: _exact == true
-          ? null
-          : () async {
-              await ref.read(notificationGatewayProvider).requestExactAlarms();
-              await _load();
-              // Re-plan so the reminders are set again with exact timing.
-              ref.read(reminderSettingsProvider.notifier).setWorkoutMinutes(ref.read(reminderSettingsProvider).workoutMinutes);
-            },
-    );
-  }
-}
-
 /// Notifications and the rest timer. Every choice is saved on the phone and used by the reminders and the workout screen.
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -385,24 +343,7 @@ class NotificationsPage extends ConsumerWidget {
             ],
           ],
         ),
-        SettingsCard(
-          title: 'Reliability',
-          children: [
-            RowList([
-              const _ExactAlarmRow(),
-              const PlainRow(
-                'Keep reminders working',
-                sub: 'In the phone\'s Settings > Apps > ShaktiKram > Battery, choose Unrestricted so reminders still arrive when the app has not been opened for days.',
-              ),
-              PlainRow(
-                'Send a test notification',
-                sub: 'Check that sound and pop-ups work on this phone',
-                chevron: true,
-                onTap: () => _test(context, ref),
-              ),
-            ]),
-          ],
-        ),
+        ReliabilityCard(onTest: () => _test(context, ref)),
         const _SectionLabel('Rest timer'),
         SettingsCard(
           children: [

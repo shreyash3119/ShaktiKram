@@ -14,6 +14,7 @@ import 'core/config/server_settings.dart';
 import 'core/security/biometric_gateway.dart';
 import 'core/db/local_store.dart';
 import 'core/db/sqflite_local_store.dart';
+import 'core/notifications/background_settings.dart';
 import 'core/notifications/notification_gateway.dart';
 import 'core/notifications/reminder_runner.dart';
 import 'core/notifications/reminder_settings.dart';
@@ -94,6 +95,7 @@ class _LaunchState extends State<_Launch> {
           localStoreProvider.overrideWithValue(localStore),
           reminderStoreProvider.overrideWithValue(SharedPrefsReminderStore(prefs)),
           notificationGatewayProvider.overrideWithValue(LocalNotificationGateway()),
+          backgroundSettingsProvider.overrideWithValue(MethodChannelBackgroundSettings()),
           biometricGatewayProvider.overrideWithValue(LocalAuthBiometricGateway()),
           startedSupabaseUrlProvider.overrideWithValue(url),
           stepSourceProvider.overrideWithValue(HealthConnectStepSource()),

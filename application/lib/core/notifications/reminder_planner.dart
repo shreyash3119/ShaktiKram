@@ -173,3 +173,61 @@ List<PlannedReminder> planReminders({
   }
   return out;
 }
+
+/// What identifies a reminder to the phone, apart from the date of its first ring (which moves every day while the
+/// reminder itself has not changed). Stored with the alarm (its payload) so a later refresh can tell an alarm that is
+/// already right from one that must change. [exact] is how it is rung (on the minute or "about then") and [zone] the
+/// phone's time zone, because a repeating reminder means "this clock time in this zone".
+String reminderSignature(PlannedReminder r, {required bool exact, required String zone}) {
+  final when = r.repeat == ReminderRepeat.none ? r.at.toIso8601String() : '${r.at.hour}:${r.at.minute}';
+  final day = r.repeat == ReminderRepeat.weekly ? '${r.at.weekday}' : '';
+  return 'v1|${r.channel.id}|${r.repeat.name}|$when|$day|${exact ? 'x' : 'i'}|$zone|${r.title}|${r.body}';
+}
+
+/// The changes needed to bring the phone's pending alarms in line with the planned reminders.
+class ReminderDiff {
+  const ReminderDiff({required this.cancel, required this.schedule});
+
+  /// Ids of reminder alarms that are no longer wanted.
+  final List<int> cancel;
+
+  /// Reminders that are missing or whose alarm differs from the plan. Scheduling an id again replaces its alarm.
+  final List<PlannedReminder> schedule;
+
+  bool get isEmpty => cancel.isEmpty && schedule.isEmpty;
+}
+
+/// Compares what the phone holds ([pending]: alarm id -> stored signature) with what should be held, and returns only
+/// the difference. Nothing that is already right is cancelled or set again, so there is never a moment in which the
+/// reminders are missing (the old "cancel everything, then add it all back" could be cut short if Android froze the app
+/// half way). Ids from [reservedFrom] up belong to the app's own live notifications and are never touched.
+ReminderDiff diffReminders({
+  required Map<int, String?> pending,
+  required List<PlannedReminder> wanted,
+  required String Function(PlannedReminder) signatureOf,
+  int reservedFrom = 9000,
+}) {
+  final byId = {for (final r in wanted) r.id: r};
+  return ReminderDiff(
+    cancel: [
+      for (final id in pending.keys)
+        if (id < reservedFrom && !byId.containsKey(id)) id,
+    ],
+    schedule: [
+      for (final r in byId.values)
+        if (pending[r.id] != signatureOf(r)) r,
+    ],
+  );
+}
+
+/// One line for Settings about the reminders the phone holds, against the number that should be set.
+String reminderStatusText({required int expected, required int scheduled, required bool notificationsAllowed}) {
+  if (expected == 0) return 'No reminders are switched on.';
+  if (!notificationsAllowed) {
+    return 'Notifications are blocked, so none of the $expected reminders will show.';
+  }
+  if (scheduled >= expected) {
+    return expected == 1 ? 'The reminder is set on this phone.' : 'All $expected reminders are set on this phone.';
+  }
+  return '$scheduled of $expected reminders are set on this phone. Tap to set the rest again.';
+}
