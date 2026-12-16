@@ -26,6 +26,8 @@ import 'features/lifestyle/data/health_import_marks.dart';
 import 'features/lifestyle/data/health_records_source.dart';
 import 'features/lifestyle/data/step_source.dart';
 import 'features/lifestyle/presentation/step_import_runner.dart';
+import 'features/training/data/workout_notification.dart';
+import 'features/training/presentation/workout_notification_runner.dart';
 
 const _launchColor = Color(0xFF0B111D);
 
@@ -96,6 +98,7 @@ class _LaunchState extends State<_Launch> {
           reminderStoreProvider.overrideWithValue(SharedPrefsReminderStore(prefs)),
           notificationGatewayProvider.overrideWithValue(LocalNotificationGateway()),
           backgroundSettingsProvider.overrideWithValue(MethodChannelBackgroundSettings()),
+          workoutNotificationGatewayProvider.overrideWithValue(MethodChannelWorkoutNotificationGateway()),
           biometricGatewayProvider.overrideWithValue(LocalAuthBiometricGateway()),
           startedSupabaseUrlProvider.overrideWithValue(url),
           stepSourceProvider.overrideWithValue(HealthConnectStepSource()),
@@ -119,7 +122,7 @@ class _LaunchState extends State<_Launch> {
     return ProviderScope(
       overrides: overrides,
       child: const SyncRunner(
-        child: ReminderRunner(child: StepImportRunner(child: ShaktiKramApp())),
+        child: ReminderRunner(child: StepImportRunner(child: WorkoutNotificationRunner(child: ShaktiKramApp()))),
       ),
     );
   }

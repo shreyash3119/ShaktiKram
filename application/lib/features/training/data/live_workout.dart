@@ -69,9 +69,17 @@ String? _iso(DateTime? t) => t?.toUtc().toIso8601String();
 /// Reads and writes the [LiveWorkout] of the running workout. Every write is a small update of one row; none of them
 /// touches the workout's records or the sync queue.
 class LiveWorkoutService {
-  LiveWorkoutService(this._store);
+  LiveWorkoutService(this._store, {this.onChanged});
 
   final LocalStore _store;
+
+  /// Called after every write that changes what the ongoing workout notification shows (not for typed values).
+  final VoidCallback? onChanged;
+
+  Future<void> _save(String sessionId, Map<String, Object?> values, {bool notify = true}) async {
+    await _store.saveLiveWorkout(sessionId, values);
+    if (notify) onChanged?.call();
+  }
 
   Future<LiveWorkout?> load(String sessionId) async {
     final row = await _store.liveWorkout(sessionId);
@@ -79,22 +87,22 @@ class LiveWorkoutService {
   }
 
   Future<void> setCurrentExercise(String sessionId, String? sessionExerciseId) =>
-      _store.saveLiveWorkout(sessionId, {'current_exercise_id': sessionExerciseId});
+      _save(sessionId, {'current_exercise_id': sessionExerciseId});
 
   /// Starts a pause at [at], or ends it with null.
-  Future<void> setPausedAt(String sessionId, DateTime? at) => _store.saveLiveWorkout(sessionId, {'paused_at': _iso(at)});
+  Future<void> setPausedAt(String sessionId, DateTime? at) => _save(sessionId, {'paused_at': _iso(at)});
 
   /// Sets the end of the rest (null for no rest). [totalSeconds] is the length it started with.
   Future<void> setRest(String sessionId, DateTime? endAt, int? totalSeconds) =>
-      _store.saveLiveWorkout(sessionId, {'rest_end_at': _iso(endAt), 'rest_total_s': endAt == null ? null : totalSeconds});
+      _save(sessionId, {'rest_end_at': _iso(endAt), 'rest_total_s': endAt == null ? null : totalSeconds});
 
   Future<void> saveDraft(String sessionId, {String? kg, String? reps, bool warmup = false, String? note}) =>
-      _store.saveLiveWorkout(sessionId, {
+      _save(sessionId, {
         'draft_kg': kg,
         'draft_reps': reps,
         'draft_warmup': warmup ? 1 : 0,
         'note': note,
-      });
+      }, notify: false);
 
   /// A confirmed set: the rest starts and the draft is replaced, in one write.
   Future<void> afterSet(
@@ -103,7 +111,7 @@ class LiveWorkoutService {
     required int? restTotalSeconds,
     String? kg,
     bool warmup = false,
-  }) => _store.saveLiveWorkout(sessionId, {
+  }) => _save(sessionId, {
     'rest_end_at': _iso(restEndAt),
     'rest_total_s': restEndAt == null ? null : restTotalSeconds,
     'draft_kg': kg,
@@ -111,9 +119,18 @@ class LiveWorkoutService {
     'draft_warmup': warmup ? 1 : 0,
   });
 
-  Future<void> clear(String sessionId) => _store.clearLiveWorkout(sessionId);
+  Future<void> clear(String sessionId) async {
+    await _store.clearLiveWorkout(sessionId);
+    onChanged?.call();
+  }
 }
 
+/// Goes up after every change to the running workout's saved state, so the ongoing workout notification is worked out again.
+final liveWorkoutRevisionProvider = StateProvider<int>((ref) => 0);
+
 final liveWorkoutServiceProvider = Provider<LiveWorkoutService>(
-  (ref) => LiveWorkoutService(ref.watch(localStoreProvider)),
+  (ref) => LiveWorkoutService(
+    ref.watch(localStoreProvider),
+    onChanged: () => ref.read(liveWorkoutRevisionProvider.notifier).state++,
+  ),
 );

@@ -18,6 +18,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Fingerprint unlock for the app lock and for clearing data. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- The ongoing workout notification (WorkoutService) runs only while a workout is open. Both are normal permissions
+         granted at install; neither shows a prompt. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <application
         android:label="ShaktiKram"
         android:name="${applicationName}"
@@ -79,6 +83,19 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Runs only during a workout, started by the app, stopped when the workout is finished or discarded. -->
+        <service
+            android:name=".WorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the ongoing workout notification (workout clock, rest timer and quick actions) alive while a workout is open" />
+        </service>
+        <receiver
+            android:name=".WorkoutActionReceiver"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

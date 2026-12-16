@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,8 +15,32 @@ import io.flutter.plugin.common.MethodChannel
 
 // Health Connect's permission screen needs a FragmentActivity.
 class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        handleWorkoutAction(intent)
+    }
+
+    // singleTop: a notification action reaches the running activity here.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleWorkoutAction(intent)
+    }
+
+    /** The ongoing workout notification opened the app (Open, Finish, or a quick action while the app was not running). */
+    private fun handleWorkoutAction(intent: Intent?) {
+        val action = intent?.getStringExtra(WorkoutBridge.EXTRA_ACTION) ?: return
+        intent.removeExtra(WorkoutBridge.EXTRA_ACTION) // not again after a restart of the activity
+        WorkoutBridge.onLaunchAction(action)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        WorkoutBridge.detach(applicationContext)
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        WorkoutBridge.attach(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Read-only questions about what Android allows the app to do in the background, and shortcuts to the system
         // screens where the owner can change it. Nothing here asks for a permission or changes a setting by itself.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->

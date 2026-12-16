@@ -18,6 +18,7 @@ import '../data/live_workout.dart';
 import '../data/training_models.dart';
 import '../data/training_providers.dart';
 import '../data/training_repository.dart';
+import '../data/workout_notification.dart';
 import '../data/workout_session_service.dart';
 import 'exercise_picker_screen.dart';
 import 'workout_builder.dart';
@@ -91,7 +92,7 @@ class WorkoutSessionScreen extends ConsumerStatefulWidget {
       _WorkoutSessionScreenState();
 }
 
-class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> with WidgetsBindingObserver {
+class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> with WidgetsBindingObserver implements WorkoutScreenActions {
   Timer? _ticker;
   int _exercise = 0;
 
@@ -147,6 +148,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The ongoing workout notification hands its quick actions to this screen while it is open (see WorkoutNotificationRunner).
+    if (!_historical) WorkoutScreenRegistry.current = this;
     _liveReady = _historical;
     _warmup = ref.read(appPrefsProvider).warmupDefault;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -203,8 +206,49 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
     }
   }
 
+  /// A quick action from the ongoing workout notification, done the way the screen's own buttons do it. False when the
+  /// screen cannot take it right now (it is busy or still loading); the notification then applies it to the saved state.
+  @override
+  Future<bool> handle(String action) async {
+    final id = _liveSessionId;
+    if (!mounted || _historical || !_liveReady || _liveClosed || _busy || id == null) return false;
+    final session = ref.read(activeSessionProvider).valueOrNull;
+    if (session == null || session.id != id) return false;
+    switch (action) {
+      case 'pause':
+        if (_pausedAt == null) await _run(() => _pause(session));
+        return true;
+      case 'resume':
+        if (_pausedAt != null) await _run(() => _resume(session));
+        return true;
+      case 'rest15':
+        if (_pausedAt == null && _restEnd != null) _addRest(15);
+        return true;
+      case 'rest30':
+        if (_pausedAt == null && _restEnd != null) _addRest(30);
+        return true;
+      case 'skipRest':
+        if (_restEnd != null) _skipRest();
+        return true;
+    }
+    return false;
+  }
+
+  /// "Finish" in the ongoing workout notification: the usual confirmation is shown, nothing is finished by the tap itself.
+  @override
+  void finish() {
+    final id = _liveSessionId;
+    final detail = id == null ? null : ref.read(sessionDetailProvider(id)).valueOrNull;
+    if (!mounted || detail == null) {
+      WorkoutScreenRegistry.pendingFinish = true;
+      return;
+    }
+    if (!_busy) _finish(detail);
+  }
+
   @override
   void dispose() {
+    if (identical(WorkoutScreenRegistry.current, this)) WorkoutScreenRegistry.current = null;
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _persistDraftNow();
@@ -1156,6 +1200,12 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
       }
     }
     _endOrphanPause(session);
+    // A Finish from the notification that arrived before this screen had the workout: show its confirmation now.
+    if (!_historical && WorkoutScreenRegistry.takePendingFinish()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_busy) _finish(detail);
+      });
+    }
     final paused = _pausedAt != null;
 
     final subtitle =
