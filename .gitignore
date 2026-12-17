@@ -50,3 +50,10 @@ backups/
 # Database credentials
 .pgpass
 pgpass.conf
+# Release signing material: never commit.
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.lineage
