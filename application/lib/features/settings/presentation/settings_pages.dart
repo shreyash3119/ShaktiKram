@@ -452,6 +452,12 @@ class DataSyncPage extends StatelessWidget {
                 onTap: () => context.go('${AppRoutes.reports}?tab=export'),
               ),
               PlainRow(
+                'Storage',
+                sub: 'What the app keeps, and safe clean-ups',
+                chevron: true,
+                onTap: () => context.push(AppRoutes.settingsStorage),
+              ),
+              PlainRow(
                 'Backup & data export',
                 sub: 'Full backup, CSV export, check a file',
                 chevron: true,

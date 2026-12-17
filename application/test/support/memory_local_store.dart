@@ -2,6 +2,7 @@ import 'package:shaktikram/core/auth/uuid.dart';
 import 'package:shaktikram/core/db/export_log.dart';
 import 'package:shaktikram/core/db/insight_cache.dart';
 import 'package:shaktikram/core/db/local_store.dart';
+import 'package:shaktikram/core/db/storage_stats.dart';
 import 'package:shaktikram/core/db/store_logic.dart';
 import 'package:shaktikram/core/db/sync_models.dart';
 
@@ -553,4 +554,10 @@ class MemoryLocalStore implements LocalStore {
 
   @override
   Future<String?> backupDatabase() async => null;
+
+  @override
+  Future<DatabaseStats?> databaseStats() async => null;
+
+  @override
+  Future<CompactResult> compactDatabase() async => const CompactResult(ran: false, message: 'Not a file database.');
 }

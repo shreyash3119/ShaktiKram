@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'export_log.dart';
 import 'insight_cache.dart';
+import 'storage_stats.dart';
 import 'sync_models.dart';
 
 /// The columns of the `live_workout` table that can be written.
@@ -150,6 +151,13 @@ abstract class LocalStore {
   /// Saves a copy of the whole phone database (records and outbox) and returns the file path, or null when this
   /// store cannot.
   Future<String?> backupDatabase();
+
+  /// Size and content facts for the Storage page. Read-only. Null on a store that is not a file (tests).
+  Future<DatabaseStats?> databaseStats();
+
+  /// Gives unused space inside the database file back to the phone. Checks the database first and the record and
+  /// change counts afterwards; changes no data. Skipped (with a reason) when it would not help or the check fails.
+  Future<CompactResult> compactDatabase();
 }
 
 /// Replaced in `main.dart` (and in tests).

@@ -10,6 +10,7 @@ import 'export_log.dart';
 import 'insight_cache.dart';
 import 'local_store.dart';
 import 'schema.dart';
+import 'storage_stats.dart';
 import 'store_logic.dart';
 import 'sync_models.dart';
 
@@ -1020,6 +1021,8 @@ class SqfliteLocalStore implements LocalStore {
     final dir = await getTemporaryDirectory();
     final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(RegExp(r'[^0-9]'), '').substring(0, 14);
     final target = p.join(dir.path, 'shaktikram-phone-database-$stamp.db');
+    // Earlier copies were only ever meant for sharing; each is a full copy of the database, so do not let them pile up.
+    await removeTemporaryBackupCopies(dir.path);
     final file = File(target);
     if (await file.exists()) await file.delete();
     // 1. VACUUM INTO writes one consistent file that already includes anything still in the write-ahead log.
@@ -1061,4 +1064,124 @@ class SqfliteLocalStore implements LocalStore {
     if (await leftover.exists() && await leftover.length() == 0) await leftover.delete();
     return target;
   }
+
+  static const _tables = ['records', 'outbox', 'record_refs', 'insight_cache', 'export_log', 'live_workout', 'sync_state'];
+
+  @override
+  Future<DatabaseStats?> databaseStats() async {
+    final pageSize = Sqflite.firstIntValue(await _db.rawQuery('PRAGMA page_size')) ?? 4096;
+    final pageCount = Sqflite.firstIntValue(await _db.rawQuery('PRAGMA page_count')) ?? 0;
+    final free = Sqflite.firstIntValue(await _db.rawQuery('PRAGMA freelist_count')) ?? 0;
+    final rows = <String, int>{};
+    for (final t in _tables) {
+      rows[t] = Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM $t')) ?? 0;
+    }
+    final settled =
+        Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM outbox WHERE resolved_at IS NOT NULL')) ?? 0;
+    final file = File(_db.path);
+    final wal = File('${_db.path}-wal');
+    return DatabaseStats(
+      fileBytes: await file.exists() ? await file.length() : pageSize * pageCount,
+      walBytes: await wal.exists() ? await wal.length() : 0,
+      pageSize: pageSize,
+      pageCount: pageCount,
+      freePages: free,
+      rows: rows,
+      settledHistory: settled,
+    );
+  }
+
+  Future<bool> _integrityOk() async {
+    final check = await _db.rawQuery('PRAGMA integrity_check');
+    return check.length == 1 && check.first.values.first == 'ok';
+  }
+
+  Future<(int, int)> _counts() async => (
+    Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM records')) ?? -1,
+    Sqflite.firstIntValue(await _db.rawQuery('SELECT COUNT(*) FROM outbox')) ?? -1,
+  );
+
+  @override
+  Future<CompactResult> compactDatabase() async {
+    final before = await databaseStats();
+    if (before == null) return const CompactResult(ran: false, message: 'Nothing to compact.');
+    try {
+      if (!await _integrityOk()) {
+        return CompactResult(
+          ran: false,
+          message: 'The database check reported a problem, so nothing was changed. Make a database copy from Backup first.',
+          bytesBefore: before.totalBytes,
+          bytesAfter: before.totalBytes,
+        );
+      }
+      final counts = await _counts();
+      // Fold the log into the main file first so the sizes are honest and a rewrite starts from one file.
+      try {
+        await _db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+      } catch (_) {}
+      if (!before.worthCompacting) {
+        try {
+          await _db.rawQuery('PRAGMA optimize');
+        } catch (_) {}
+        final now = await databaseStats();
+        return CompactResult(
+          ran: false,
+          message: 'Already compact: only ${formatBytes(before.reclaimableBytes)} is unused inside the file.',
+          bytesBefore: before.totalBytes,
+          bytesAfter: now?.totalBytes ?? before.totalBytes,
+        );
+      }
+      await _db.execute('VACUUM');
+      try {
+        await _db.rawQuery('PRAGMA optimize');
+      } catch (_) {}
+      final ok = await _integrityOk();
+      final after = await _counts();
+      if (!ok || after != counts) {
+        return CompactResult(
+          ran: true,
+          message: 'Compacting finished but the check afterwards did not match. Restore from a backup copy before going on.',
+          bytesBefore: before.totalBytes,
+          bytesAfter: (await databaseStats())?.totalBytes ?? 0,
+        );
+      }
+      final now = await databaseStats();
+      return CompactResult(
+        ran: true,
+        message: 'Compacted. Your records and pending changes were counted before and after and match.',
+        bytesBefore: before.totalBytes,
+        bytesAfter: now?.totalBytes ?? before.totalBytes,
+      );
+    } catch (_) {
+      // SQLite rolls a failed VACUUM back, so the database is as it was.
+      return CompactResult(
+        ran: false,
+        message: 'Could not compact (probably not enough free space on the phone). Nothing was changed.',
+        bytesBefore: before.totalBytes,
+        bytesAfter: before.totalBytes,
+      );
+    }
+  }
+}
+
+/// Deletes the full database copies made for sharing (`shaktikram-phone-database-*.db`, and a leftover `-wal`) from
+/// [directory]. Only files with that exact name pattern are touched. Returns how many files were removed.
+Future<int> removeTemporaryBackupCopies(String directory) async {
+  var removed = 0;
+  final dir = Directory(directory);
+  if (!await dir.exists()) return 0;
+  await for (final entity in dir.list(followLinks: false)) {
+    if (entity is! File) continue;
+    if (!isTemporaryBackupCopy(p.basename(entity.path))) continue;
+    try {
+      await entity.delete();
+      removed++;
+    } catch (_) {}
+  }
+  return removed;
+}
+
+/// True for the file names `backupDatabase` writes (and its `-wal` / `-journal` leftovers).
+bool isTemporaryBackupCopy(String name) {
+  return RegExp(r'^shaktikram-phone-database-\d{14}\.db(-wal|-shm|-journal)?$').hasMatch(name);
 }
