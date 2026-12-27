@@ -57,3 +57,6 @@ key.properties
 *.p12
 *.pfx
 *.lineage
+
+# Local VS Code backend startup task (Ctrl + Alt + S)
+.vscode/tasks.json
