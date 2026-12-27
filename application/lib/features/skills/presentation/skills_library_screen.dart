@@ -10,6 +10,7 @@ import '../../../core/widgets/section_widgets.dart';
 import '../data/skill_models.dart';
 import '../data/skills_providers.dart';
 import '../engine/skills_engine.dart';
+import 'skill_assets.dart';
 import 'skills_format.dart';
 import 'skills_widgets.dart';
 
@@ -121,6 +122,8 @@ class _LibraryCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                SkillIconTile(skill.key),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(skill.name, style: TextStyle(color: p.text, fontSize: 19, fontWeight: FontWeight.w800)),
                 ),

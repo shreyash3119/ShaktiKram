@@ -5,6 +5,9 @@ import 'dart:convert';
 class AppConfig {
   AppConfig._();
 
+  /// Keep aligned with `version:` in `pubspec.yaml` (marketing version only, without build number).
+  static const appVersion = '1.1.2';
+
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',

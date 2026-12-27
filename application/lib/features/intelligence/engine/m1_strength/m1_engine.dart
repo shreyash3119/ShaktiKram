@@ -181,6 +181,9 @@ class M1StrengthEngine {
         });
       }
       if (anyLowConf) reasons.add('REPS_EXCEED_PROVISIONAL_CAP');
+      if (!anyEligible && effectiveType == ExerciseKind.bodyweight) {
+        reasons.add('ZERO_WEIGHT_BODYWEIGHT');
+      }
       results.add(
         f01Out.newResult(
           availability: !anyEligible
@@ -204,12 +207,17 @@ class M1StrengthEngine {
     // 2. f02_session_best_e1rm_kg
     final f02Out = req('f02_session_best_e1rm_kg');
     if (latest == null || latest.f02SessionBestE1rmKg == null) {
+      final reason = effectiveType == ExerciseKind.unknown
+          ? 'UNKNOWN_EXERCISE_TYPE'
+          : (effectiveType == ExerciseKind.bodyweight && workingSets.isNotEmpty
+              ? 'ZERO_WEIGHT_BODYWEIGHT'
+              : 'NO_WORKING_SETS');
       results.add(
         f02Out.newResult(
           availability: AvailabilityStatus.abstained,
           calculatedAtUtc: calculatedAtUtc,
           provenance: provenanceFor(f02Out, baseHashPayload),
-          reasonCodesOut: const <String>['NO_WORKING_SETS'],
+          reasonCodesOut: <String>[reason],
         ),
       );
     } else {

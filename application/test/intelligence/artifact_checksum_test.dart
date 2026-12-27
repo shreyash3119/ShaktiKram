@@ -21,8 +21,10 @@ const List<String> _assetFiles = <String>[
   'disclosures_v1.0.json',
   'method_registry_v1.0.json',
   'method_registry_v1.2.json',
+  'method_registry_v1.3.json',
   'restriction_config_v1.0.json',
   'restriction_config_v1.2.json',
+  'restriction_config_v1.3.json',
   'rfm_recal_inference_params_v1.0.json',
 ];
 
@@ -173,12 +175,8 @@ void main() {
     });
   });
 
-  group('IT-02 v1.2 promoted production assets integrity', () {
-    test('loads v1.2 runtime paths with 0 cross-ref mismatches and all active=false', () {
-      expect(kMethodRegistryAssetPath, 'assets/intelligence/method_registry_v1.2.json');
-      expect(kRestrictionConfigAssetPath, 'assets/intelligence/restriction_config_v1.2.json');
-      expect(kDisclosuresAssetPath, 'assets/intelligence/disclosures_v1.0.json');
-
+  group('IT-02 v1.2 frozen archive integrity', () {
+    test('preserves v1.2 files with 0 cross-ref mismatches and all active=false', () {
       final registryJson = File.fromUri(
         assetsRoot.uri.resolve('method_registry_v1.2.json'),
       ).readAsStringSync();
@@ -228,7 +226,7 @@ void main() {
         ]),
       );
 
-      // Promoted files match candidate source byte-for-byte.
+      // Archived v1.2 files match candidate source byte-for-byte.
       final candidateRoot = Directory('../docs/intelligence/it02_v1.2_candidate');
       for (final name in const <String>[
         'method_registry_v1.2.json',
@@ -240,6 +238,98 @@ void main() {
         final candBytes = File.fromUri(candidateRoot.uri.resolve(name)).readAsBytesSync();
         expect(assetBytes, candBytes, reason: '$name differs from candidate');
       }
+    });
+  });
+
+  group('Phase F v1.3 promoted production assets integrity', () {
+    test('loads v1.3 runtime paths with 0 cross-ref mismatches and F1-F8 gates', () {
+      expect(kMethodRegistryAssetPath, 'assets/intelligence/method_registry_v1.3.json');
+      expect(kRestrictionConfigAssetPath, 'assets/intelligence/restriction_config_v1.3.json');
+      expect(kDisclosuresAssetPath, 'assets/intelligence/disclosures_v1.0.json');
+
+      final registryJson = File.fromUri(
+        assetsRoot.uri.resolve('method_registry_v1.3.json'),
+      ).readAsStringSync();
+      final restrictionsJson = File.fromUri(
+        assetsRoot.uri.resolve('restriction_config_v1.3.json'),
+      ).readAsStringSync();
+      final disclosuresJson = File.fromUri(
+        assetsRoot.uri.resolve('disclosures_v1.0.json'),
+      ).readAsStringSync();
+
+      final parsed = IntelligenceConfig.parse(
+        registryJson: registryJson,
+        restrictionsJson: restrictionsJson,
+        disclosuresJson: disclosuresJson,
+      );
+      expect(parsed.ok, isTrue, reason: parsed.error);
+
+      final config = parsed.value!;
+      expect(config.registry.schemaVersion, 'skx_method_registry_v1.3');
+      expect(config.registry.outputs, hasLength(19));
+      expect(config.registry.skipped, isEmpty);
+      expect(config.restrictions.gates, hasLength(13));
+      expect(config.disclosures.ids, hasLength(12));
+      expect(config.crossReferenceProblems(), isEmpty);
+
+      for (final o in config.registry.outputs) {
+        expect(o.deploymentFlags.active, isFalse, reason: '${o.key} active must stay false');
+        expect(o.recommendationEligible, isFalse, reason: '${o.key} recommendationEligible must stay false');
+        expect(resolveOutputGates(o.gateIds, config.restrictions).unresolvedGateIds, isEmpty);
+      }
+
+      // Open/excluded scientific & licensing gates must stay fail-closed.
+      for (final blockedId in const <String>[
+        'D-F06_AUDIT',
+        'M3-012',
+        'M3-013',
+        'DM1-12',
+        'M1-014/M1-002',
+        'D-E14_PMDATA',
+        'D-E14_SOCCERMON',
+        'M2-PMD-003',
+        'D-F09_REDESIGN',
+      ]) {
+        expect(
+          config.restrictions.gate(blockedId)!.personalActive,
+          isFalse,
+          reason: '$blockedId must stay personalActive=false',
+        );
+      }
+
+      // Evidenced gates post OD-10 + df07 + F5 + D-F08 unlock local opt-in only.
+      expect(config.restrictions.gate('OD-10_BACKUP')!.personalActive, isTrue);
+      expect(config.restrictions.gate('D-F07_TYPE_CONFIRM')!.personalActive, isTrue);
+      expect(config.restrictions.gate('M4-032/M4-033')!.personalActive, isTrue);
+      expect(config.restrictions.gate('D-F08_REAL_INPUTS')!.personalActive, isTrue);
+
+      final eligible = <String>[
+        for (final o in config.registry.outputs)
+          if (evaluateDirectOutputGate(
+            modelId: o.modelId,
+            outputId: o.outputId,
+            registry: config.registry,
+            restrictions: config.restrictions,
+          ))
+            o.key,
+      ];
+      expect(
+        eligible,
+        unorderedEquals(const <String>[
+          'm1/f01_e1rm_kg',
+          'm1/f02_session_best_e1rm_kg',
+          'm1/f03_f05_f06_f10_personal_records',
+          'm1/f04_rel_strength',
+          'm1/f07_session_volume_load_kg',
+          'm1/f08_relative_intensity',
+          'm1/f09_exposure_frequency',
+          'm1/f07_volume_f08_intensity_f09_freq',
+          'm1/f11_theil_sen_trend',
+          'm2/checkin_descriptive_summary',
+          'm4/bmi_whtr_weight_trends',
+          'm4/rfm_recal_bf_fm_ffm',
+        ]),
+      );
     });
   });
 

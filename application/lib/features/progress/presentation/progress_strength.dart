@@ -124,6 +124,8 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
           screen: IntelligenceScreen.progressStrength,
           title: 'M1 strength analytics',
           exerciseId: id,
+          itemSelector: (items, max) =>
+              selectStrengthCardObservations(items, maxItems: max),
         ),
         const SizedBox(height: AppTheme.gap),
         if (useReps) ..._repCards(id, logs, repSess, weeks, type) else ...[
@@ -183,8 +185,7 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
                     )),
                   );
                   if (allowM1Best) {
-                    final now = DateTime.now().toUtc();
-                    final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+                    final anchor = currentIntelligenceAsOfUtc();
                     final m1 = ref.watch(
                       intelligenceM1ResultsProvider((
                         exerciseId: id,
@@ -204,7 +205,7 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
                         ),
                         const SizedBox(height: 8),
                         if (bestKg == null)
-                          const MutedText('No eligible working-set estimate yet (confirm exercise type first).')
+                          const MutedText('No eligible external-load working-set estimate yet.')
                         else
                           Text(
                             '${bestKg.toStringAsFixed(1)} kg',

@@ -151,6 +151,7 @@ List<M1SessionAggregate> computeSessionAggregates(
     });
 
     final priorBestByDate = <({LocalDate date, String sessionId, double best})>[];
+    final priorExposureSessions = <({LocalDate date, String sessionId})>[];
     final prDates = <LocalDate>[];
     final maxRepsByPrior = <int, double>{};
     double? runningCumulative;
@@ -266,10 +267,12 @@ List<M1SessionAggregate> computeSessionAggregates(
       }
 
       // Exposure counts strictly within trailing 7d / 28d windows inclusive of current session.
+      // Uses priorExposureSessions (not priorBestByDate) so confirmed bodyweight/assisted/duration
+      // sessions without e1RM are still counted.
       int exposuresInDays(int days) {
         final start = bucket.sessionDate.addDays(-(days - 1));
         var count = 1; // this session
-        for (final p in priorBestByDate) {
+        for (final p in priorExposureSessions) {
           if (!p.date.isBefore(start) && !p.date.isAfter(bucket.sessionDate)) {
             count++;
           }
@@ -320,6 +323,10 @@ List<M1SessionAggregate> computeSessionAggregates(
       final exp28d = exposuresInDays(28);
 
       // Record this session for subsequent causal sessions.
+      priorExposureSessions.add((
+        date: bucket.sessionDate,
+        sessionId: bucket.sessionId,
+      ));
       if (bestE1rm != null) {
         priorBestByDate.add((
           date: bucket.sessionDate,

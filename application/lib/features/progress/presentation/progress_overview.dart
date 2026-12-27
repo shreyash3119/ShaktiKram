@@ -103,8 +103,7 @@ class StrengthChangeCard extends ConsumerWidget {
 
     if (allowM1Trend) {
       final focusId = tracked.isEmpty ? null : tracked.first;
-      final now = DateTime.now().toUtc();
-      final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+      final anchor = currentIntelligenceAsOfUtc();
       final results = focusId == null
           ? null
           : ref.watch(

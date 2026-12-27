@@ -11,9 +11,9 @@ Anatomical vector geometry adapted from **vulovix/body-muscles**
   mislabelled shapes renamed (see docs/MIGRATION.json).
 - Shapes regrouped into 15 app-specific muscle groups and exported as assets/muscles.json.
 
-## Still to do before you ship
-- Copy the upstream repository's `LICENSE` file (Apache-2.0 text) and any upstream `NOTICE`
-  file into your project. They were not part of the files used to build this folder.
-- Show this line in your app's About / Licenses screen:
+## Bundled attribution status
+- Upstream Apache License 2.0 text is bundled at `application/assets/licenses/body-muscles_LICENSE`.
+- Upstream `NOTICE` text (`Copyright 2024 Ivan Vulović`) is bundled at `application/assets/licenses/body-muscles_NOTICE`.
+- Both files and the modification line below are displayed in **Settings → About & licenses**:
   "Anatomical vector geometry adapted from vulovix/body-muscles (Apache License 2.0),
   with modified anterior muscle segmentations."

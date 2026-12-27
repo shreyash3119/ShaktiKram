@@ -12,10 +12,10 @@ import '../data/skills_providers.dart';
 import '../data/skills_service.dart';
 import '../engine/skills_engine.dart';
 import 'skill_checkpoint_sheet.dart';
+import 'skill_assets.dart';
 import 'skill_mapping_sheet.dart';
 import 'skills_format.dart';
 import 'skills_recommendation_flow.dart';
-import 'skills_screen.dart' show RowListSpaced;
 import 'skills_widgets.dart';
 
 /// One skill: assessment, roadmap of stages and checkpoints, mastery, recommendations, exercise links and lifecycle.
@@ -66,17 +66,24 @@ class _Detail extends ConsumerWidget {
     final snap = snapAsync?.valueOrNull;
     final status = live?.status ?? (stopped != null ? 'stopped' : null);
 
-    return ScreenFrame(
+    final p = context.pal;
+    final badgeColor = status == 'active' ? p.green : (status == 'paused' ? p.amber : p.muted);
+
+    return SkillsFrame(
       title: skill.name,
-      subtitle: status == null ? 'Not started' : skillStatusLabel(status),
+      badge: SkillStatusBadge(status == null ? 'Not started' : skillStatusLabel(status), color: badgeColor),
       leading: const SkillsBack(),
+      trailing: live == null ? null : _SkillMenu(skill: skill, live: live),
       children: [
         const OfflineNote(),
         AppCard(
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(skill.summary, style: TextStyle(color: context.pal.text, fontSize: 15)),
+              SkillIllustration(skill.key),
+              if (SkillAssets.illustration(skill.key) != null) const SizedBox(height: 12),
+              Text(skill.summary, style: TextStyle(color: p.text, fontSize: 15)),
               if (snap?.kbVersionChanged ?? false) ...[
                 const SizedBox(height: 10),
                 InfoLine('The skill definition was updated (${live!.kbVersion} to ${skill.kbVersion}). Your progress is re-read with the new rules.'),
@@ -115,6 +122,29 @@ class _Detail extends ConsumerWidget {
 
 // ---------------- Lifecycle ----------------
 
+Future<bool> _confirmDialog(BuildContext context, String title, String body, String yes) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: Text(yes)),
+      ],
+    ),
+  );
+  return r == true;
+}
+
+Future<void> _runService(BuildContext context, WidgetRef ref, Future<void> Function(SkillsService service) action, String done) async {
+  await runSkillsAction(context, () async {
+    final service = await ref.read(skillsServiceProvider.future);
+    await action(service);
+  }, done: done);
+}
+
+/// Start or restart: only for a skill that is not tracked. Pause, resume and stop live in the title bar menu.
 class _LifecycleCard extends ConsumerWidget {
   const _LifecycleCard({required this.skill, required this.live, required this.stopped});
 
@@ -122,65 +152,67 @@ class _LifecycleCard extends ConsumerWidget {
   final SkillActivation? live;
   final SkillActivation? stopped;
 
-  Future<bool> _confirm(BuildContext context, String title, String body, String yes) async {
-    final r = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(d, true), child: Text(yes)),
-        ],
-      ),
-    );
-    return r == true;
-  }
-
-  Future<void> _run(BuildContext context, WidgetRef ref, Future<void> Function(SkillsService service) action, String done) async {
-    await runSkillsAction(context, () async {
-      final service = await ref.read(skillsServiceProvider.future);
-      await action(service);
-    }, done: done);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final a = live;
-    final buttons = <Widget>[];
-    if (a == null && stopped == null) {
-      buttons.add(AppButton.primary('Start this skill', onPressed: () async {
-        final ok = await _confirm(
+    if (live != null) return const SizedBox.shrink();
+    if (stopped == null) {
+      return AppButton.primary('Start this skill', onPressed: () async {
+        final ok = await _confirmDialog(
           context,
           'Start ${skill.name}?',
           'Your logged workouts place you at a stage automatically, so you will not start from stage 1 unless your history says so. Anything you have already achieved is recorded quietly and will not trigger notifications.',
           'Start',
         );
-        if (ok && context.mounted) await _run(context, ref, (s) => s.startSkill(skill.key), 'Started. Placed from your workout history.');
-      }));
-    } else if (a == null && stopped != null) {
-      buttons.add(AppButton.primary('Restart this skill', onPressed: () async {
-        final ok = await _confirm(context, 'Restart ${skill.name}?', 'A new baseline is taken from your workouts now. Earlier achievements stay in your history.', 'Restart');
-        if (ok && context.mounted) await _run(context, ref, (s) => s.restartSkill(skill.key), 'Restarted.');
-      }));
-    } else if (a != null) {
-      if (a.isPaused) {
-        buttons.add(AppButton.primary('Resume', onPressed: () => _run(context, ref, (s) => s.resumeSkill(skill.key), 'Resumed. Anything already achieved is recorded quietly.')));
-      } else if (a.isActive) {
-        buttons.add(AppButton('Pause', onPressed: () => _run(context, ref, (s) => s.pauseSkill(skill.key), 'Paused.')));
-      }
-      buttons.add(AppButton('Stop tracking', kind: ButtonKind.danger, onPressed: () async {
-        final ok = await _confirm(context, 'Stop ${skill.name}?', 'Tracking, recommendations and reminders for this skill end. Your workouts and history stay, and you can restart later.', 'Stop');
-        if (ok && context.mounted) await _run(context, ref, (s) => s.stopSkill(skill.key), 'Stopped.');
-      }));
+        if (ok && context.mounted) await _runService(context, ref, (s) => s.startSkill(skill.key), 'Started. Placed from your workout history.');
+      });
     }
-    if (buttons.isEmpty) return const SizedBox.shrink();
-    return Column(
+    return AppButton.primary('Restart this skill', onPressed: () async {
+      final ok = await _confirmDialog(context, 'Restart ${skill.name}?', 'A new baseline is taken from your workouts now. Earlier achievements stay in your history.', 'Restart');
+      if (ok && context.mounted) await _runService(context, ref, (s) => s.restartSkill(skill.key), 'Restarted.');
+    });
+  }
+}
+
+/// The three-dot menu in the title bar: Pause or Resume, and Stop tracking (with its confirmation).
+class _SkillMenu extends ConsumerWidget {
+  const _SkillMenu({required this.skill, required this.live});
+
+  final SkillDef skill;
+  final SkillActivation live;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
+    Widget item(IconData icon, String label, {Color? color}) => Row(
       children: [
-        for (var i = 0; i < buttons.length; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
-          buttons[i],
-        ],
+        Icon(icon, size: 22, color: color ?? p.text),
+        const SizedBox(width: 14),
+        Text(label, style: TextStyle(color: color ?? p.text, fontSize: 16)),
+      ],
+    );
+    return PopupMenuButton<String>(
+      key: const Key('skill-menu'),
+      tooltip: 'Manage tracking',
+      icon: Icon(Icons.more_vert_rounded, color: p.text),
+      color: p.tile,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius), side: BorderSide(color: p.divider)),
+      onSelected: (v) async {
+        switch (v) {
+          case 'pause':
+            await _runService(context, ref, (s) => s.pauseSkill(skill.key), 'Paused.');
+          case 'resume':
+            await _runService(context, ref, (s) => s.resumeSkill(skill.key), 'Resumed. Anything already achieved is recorded quietly.');
+          case 'stop':
+            final ok = await _confirmDialog(context, 'Stop ${skill.name}?', 'Tracking, recommendations and reminders for this skill end. Your workouts and history stay, and you can restart later.', 'Stop');
+            if (ok && context.mounted) await _runService(context, ref, (s) => s.stopSkill(skill.key), 'Stopped.');
+        }
+      },
+      itemBuilder: (_) => [
+        if (live.isPaused)
+          PopupMenuItem(value: 'resume', height: 52, child: item(Icons.play_arrow_rounded, 'Resume tracking'))
+        else if (live.isActive)
+          PopupMenuItem(value: 'pause', height: 52, child: item(Icons.pause_rounded, 'Pause tracking')),
+        PopupMenuItem(value: 'stop', height: 52, child: item(Icons.stop_circle_rounded, 'Stop tracking', color: p.red)),
       ],
     );
   }
@@ -200,16 +232,15 @@ class _Assessment extends StatelessWidget {
     final skill = snapshot.skill;
     final a = snapshot.assessment;
     final placed = hasPlacement(a);
-    Widget line(String label, String? key, {Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
+    Widget summary(String label, String? key, {Color? color}) => Expanded(
+      child: Column(
         children: [
-          Text('$label: ', style: TextStyle(color: p.muted, fontSize: 14)),
-          Expanded(
-            child: Text(
-              key == null ? 'None yet' : stageName(skill, key),
-              style: TextStyle(color: key == null ? p.muted : (color ?? p.text), fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+          Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 14)),
+          const SizedBox(height: 2),
+          Text(
+            key == null ? 'None yet' : stageName(skill, key),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: key == null ? p.text : (color ?? p.text), fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -220,23 +251,28 @@ class _Assessment extends StatelessWidget {
         children: [
           Text(
             placed ? 'Practising: ${stageName(skill, a.estimatedStageKey)}' : 'Not assessed yet',
-            style: TextStyle(color: p.link, fontSize: 20, fontWeight: FontWeight.w800),
+            style: TextStyle(color: p.link, fontSize: 24, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 2),
-          MutedText(placed ? '${placementLabel(a.placementBasis)} · ${confidenceLabel(a.confidence)}' : 'Log workouts with the linked exercises, or confirm a checkpoint yourself.', size: 13),
+          MutedText(placed ? '${placementLabel(a.placementBasis)} · ${confidenceLabel(a.confidence)}' : 'Log workouts with the linked exercises, or confirm a checkpoint yourself.', size: 14),
+          const SizedBox(height: 16),
+          StageRoadmapRow(skill: skill, assessment: a),
           const SizedBox(height: 12),
-          StageSegments(skill: skill, assessment: a),
-          const SizedBox(height: 10),
           const StageLegend(),
           const SizedBox(height: 12),
           Divider(color: p.divider, height: 1),
-          const SizedBox(height: 8),
-          line('Verified', a.highestVerifiedStageKey, color: p.green),
-          line('Self-confirmed', a.highestAttestedStageKey, color: p.link),
-          line('Reached before', a.highestHistoricalStageKey),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              summary('Verified', a.highestVerifiedStageKey, color: p.green),
+              summary('Self-confirmed', a.highestAttestedStageKey, color: p.link),
+              summary('Reached before', a.highestHistoricalStageKey),
+            ],
+          ),
           if (a.historicalExceedsCurrent)
             const Padding(
-              padding: EdgeInsets.only(top: 6),
+              padding: EdgeInsets.only(top: 10),
               child: InfoLine('Your history includes a higher stage than your recent workouts show. It is shown as a hint and does not move your estimate.'),
             ),
           if (a.stageSkips.isNotEmpty)
@@ -258,25 +294,27 @@ class _Mapping extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final todo = snapshot.unmappedKeys.length + snapshot.typeMismatches.length;
+    final linked = snapshot.mappings.values.where((m) => m.isMapped).length;
+    final total = snapshot.mappings.length;
     final p = context.pal;
     return AppCard(
       child: InkWell(
-        onTap: () => showMappingSheet(context, skillKey: snapshot.skill.key),
+        onTap: () => showMappingSheet(context, skillKey: snapshot.skill.key, skillName: snapshot.skill.name),
         child: Row(
           children: [
-            Icon(todo == 0 ? Icons.link_rounded : Icons.link_off_rounded, color: todo == 0 ? p.green : p.amber),
-            const SizedBox(width: 12),
+            Icon(todo == 0 ? Icons.link_rounded : Icons.link_off_rounded, color: todo == 0 ? p.green : p.amber, size: 28),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Exercises', style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 16)),
-                  MutedText(
-                    todo == 0
-                        ? 'All linked to your exercises'
-                        : '${snapshot.unmappedKeys.length} not linked, ${snapshot.typeMismatches.length} with a different logging type',
-                    size: 13,
-                  ),
+                  Text('Exercises', style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 18)),
+                  MutedText('$linked/$total exercises linked', size: 14),
+                  if (todo != 0)
+                    Text(
+                      '${snapshot.unmappedKeys.length} not linked, ${snapshot.typeMismatches.length} with a different logging type',
+                      style: TextStyle(color: p.amber, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
                 ],
               ),
             ),
@@ -306,10 +344,15 @@ class _SkillRecommendations extends ConsumerWidget {
         if (r.skillKeys.contains(snapshot.skill.key) && r.kind != 'note') r,
     ];
     if (mine.isEmpty) return const SizedBox.shrink();
-    return TitledCard(
-      title: 'Suggestions for this skill',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RowListSpaced([for (final r in mine) RecommendationTile(item: r, kb: kb, snapshots: snaps)]),
+        const SectionHeader('Suggestions for this skill'),
+        const SizedBox(height: 12),
+        for (var i = 0; i < mine.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          RecommendationCard(item: mine[i], kb: kb, snapshots: snaps),
+        ],
       ],
     );
   }
@@ -326,23 +369,87 @@ class _Roadmap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.pal;
     final a = snapshot?.assessment;
+    final n = skill.stages.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader('Stages and checkpoints'),
-        const SizedBox(height: 12),
-        for (var i = 0; i < skill.stages.length; i++) ...[
-          _StageCard(
-            skill: skill,
-            kb: kb,
-            index: i,
-            snapshot: snapshot,
-            result: a?.stages.where((s) => s.key == skill.stages[i].key).firstOrNull,
-            current: a != null && hasPlacement(a) && a.estimatedStageKey == skill.stages[i].key,
-          ),
-          const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        const _RoadmapLegend(),
+        const SizedBox(height: 14),
+        for (var i = 0; i < n; i++) ...[
+          () {
+            final stage = skill.stages[i];
+            final result = a?.stages.where((s) => s.key == stage.key).firstOrNull;
+            final tone = result == null ? StageTone.none : toneOf(result);
+            final current = a != null && hasPlacement(a) && a.estimatedStageKey == stage.key;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The connecting rail: from this node down to the next one (and up from the previous node).
+                if (n > 1)
+                  Positioned(
+                    left: 21,
+                    width: 2,
+                    top: i == 0 ? 30 : 0,
+                    height: i == n - 1 ? 30 : null,
+                    bottom: i == n - 1 ? null : -12,
+                    child: ColoredBox(color: p.divider),
+                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: StageNode(number: i + 1, tone: tone, current: current, base: p.bg),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: _StageCard(
+                        skill: skill,
+                        kb: kb,
+                        index: i,
+                        snapshot: snapshot,
+                        result: result,
+                        current: current,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }(),
+          if (i < n - 1) const SizedBox(height: 12),
         ],
+      ],
+    );
+  }
+}
+
+/// Established (verified, self-confirmed or implied; each is named on its stage), in progress, and not established.
+class _RoadmapLegend extends StatelessWidget {
+  const _RoadmapLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    Widget item(IconData icon, Color color, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 5),
+        Text(label, style: TextStyle(color: p.muted, fontSize: 14)),
+      ],
+    );
+    return Wrap(
+      spacing: 16,
+      runSpacing: 6,
+      children: [
+        item(Icons.check_circle_rounded, p.green, 'Established'),
+        item(Icons.timelapse_rounded, p.amber, 'In progress'),
+        item(Icons.radio_button_unchecked_rounded, p.faint, 'Not established'),
       ],
     );
   }
@@ -401,15 +508,15 @@ class _StageCard extends ConsumerWidget {
         child: ExpansionTile(
           key: PageStorageKey('stage-${skill.key}-${stage.key}'),
           initiallyExpanded: current,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          title: Text('${index + 1}. ${stage.name}', style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w800)),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          title: Text(stage.name, style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w800)),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Wrap(
               spacing: 12,
               children: [
-                if (result != null) ToneBadge(tone),
+                if (result != null || snapshot != null) ToneBadge(tone),
                 if (current) Text('Current estimate', style: TextStyle(color: p.link, fontSize: 13, fontWeight: FontWeight.w700)),
               ],
             ),
@@ -538,17 +645,26 @@ class _MasteryCard extends ConsumerWidget {
     'mastery': 'Mastery',
   };
 
+  static const _icons = {
+    'first_achievement': Icons.flag_rounded,
+    'proficiency': Icons.military_tech_rounded,
+    'mastery': Icons.emoji_events_rounded,
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
     final ms = snapshot?.assessment.milestones;
+    final keys = _titles.keys.toList();
     return TitledCard(
       title: 'Milestones',
       children: [
-        const MutedText('A first achievement is not mastery. Mastery needs repeats across separate days and your own technique confirmation.', size: 13),
+        const MutedText('A first achievement is not mastery. Mastery needs repeats across separate days and your own technique confirmation.', size: 14),
         const SizedBox(height: 8),
-        for (final key in _titles.keys)
-          _row(context, ref, p, key, ms?[key], skill),
+        for (var i = 0; i < keys.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: p.divider),
+          _row(context, ref, p, keys[i], ms?[keys[i]], skill),
+        ],
       ],
     );
   }
@@ -576,28 +692,86 @@ class _MasteryCard extends ConsumerWidget {
     }
     final needsTechnique = key == 'mastery' && m != null && m.techniqueConfirmed == false;
     final repeats = m?.datesRequired != null ? ' · ${m!.datesCurrent ?? 0} of ${m.datesRequired} days' : '';
+    final locked = tone == StageTone.none;
     final badge = tone == StageTone.verified
         ? 'Reached'
         : tone == StageTone.implied
             ? 'Reached before'
             : 'Not yet';
+    final badgeIcon = tone == StageTone.verified
+        ? Icons.check_circle_rounded
+        : tone == StageTone.implied
+            ? Icons.history_rounded
+            : Icons.lock_rounded;
+    final color = locked ? p.muted : toneColor(context, tone);
+    final stage = stageName(skill, stageKey);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(_titles[key]!, style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700))),
+              _MilestoneBadge(icon: _icons[key]!, color: color, dashed: locked),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_titles[key]!, style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(locked && repeats.isEmpty ? 'Requires $stage' : '$stage$repeats', style: TextStyle(color: p.muted, fontSize: 14)),
+                    if (!locked) Text(state, style: TextStyle(color: p.muted, fontSize: 13)),
+                  ],
+                ),
+              ),
               const SizedBox(width: 8),
-              Flexible(child: ToneBadge(tone, label: badge)),
+              // Keep narrow-width / high-font-scale badge overflow-safe without taking width from the title column.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 148),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(999)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(badgeIcon, size: 15, color: color),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          badge,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-          Text('${stageName(skill, stageKey)}$repeats', style: TextStyle(color: p.muted, fontSize: 13)),
-          Text(state, style: TextStyle(color: p.muted, fontSize: 13)),
           if (needsTechnique && snapshot!.activation.isActive) ...[
-            const SizedBox(height: 4),
-            LinkText('Confirm technique', onTap: () => _confirmTechnique(context, ref)),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 66),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton.icon(
+                  key: const Key('confirm-technique'),
+                  onPressed: () => _confirmTechnique(context, ref),
+                  icon: const Icon(Icons.verified_rounded),
+                  label: const Text('Confirm technique'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: p.link,
+                    side: BorderSide(color: p.link.withValues(alpha: 0.7)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),
+                    textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -677,4 +851,50 @@ class _Related extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The round icon of a milestone: a dashed outline while it is locked, a solid one once it is reached.
+class _MilestoneBadge extends StatelessWidget {
+  const _MilestoneBadge({required this.icon, required this.color, required this.dashed});
+
+  final IconData icon;
+  final Color color;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _RingPainter(color: color.withValues(alpha: dashed ? 0.55 : 1), dashed: dashed),
+      child: SizedBox(width: 52, height: 52, child: Icon(icon, size: 26, color: color)),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.color, required this.dashed});
+
+  final Color color;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final rect = Offset.zero & size;
+    final r = rect.deflate(1);
+    if (!dashed) {
+      canvas.drawOval(r, paint);
+      return;
+    }
+    const dashes = 18;
+    const sweep = 2 * 3.141592653589793 / dashes;
+    for (var i = 0; i < dashes; i++) {
+      canvas.drawArc(r, i * sweep, sweep * 0.6, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.color != color || old.dashed != dashed;
 }

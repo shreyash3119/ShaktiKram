@@ -1,0 +1,177 @@
+{
+  "schema_version": "skx_restriction_and_gate_register_v1.3",
+  "generated_at_utc": "2026-12-27T07:36:00+00:00",
+  "policy": "Owner acceptance never substitutes for actual licence permission. Unresolved gates keep affected outputs inactive.",
+  "gates": [
+    {
+      "gate_id": "DM1-12",
+      "component": "M1 O3 HGBT research .joblib",
+      "type": "licensing_scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_PER_F1",
+      "requirement": "Permanently excluded from mobile app under F1 (domain/runtime mismatch; public-domain OpenPowerlifting O3 HGBT archived in research_only_manifest.json)."
+    },
+    {
+      "gate_id": "M1-014/M1-002",
+      "component": "M1 Jukic O2 formula eval",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_PER_F1",
+      "requirement": "Preserved exclusion per F1 (Jukic O2 formula selection disabled)."
+    },
+    {
+      "gate_id": "D-E14_PMDATA",
+      "component": "M2 PMData CC BY-NC 4.0 artifacts",
+      "type": "licensing",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_BLOCKED_COMMERCIAL_F2",
+      "requirement": "Permanently excluded per F2 (PMData CC BY-NC 4.0 commercial block; baseline stub-only)."
+    },
+    {
+      "gate_id": "D-E14_SOCCERMON",
+      "component": "M2 SoccerMon artifacts",
+      "type": "licensing",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_PER_F2",
+      "requirement": "External crosswalk excluded per F2 (cohort/scale mismatch); baseline stub-only."
+    },
+    {
+      "gate_id": "M2-PMD-003",
+      "component": "M2 PMData zero-value semantics",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_PER_F2",
+      "requirement": "Unresolved PMData zero-value semantics; no crosswalk permitted (F2)."
+    },
+    {
+      "gate_id": "D-F09_REDESIGN",
+      "component": "M2 active B1/B2 baselines",
+      "type": "data_scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_FUTURE_SELF_COLLECTED_F2",
+      "requirement": "No questionnaire redesign in current release (F2). Future self-collected per-field median baseline spec preserved for reference only."
+    },
+    {
+      "gate_id": "M3-012",
+      "component": "M3 external catalogue / MIT notice",
+      "type": "licensing",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "body-muscles Apache 2.0 LICENSE+NOTICE and OpenProgression MIT bundled in assets/licenses/. Exercise_Muscle_Volume MIT kept unshipped (not incorporated)."
+    },
+    {
+      "gate_id": "M3-013",
+      "component": "M3 M16 optimal-volume bands",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "EXCLUDED_PER_F4",
+      "requirement": "Pelland et al. (2025/2026) evaluated from local files: 95% PIs cross zero across all modeled volume doses (1-45 hypertrophy, 1-32 strength); M16 optimal-volume bands & auto-recommendations permanently excluded (F4)."
+    },
+    {
+      "gate_id": "D-F06_AUDIT",
+      "component": "M3 native exercise_muscles authority",
+      "type": "data_scientific",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "CONDITIONAL",
+      "requirement": "Technical reconciliation executed on live PostgreSQL (2026-12-27): +133 justified primary links across 66 seeded Skills rows (853 -> 986 live links, 361P/625S, 0 dups; 5 native reused preserved per D4; 10 isometric holds flagged outside Pelland dynamic-RT PICOS; abductors DB legs vs body-map glutes per D3; adductors exposure-only per OD-06). Human anatomical semantic review of primary->direct / secondary->indirect remains open."
+    },
+    {
+      "gate_id": "M4-032/M4-033",
+      "component": "M4 RFM_recal US-adult DXA / FFM!=muscle",
+      "type": "scientific_disclosure",
+      "eng_ok": true,
+      "personal_active": true,
+      "redistribution_ok": true,
+      "status": "OWNER_DISCLOSURE_ACCEPTED",
+      "requirement": "Owner accepted all 6 locked DIS_M4_* disclosures under F5 (US-adult DXA, not validated for Indian/South Asian populations, no correction factor, FFM!=skeletal muscle, scale!=DXA, separate from historical Navy)."
+    },
+    {
+      "gate_id": "D-F08_REAL_INPUTS",
+      "component": "M4 real-data RFM_recal inference",
+      "type": "data",
+      "eng_ok": true,
+      "personal_active": true,
+      "redistribution_ok": false,
+      "status": "VERIFIED_LIVE_INPUTS",
+      "requirement": "Verified live on PostgreSQL (zero raw personal values logged): profile_versions v3 has DOB (18-59), height_cm (<365d), preferences.sex (M/F); body_measurements has valid weight (3 rows) and waist (2 rows, latest 2026-12-27)."
+    },
+    {
+      "gate_id": "D-F07_TYPE_CONFIRM",
+      "component": "M1 confirmed exercise_type",
+      "type": "data",
+      "eng_ok": true,
+      "personal_active": true,
+      "redistribution_ok": false,
+      "status": "PARTIAL_CONFIRMED_PER_EXERCISE_ABSTENTION",
+      "requirement": "Executed on live PostgreSQL (2026-12-27): 214/225 exercises confirmed (35/36 historical = 317/329 working sets 96.4%; Hanging knee raise & Chest dips confirmed bodyweight). 11/225 intentionally left unconfirmed (Back extension payload conflict 9/12 sets weight_kg>0 + 10 unused P2 per F7) and abstain per-exercise with UNKNOWN_EXERCISE_TYPE in M1 engine."
+    },
+    {
+      "gate_id": "OD-10_BACKUP",
+      "component": "All Supabase/schema migrations",
+      "type": "operational",
+      "eng_ok": true,
+      "personal_active": true,
+      "redistribution_ok": false,
+      "status": "VERIFIED_OFF_MACHINE",
+      "requirement": "Owner confirmed independent off-machine backup copy of pfs_pre_df06_df07_20261227T062144Z.dump (1,030,890 B) with verified SHA-256 896948E0984044756AF32B958FB8CF814FA1EC0AD8F92993818BF82CCA1C4F1B. Isolated PG 17 restore rehearsal passed."
+    }
+  ],
+  "supersedes": "skx_restriction_and_gate_register_v1.2",
+  "candidate_status": "FINAL_1_1_1_PROMOTED_OD10_DF07_EXECUTED",
+  "owner_decision_refs": [
+    "OD-08_HEIGHT_CONFIRMED_174CM",
+    "F1_M1_EXCLUDED_O3_F14",
+    "F2_M2_DESCRIPTIVE_ONLY",
+    "F3_M03_CONDITIONAL_CANDIDATE",
+    "F4_M3_RECOMMENDATIONS_EXCLUDED",
+    "F5_M4_DISCLOSURES_ACCEPTED",
+    "F6_SCIENTIFIC_EXCLUSIONS",
+    "F7_TEN_UNUSED_P2_UNCONFIRMED",
+    "F8_RELEASE_1_1_1_AUTHORIZED_CONDITIONALLY"
+  ],
+  "legacy_gate_aliases": {
+    "M1-014": [
+      "M1-014/M1-002"
+    ],
+    "M1-002": [
+      "M1-014/M1-002"
+    ],
+    "D-E14": [
+      "D-E14_PMDATA",
+      "D-E14_SOCCERMON"
+    ],
+    "D-F09_FUTURE_REDESIGN": [
+      "D-F09_REDESIGN"
+    ],
+    "D-F06_SEMANTIC_AUDIT": [
+      "D-F06_AUDIT"
+    ],
+    "M4-032": [
+      "M4-032/M4-033"
+    ],
+    "M4-033": [
+      "M4-032/M4-033"
+    ],
+    "D-F08_REAL_SEX_WAIST": [
+      "D-F08_REAL_INPUTS"
+    ]
+  }
+}

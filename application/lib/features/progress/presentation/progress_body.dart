@@ -233,8 +233,7 @@ class _CompositionState extends ConsumerState<_Composition> {
               if (!allowAnthro && !allowRfm) {
                 return const SizedBox.shrink();
               }
-              final now = DateTime.now().toUtc();
-              final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+              final anchor = currentIntelligenceAsOfUtc();
               final m4 = ref.watch(intelligenceM4ResultsProvider(anchor)).valueOrNull;
               final anthro = m4?.where((r) => r.outputId == 'bmi_whtr_weight_trends').firstOrNull;
               final rfm = m4?.where((r) => r.outputId == 'rfm_recal_bf_fm_ffm').firstOrNull;

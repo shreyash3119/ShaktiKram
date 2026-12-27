@@ -16,9 +16,9 @@ import '../engine/m4_body/m4_engine.dart';
 
 const String kIntelligenceAssetsPrefix = 'assets/intelligence/';
 const String kMethodRegistryAssetPath =
-    '${kIntelligenceAssetsPrefix}method_registry_v1.2.json';
+    '${kIntelligenceAssetsPrefix}method_registry_v1.3.json';
 const String kRestrictionConfigAssetPath =
-    '${kIntelligenceAssetsPrefix}restriction_config_v1.2.json';
+    '${kIntelligenceAssetsPrefix}restriction_config_v1.3.json';
 const String kDisclosuresAssetPath =
     '${kIntelligenceAssetsPrefix}disclosures_v1.0.json';
 const String kRfmArtifactAssetPath =
@@ -84,7 +84,47 @@ class IntelligenceRepository {
     }
   }
 
-  Future<IntelligenceSnapshot> loadSnapshot() async {
+  /// Selects the latest effective `personal_targets.muscle_targets` map
+  /// causally (respecting `effective_from <= asOf.instantUtc` when [asOf] is
+  /// provided, then ordering by `version` descending).
+  static Map<String, Map<String, dynamic>>? selectEffectiveMuscleTargets(
+    List<Map<String, dynamic>> targetsRows, {
+    AsOf? asOf,
+  }) {
+    final eligible = <Map<String, dynamic>>[];
+    for (final row in targetsRows) {
+      if (asOf != null) {
+        final rawFrom = row['effective_from'];
+        if (rawFrom is String && rawFrom.isNotEmpty) {
+          final parsed = DateTime.tryParse(rawFrom)?.toUtc();
+          if (parsed != null && parsed.isAfter(asOf.instantUtc)) continue;
+        }
+      }
+      eligible.add(row);
+    }
+    if (eligible.isEmpty) return null;
+    eligible.sort((a, b) {
+      final va = a['version'] is num ? (a['version'] as num).toInt() : 0;
+      final vb = b['version'] is num ? (b['version'] as num).toInt() : 0;
+      final byVer = vb.compareTo(va);
+      if (byVer != 0) return byVer;
+      final fa = DateTime.tryParse('${a['effective_from'] ?? ''}')?.toUtc();
+      final fb = DateTime.tryParse('${b['effective_from'] ?? ''}')?.toUtc();
+      if (fa == null && fb == null) return 0;
+      if (fa == null) return 1;
+      if (fb == null) return -1;
+      return fb.compareTo(fa);
+    });
+    final rawTargets = eligible.first['muscle_targets'];
+    if (rawTargets is! Map) return null;
+    return <String, Map<String, dynamic>>{
+      for (final e in rawTargets.entries)
+        if (e.value is Map)
+          '${e.key}': Map<String, dynamic>.from(e.value as Map),
+    };
+  }
+
+  Future<IntelligenceSnapshot> loadSnapshot({AsOf? asOf}) async {
     final equipmentRows = await _store.list('equipment');
     final equipmentTypes = <String, String>{
       for (final row in equipmentRows)
@@ -143,17 +183,7 @@ class IntelligenceRepository {
     final injuryRows = await _store.list('injuries');
     final breakRows = await _store.list('planned_breaks');
     final targetsRows = await _store.list('personal_targets');
-    Map<String, Map<String, dynamic>>? targets4w;
-    if (targetsRows.isNotEmpty) {
-      final rawTargets = targetsRows.first['muscle_targets'];
-      if (rawTargets is Map) {
-        targets4w = <String, Map<String, dynamic>>{
-          for (final e in rawTargets.entries)
-            if (e.value is Map)
-              '${e.key}': Map<String, dynamic>.from(e.value as Map),
-        };
-      }
-    }
+    final targets4w = selectEffectiveMuscleTargets(targetsRows, asOf: asOf);
 
     final muscleContext = IntelligenceInputAdapter.adaptMuscleContext(
       exerciseMuscleRows: muscleRows,
@@ -237,7 +267,7 @@ class IntelligenceRepository {
     DateTime? calculatedAtUtc,
   }) async {
     final config = await loadConfig();
-    final snapshot = await loadSnapshot();
+    final snapshot = await loadSnapshot(asOf: asOf);
     final engine = M3MuscleEngine(registry: config.registry);
     return engine.evaluate(
       sets: snapshot.sets,

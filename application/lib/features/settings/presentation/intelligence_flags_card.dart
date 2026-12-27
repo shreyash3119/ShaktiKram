@@ -116,14 +116,14 @@ class _IntelligenceFlagsCardState extends ConsumerState<IntelligenceFlagsCard> {
           row(
             keyName: 'intel-flag-m1',
             title: 'Stage 3 · M1 strength analytics',
-            subtitle: 'Gated by D-F07 exercise-type confirmation (f14/O3 disabled)',
+            subtitle: '214/225 confirmed; 11 abstain (Back extension + 10 P2; f14/O3 disabled)',
             value: flags.m1StrengthAnalytics,
             update: (v) => flags.copyWith(m1StrengthAnalytics: v),
           ),
           row(
             keyName: 'intel-flag-m4-rfm',
             title: 'Stage 4 · M4 RFM estimates',
-            subtitle: 'Gated by D-F08 (sex + waist) and M4-032/M4-033',
+            subtitle: 'F5 disclosures accepted; live inputs verified (separate from Navy)',
             value: flags.m4RfmEstimates,
             update: (v) => flags.copyWith(m4RfmEstimates: v),
           ),

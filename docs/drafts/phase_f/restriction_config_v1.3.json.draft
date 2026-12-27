@@ -1,0 +1,169 @@
+{
+  "schema_version": "skx_restriction_and_gate_register_v1.3_draft",
+  "generated_at_utc": "2026-12-27T06:25:00+00:00",
+  "policy": "Owner acceptance never substitutes for actual licence permission. Unresolved gates keep affected outputs inactive.",
+  "gates": [
+    {
+      "gate_id": "DM1-12",
+      "component": "M1 O3 HGBT research .joblib",
+      "type": "licensing_scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Legal review; excluded from app packaging"
+    },
+    {
+      "gate_id": "M1-014/M1-002",
+      "component": "M1 Jukic O2 formula eval",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Preserved exclusion"
+    },
+    {
+      "gate_id": "D-E14_PMDATA",
+      "component": "M2 PMData CC BY-NC 4.0 artifacts",
+      "type": "licensing",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "BLOCKED_COMMERCIAL",
+      "requirement": "Legal review; M2 baseline stub-only"
+    },
+    {
+      "gate_id": "D-E14_SOCCERMON",
+      "component": "M2 SoccerMon artifacts",
+      "type": "licensing",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Confirm reported CC BY 4.0 terms"
+    },
+    {
+      "gate_id": "M2-PMD-003",
+      "component": "M2 PMData zero-value semantics",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Unresolved; no app crosswalk"
+    },
+    {
+      "gate_id": "D-F09_REDESIGN",
+      "component": "M2 active B1/B2 baselines",
+      "type": "data_scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Future compatible questionnaire redesign (OD-04)"
+    },
+    {
+      "gate_id": "M3-012",
+      "component": "M3 external catalogue / MIT notice",
+      "type": "licensing",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Retain external-catalogue MIT notice & provenance if external catalogue data is used (no MIT notice currently bundled). Body-map Apache 2.0 attribution exists in assets/anatomy/NOTICE.md; upstream LICENSE text still noted as to-add."
+    },
+    {
+      "gate_id": "M3-013",
+      "component": "M3 M16 optimal-volume bands",
+      "type": "scientific",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "BLOCKED",
+      "requirement": "Pelland source absent"
+    },
+    {
+      "gate_id": "D-F06_AUDIT",
+      "component": "M3 native exercise_muscles authority",
+      "type": "data_scientific",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "CONDITIONAL",
+      "requirement": "Extended structural audit 225/225 live exercises (853 links -> 986 projected after df06_reconcile_skills_multi_primary.sql.draft adds 133 justified primary links across 66 seeded Skills rows; 5 native reused rows preserved per D4; abductors stays 'legs' in DB vs 'glutes' body-map per D3; adductors exposure-only per OD-06). Scientific semantic validation of primary->direct / secondary->indirect remains open."
+    },
+    {
+      "gate_id": "M4-032/M4-033",
+      "component": "M4 RFM_recal US-adult DXA / FFM!=muscle",
+      "type": "scientific_disclosure",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": true,
+      "status": "CONDITIONAL_DISCLOSURE",
+      "requirement": "Display locked R2 disclosures; no South Asian correction"
+    },
+    {
+      "gate_id": "D-F08_REAL_INPUTS",
+      "component": "M4 real-data RFM_recal inference",
+      "type": "data",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "INPUTS_VERIFIED_PENDING_DISCLOSURE_ACK",
+      "requirement": "Verified on live PostgreSQL (2026-12-27, no raw values exposed): profile_versions v3 has DOB (age 18-59), height_cm (<365d), preferences.sex (M/F); body_measurements has valid weight (3 rows) and waist (2 rows, latest 2026-12-27). RFM activation remains conditional on M4-032/M4-033 disclosures, Stage 4 owner acceptance, and updated APK."
+    },
+    {
+      "gate_id": "D-F07_TYPE_CONFIRM",
+      "component": "M1 confirmed exercise_type",
+      "type": "data",
+      "eng_ok": true,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "225 live exercises: 214 approved in df07_confirm_exercise_types.sql.draft (35/36 historical + 179/189 catalogue-only, pending OD-10 execution); 11 left unconfirmed (Back extension P1 payload conflict 9/12 sets weight_kg>0, 8 resistance_bands, Farmer's carry, Walking lunges). Supersedes stale 'Legacy 151/151' wording."
+    },
+    {
+      "gate_id": "OD-10_BACKUP",
+      "component": "All Supabase/schema migrations",
+      "type": "operational",
+      "eng_ok": false,
+      "personal_active": false,
+      "redistribution_ok": false,
+      "status": "OPEN",
+      "requirement": "Pre-change backup created locally at D:\\ShaktiKram_Backups\\pfs_pre_df06_df07_20261227T062144Z.dump (SHA-256 896948E0984044756AF32B958FB8CF814FA1EC0AD8F92993818BF82CCA1C4F1B); independent OFF-MACHINE copy still required before persistent writes."
+    }
+  ],
+  "supersedes": "skx_restriction_and_gate_register_v1.2",
+  "candidate_status": "DRAFT_PENDING_OD10_AND_OWNER_APPROVAL",
+  "owner_decision_refs": [
+    "OD-08_HEIGHT_CONFIRMED_174CM"
+  ],
+  "legacy_gate_aliases": {
+    "M1-014": [
+      "M1-014/M1-002"
+    ],
+    "M1-002": [
+      "M1-014/M1-002"
+    ],
+    "D-E14": [
+      "D-E14_PMDATA",
+      "D-E14_SOCCERMON"
+    ],
+    "D-F09_FUTURE_REDESIGN": [
+      "D-F09_REDESIGN"
+    ],
+    "D-F06_SEMANTIC_AUDIT": [
+      "D-F06_AUDIT"
+    ],
+    "M4-032": [
+      "M4-032/M4-033"
+    ],
+    "M4-033": [
+      "M4-032/M4-033"
+    ],
+    "D-F08_REAL_SEX_WAIST": [
+      "D-F08_REAL_INPUTS"
+    ]
+  }
+}

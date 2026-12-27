@@ -347,8 +347,8 @@ def _load_policy_files(registry_file: str, restrictions_file: str) -> Authoritat
 
 
 def load_authoritative_policy() -> AuthoritativePolicy:
-    """Loads the active promoted IT-02 v1.2 policy (zero outputs activated)."""
-    return _load_policy_files("method_registry_v1.2.json", "restriction_config_v1.2.json")
+    """Loads the active promoted v1.3 policy (zero outputs globally activated; F1-F8 recorded)."""
+    return _load_policy_files("method_registry_v1.3.json", "restriction_config_v1.3.json")
 
 
 def load_frozen_v11_policy() -> AuthoritativePolicy:

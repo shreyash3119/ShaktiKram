@@ -1,0 +1,171 @@
+-- DRAFT ONLY — DO NOT EXECUTE ON PERSISTENT POSTGRESQL UNTIL OD-10 OFF-MACHINE BACKUP IS CONFIRMED.
+-- D-F06 Reconciliation: insert 133 justified primary muscle links across 66 seeded Skills exercises
+-- previously dropped by the single-primary guard in seed_skills_exercises.sql.
+-- Preserves all 5 pre-existing native reused exercises untouched (per D4).
+-- Uses deterministic IDs matching seed_skills_exercises.sql; idempotent; zero deletions; zero set/volume changes.
+-- Technical reconciliation does NOT mark D-F06 scientific semantic validation complete (D-F06 stays CONDITIONAL).
+
+begin;
+
+create temporary table _df06_add (ex_key text not null, ex_id uuid not null, muscle_key text not null, role text not null) on commit drop;
+insert into _df06_add (ex_key, ex_id, muscle_key, role) values
+  ('active_hang', 'b7d3c4d8-8ee7-ceb9-8244-634fb947d9d6'::uuid, 'lats', 'primary'), -- Active hang
+  ('advanced_tuck_dragon_flag', 'ccb705c7-a804-30c0-2122-c56a0e84421c'::uuid, 'upper_abs', 'primary'), -- Advanced tuck dragon flag
+  ('advanced_tuck_front_lever', '57d687f8-f0a3-35e0-de64-976d6c7b99c3'::uuid, 'lower_abs', 'primary'), -- Advanced tuck front lever
+  ('advanced_tuck_front_lever', '57d687f8-f0a3-35e0-de64-976d6c7b99c3'::uuid, 'upper_abs', 'primary'), -- Advanced tuck front lever
+  ('advanced_tuck_planche', 'e23e0faa-6287-7dd3-c1c5-b02e6d092c28'::uuid, 'triceps_lateral_head', 'primary'), -- Advanced tuck planche
+  ('advanced_tuck_planche', 'e23e0faa-6287-7dd3-c1c5-b02e6d092c28'::uuid, 'triceps_long_head', 'primary'), -- Advanced tuck planche
+  ('advanced_tuck_planche', 'e23e0faa-6287-7dd3-c1c5-b02e6d092c28'::uuid, 'triceps_medial_head', 'primary'), -- Advanced tuck planche
+  ('assisted_pistol_squat', '1d943aef-fdd1-9020-f39d-4dbef4c5f92d'::uuid, 'glutes', 'primary'), -- Assisted pistol squat
+  ('assisted_pistol_squat_left', '6b15bc56-c048-66ce-66dc-9474fa4231e5'::uuid, 'glutes', 'primary'), -- Assisted pistol squat (left)
+  ('assisted_pistol_squat_right', '9f90c2c3-3195-e1b3-bacb-1e4e6f0cdb60'::uuid, 'glutes', 'primary'), -- Assisted pistol squat (right)
+  ('back_to_wall_handstand_hold', 'ce3796a5-30be-dcaa-0eb5-8a345304e306'::uuid, 'triceps_lateral_head', 'primary'), -- Back-to-wall handstand hold
+  ('back_to_wall_handstand_hold', 'ce3796a5-30be-dcaa-0eb5-8a345304e306'::uuid, 'triceps_long_head', 'primary'), -- Back-to-wall handstand hold
+  ('back_to_wall_handstand_hold', 'ce3796a5-30be-dcaa-0eb5-8a345304e306'::uuid, 'triceps_medial_head', 'primary'), -- Back-to-wall handstand hold
+  ('band_assisted_bar_muscle_up', 'ad10d9cd-9af6-595f-0648-bb298d5ecf1e'::uuid, 'triceps_lateral_head', 'primary'), -- Band-assisted bar muscle-up
+  ('band_assisted_bar_muscle_up', 'ad10d9cd-9af6-595f-0648-bb298d5ecf1e'::uuid, 'triceps_long_head', 'primary'), -- Band-assisted bar muscle-up
+  ('band_assisted_bar_muscle_up', 'ad10d9cd-9af6-595f-0648-bb298d5ecf1e'::uuid, 'triceps_medial_head', 'primary'), -- Band-assisted bar muscle-up
+  ('bench_tuck_raise', 'f829c591-e171-9fa7-59ca-27cdd20e9e57'::uuid, 'upper_abs', 'primary'), -- Bench tuck raise
+  ('box_pistol_squat', '559fcd7d-a283-3d9a-5a7a-e26cc298c512'::uuid, 'glutes', 'primary'), -- Box pistol squat
+  ('box_pistol_squat_left', '34dbd6f7-c126-cc65-47e5-eea779e7a865'::uuid, 'glutes', 'primary'), -- Box pistol squat (left)
+  ('box_pistol_squat_right', 'b8d6efcf-b9fc-3236-df16-dfc75b01d688'::uuid, 'glutes', 'primary'), -- Box pistol squat (right)
+  ('chest_to_wall_handstand_hold', 'ecab1b17-fcae-97cb-dbb9-09310393706f'::uuid, 'triceps_lateral_head', 'primary'), -- Chest-to-wall handstand hold
+  ('chest_to_wall_handstand_hold', 'ecab1b17-fcae-97cb-dbb9-09310393706f'::uuid, 'triceps_long_head', 'primary'), -- Chest-to-wall handstand hold
+  ('chest_to_wall_handstand_hold', 'ecab1b17-fcae-97cb-dbb9-09310393706f'::uuid, 'triceps_medial_head', 'primary'), -- Chest-to-wall handstand hold
+  ('decline_pike_push_up', '572cce46-bd60-d95d-91c0-c948a786f2aa'::uuid, 'triceps_lateral_head', 'primary'), -- Decline pike push-up
+  ('decline_pike_push_up', '572cce46-bd60-d95d-91c0-c948a786f2aa'::uuid, 'triceps_long_head', 'primary'), -- Decline pike push-up
+  ('decline_pike_push_up', '572cce46-bd60-d95d-91c0-c948a786f2aa'::uuid, 'triceps_medial_head', 'primary'), -- Decline pike push-up
+  ('deep_step_up', '30aace90-cf85-f144-c8cd-63db9b35fbc0'::uuid, 'glutes', 'primary'), -- Deep step-up
+  ('deficit_wall_handstand_push_up', '46ff62a9-023d-55a2-b275-9262f27ade5f'::uuid, 'triceps_lateral_head', 'primary'), -- Deficit wall handstand push-up
+  ('deficit_wall_handstand_push_up', '46ff62a9-023d-55a2-b275-9262f27ade5f'::uuid, 'triceps_long_head', 'primary'), -- Deficit wall handstand push-up
+  ('deficit_wall_handstand_push_up', '46ff62a9-023d-55a2-b275-9262f27ade5f'::uuid, 'triceps_medial_head', 'primary'), -- Deficit wall handstand push-up
+  ('dragon_flag', '1bd1c397-e5a3-547c-0281-58df01416ceb'::uuid, 'upper_abs', 'primary'), -- Dragon flag
+  ('elevated_pike_hold', '0352574b-e135-41e6-ae40-a40ecffef89e'::uuid, 'triceps_lateral_head', 'primary'), -- Elevated pike hold
+  ('elevated_pike_hold', '0352574b-e135-41e6-ae40-a40ecffef89e'::uuid, 'triceps_long_head', 'primary'), -- Elevated pike hold
+  ('elevated_pike_hold', '0352574b-e135-41e6-ae40-a40ecffef89e'::uuid, 'triceps_medial_head', 'primary'), -- Elevated pike hold
+  ('foot_supported_l_sit', 'f8329052-bded-a67e-6c77-63bca024ffae'::uuid, 'upper_abs', 'primary'), -- Foot-supported L-sit
+  ('freestanding_handstand_hold', 'df9dc956-b57c-f2e5-3548-69e2617d2490'::uuid, 'triceps_lateral_head', 'primary'), -- Freestanding handstand hold
+  ('freestanding_handstand_hold', 'df9dc956-b57c-f2e5-3548-69e2617d2490'::uuid, 'triceps_long_head', 'primary'), -- Freestanding handstand hold
+  ('freestanding_handstand_hold', 'df9dc956-b57c-f2e5-3548-69e2617d2490'::uuid, 'triceps_medial_head', 'primary'), -- Freestanding handstand hold
+  ('freestanding_handstand_push_up', '98f2ac7d-0d77-4685-1e4c-bfc6a477d170'::uuid, 'triceps_lateral_head', 'primary'), -- Freestanding handstand push-up
+  ('freestanding_handstand_push_up', '98f2ac7d-0d77-4685-1e4c-bfc6a477d170'::uuid, 'triceps_long_head', 'primary'), -- Freestanding handstand push-up
+  ('freestanding_handstand_push_up', '98f2ac7d-0d77-4685-1e4c-bfc6a477d170'::uuid, 'triceps_medial_head', 'primary'), -- Freestanding handstand push-up
+  ('frog_stand', 'bd9031ae-35b5-1843-4ee9-fc39aadfef6f'::uuid, 'upper_abs', 'primary'), -- Frog stand
+  ('front_lever', '69400299-c7df-12bb-b346-6a880d77aa0a'::uuid, 'lower_abs', 'primary'), -- Front lever
+  ('front_lever', '69400299-c7df-12bb-b346-6a880d77aa0a'::uuid, 'upper_abs', 'primary'), -- Front lever
+  ('front_lever_row', 'f1dd9128-ce9e-be79-cf6e-a31e3d037693'::uuid, 'rhomboids', 'primary'), -- Front lever row
+  ('half_lay_dragon_flag', '4f39bba9-c3af-afa8-1488-5a9006f71675'::uuid, 'upper_abs', 'primary'), -- Half-lay dragon flag
+  ('half_lay_front_lever', 'e61a768b-0962-a241-f09c-833fc8c53f00'::uuid, 'lower_abs', 'primary'), -- Half-lay front lever
+  ('half_lay_front_lever', 'e61a768b-0962-a241-f09c-833fc8c53f00'::uuid, 'upper_abs', 'primary'), -- Half-lay front lever
+  ('half_lay_planche', 'd4fe8c78-8899-0586-6234-3fa5cd9c1e21'::uuid, 'triceps_lateral_head', 'primary'), -- Half-lay planche
+  ('half_lay_planche', 'd4fe8c78-8899-0586-6234-3fa5cd9c1e21'::uuid, 'triceps_long_head', 'primary'), -- Half-lay planche
+  ('half_lay_planche', 'd4fe8c78-8899-0586-6234-3fa5cd9c1e21'::uuid, 'triceps_medial_head', 'primary'), -- Half-lay planche
+  ('handstand_balance_drill', 'e4ad0f7c-5eba-e8d0-b469-df410de89e0e'::uuid, 'front_delts', 'primary'), -- Handstand balance drill
+  ('hollow_body_hold', 'a3f574bc-9990-f854-c775-506d817fe3d1'::uuid, 'upper_abs', 'primary'), -- Hollow body hold
+  ('jumping_bar_muscle_up', '8f837fd9-46a7-df95-d49f-2e1a9be89cda'::uuid, 'lower_chest', 'primary'), -- Jumping bar muscle-up
+  ('jumping_bar_muscle_up', '8f837fd9-46a7-df95-d49f-2e1a9be89cda'::uuid, 'triceps_lateral_head', 'primary'), -- Jumping bar muscle-up
+  ('jumping_bar_muscle_up', '8f837fd9-46a7-df95-d49f-2e1a9be89cda'::uuid, 'triceps_long_head', 'primary'), -- Jumping bar muscle-up
+  ('jumping_bar_muscle_up', '8f837fd9-46a7-df95-d49f-2e1a9be89cda'::uuid, 'triceps_medial_head', 'primary'), -- Jumping bar muscle-up
+  ('kick_up_handstand', '522ea48d-c80e-8531-1f68-8b323f7a1da3'::uuid, 'triceps_lateral_head', 'primary'), -- Kick-up handstand
+  ('kick_up_handstand', '522ea48d-c80e-8531-1f68-8b323f7a1da3'::uuid, 'triceps_long_head', 'primary'), -- Kick-up handstand
+  ('kick_up_handstand', '522ea48d-c80e-8531-1f68-8b323f7a1da3'::uuid, 'triceps_medial_head', 'primary'), -- Kick-up handstand
+  ('kipping_bar_muscle_up', 'e328dd95-8ee5-d559-6bbc-7b12de3e2682'::uuid, 'lower_chest', 'primary'), -- Kipping bar muscle-up
+  ('kipping_bar_muscle_up', 'e328dd95-8ee5-d559-6bbc-7b12de3e2682'::uuid, 'triceps_lateral_head', 'primary'), -- Kipping bar muscle-up
+  ('kipping_bar_muscle_up', 'e328dd95-8ee5-d559-6bbc-7b12de3e2682'::uuid, 'triceps_long_head', 'primary'), -- Kipping bar muscle-up
+  ('kipping_bar_muscle_up', 'e328dd95-8ee5-d559-6bbc-7b12de3e2682'::uuid, 'triceps_medial_head', 'primary'), -- Kipping bar muscle-up
+  ('l_sit', 'c71b91ba-c6de-277a-d67e-d1c9044c11b7'::uuid, 'upper_abs', 'primary'), -- L-sit
+  ('negative_bar_muscle_up', '5069a269-6da8-570c-8994-4ca3375c37eb'::uuid, 'lower_chest', 'primary'), -- Negative bar muscle-up
+  ('negative_bar_muscle_up', '5069a269-6da8-570c-8994-4ca3375c37eb'::uuid, 'triceps_lateral_head', 'primary'), -- Negative bar muscle-up
+  ('negative_bar_muscle_up', '5069a269-6da8-570c-8994-4ca3375c37eb'::uuid, 'triceps_long_head', 'primary'), -- Negative bar muscle-up
+  ('negative_bar_muscle_up', '5069a269-6da8-570c-8994-4ca3375c37eb'::uuid, 'triceps_medial_head', 'primary'), -- Negative bar muscle-up
+  ('parallel_bar_dip', 'e03afc55-fc55-fde3-d29d-f4f927559805'::uuid, 'lower_chest', 'primary'), -- Parallel-bar dip
+  ('parallel_bar_dip', 'e03afc55-fc55-fde3-d29d-f4f927559805'::uuid, 'triceps_lateral_head', 'primary'), -- Parallel-bar dip
+  ('parallel_bar_dip', 'e03afc55-fc55-fde3-d29d-f4f927559805'::uuid, 'triceps_medial_head', 'primary'), -- Parallel-bar dip
+  ('pike_compression_lift', '7fe805b8-78fc-1bd0-88ca-d0fab8cb7778'::uuid, 'upper_abs', 'primary'), -- Pike compression lift
+  ('pike_push_up', '54746a7b-37a1-6aa7-2b76-91b90780aa34'::uuid, 'triceps_lateral_head', 'primary'), -- Pike push-up
+  ('pike_push_up', '54746a7b-37a1-6aa7-2b76-91b90780aa34'::uuid, 'triceps_long_head', 'primary'), -- Pike push-up
+  ('pike_push_up', '54746a7b-37a1-6aa7-2b76-91b90780aa34'::uuid, 'triceps_medial_head', 'primary'), -- Pike push-up
+  ('pistol_squat', '4fc31dea-2044-bb9b-6c6c-8dc157f35c9d'::uuid, 'glutes', 'primary'), -- Pistol squat
+  ('pistol_squat_left', '7c276158-3022-e9b9-a71e-e0e3f55b4aeb'::uuid, 'glutes', 'primary'), -- Pistol squat (left)
+  ('pistol_squat_right', 'a7062bab-de02-3611-2de0-cdfa633d2b22'::uuid, 'glutes', 'primary'), -- Pistol squat (right)
+  ('planche', 'f3388bc2-88f2-825e-2a5d-827675876967'::uuid, 'triceps_lateral_head', 'primary'), -- Full planche
+  ('planche', 'f3388bc2-88f2-825e-2a5d-827675876967'::uuid, 'triceps_long_head', 'primary'), -- Full planche
+  ('planche', 'f3388bc2-88f2-825e-2a5d-827675876967'::uuid, 'triceps_medial_head', 'primary'), -- Full planche
+  ('planche_lean', 'e902790e-4a6b-1d29-63bb-8ac9a05c7ccf'::uuid, 'upper_abs', 'primary'), -- Planche lean
+  ('pseudo_planche_push_up', '9451ae77-41b3-e208-216e-1f386df76ca6'::uuid, 'triceps_lateral_head', 'primary'), -- Pseudo planche push-up
+  ('pseudo_planche_push_up', '9451ae77-41b3-e208-216e-1f386df76ca6'::uuid, 'triceps_long_head', 'primary'), -- Pseudo planche push-up
+  ('pseudo_planche_push_up', '9451ae77-41b3-e208-216e-1f386df76ca6'::uuid, 'triceps_medial_head', 'primary'), -- Pseudo planche push-up
+  ('pseudo_planche_push_up', '9451ae77-41b3-e208-216e-1f386df76ca6'::uuid, 'upper_chest', 'primary'), -- Pseudo planche push-up
+  ('push_up', 'fc94706f-1b1a-dcaa-261c-34b725ee79d4'::uuid, 'lower_chest', 'primary'), -- Push-up
+  ('push_up', 'fc94706f-1b1a-dcaa-261c-34b725ee79d4'::uuid, 'triceps_lateral_head', 'primary'), -- Push-up
+  ('push_up', 'fc94706f-1b1a-dcaa-261c-34b725ee79d4'::uuid, 'triceps_long_head', 'primary'), -- Push-up
+  ('push_up', 'fc94706f-1b1a-dcaa-261c-34b725ee79d4'::uuid, 'triceps_medial_head', 'primary'), -- Push-up
+  ('ring_muscle_up', 'c0923e58-4337-5f27-30aa-115309399aa9'::uuid, 'lower_chest', 'primary'), -- Ring muscle-up
+  ('ring_muscle_up', 'c0923e58-4337-5f27-30aa-115309399aa9'::uuid, 'triceps_lateral_head', 'primary'), -- Ring muscle-up
+  ('ring_muscle_up', 'c0923e58-4337-5f27-30aa-115309399aa9'::uuid, 'triceps_long_head', 'primary'), -- Ring muscle-up
+  ('ring_muscle_up', 'c0923e58-4337-5f27-30aa-115309399aa9'::uuid, 'triceps_medial_head', 'primary'), -- Ring muscle-up
+  ('scapular_pull_up', '4dd8ac2b-c8ae-942a-3a69-34c5b79f60c4'::uuid, 'lats', 'primary'), -- Scapular pull-up
+  ('scapular_pull_up', '4dd8ac2b-c8ae-942a-3a69-34c5b79f60c4'::uuid, 'middle_traps', 'primary'), -- Scapular pull-up
+  ('shrimp_squat', '6be6d132-8129-f711-34aa-8a41dcbbf609'::uuid, 'glutes', 'primary'), -- Shrimp squat
+  ('single_leg_front_lever', '4c401320-1300-d004-d710-1357a13c3ab2'::uuid, 'lower_abs', 'primary'), -- One-leg front lever
+  ('single_leg_front_lever', '4c401320-1300-d004-d710-1357a13c3ab2'::uuid, 'upper_abs', 'primary'), -- One-leg front lever
+  ('single_leg_l_sit', '1d996de4-996e-6731-8501-4a5902e20d9e'::uuid, 'upper_abs', 'primary'), -- One-leg-extended L-sit
+  ('split_squat', '6fd6c7e5-d697-8428-6718-3e569908b4e9'::uuid, 'glutes', 'primary'), -- Split squat
+  ('split_squat_left', '6eeeb116-c554-6685-0d7c-43642f76fcc6'::uuid, 'glutes', 'primary'), -- Split squat (left)
+  ('split_squat_right', 'ed8dcc74-a811-deee-7aa5-f92d3635d3d4'::uuid, 'glutes', 'primary'), -- Split squat (right)
+  ('straddle_dragon_flag', '5a8a4f3b-a8ab-b2d6-d805-fa8795e3061b'::uuid, 'upper_abs', 'primary'), -- Straddle dragon flag
+  ('straddle_front_lever', 'b5df5d87-7742-b19e-e7c3-26c2025bba9f'::uuid, 'lower_abs', 'primary'), -- Straddle front lever
+  ('straddle_front_lever', 'b5df5d87-7742-b19e-e7c3-26c2025bba9f'::uuid, 'upper_abs', 'primary'), -- Straddle front lever
+  ('straddle_planche', '15f1dd86-0d98-8370-fa40-ddeee1b6210c'::uuid, 'triceps_lateral_head', 'primary'), -- Straddle planche
+  ('straddle_planche', '15f1dd86-0d98-8370-fa40-ddeee1b6210c'::uuid, 'triceps_long_head', 'primary'), -- Straddle planche
+  ('straddle_planche', '15f1dd86-0d98-8370-fa40-ddeee1b6210c'::uuid, 'triceps_medial_head', 'primary'), -- Straddle planche
+  ('straight_bar_dip', '2bda6fab-5ec1-6b5c-f00e-0ee9d2466cc6'::uuid, 'lower_chest', 'primary'), -- Straight-bar dip
+  ('straight_bar_dip', '2bda6fab-5ec1-6b5c-f00e-0ee9d2466cc6'::uuid, 'triceps_lateral_head', 'primary'), -- Straight-bar dip
+  ('straight_bar_dip', '2bda6fab-5ec1-6b5c-f00e-0ee9d2466cc6'::uuid, 'triceps_medial_head', 'primary'), -- Straight-bar dip
+  ('strict_bar_muscle_up', '0b5d75bf-8c53-cd9f-f270-b77bd4d56390'::uuid, 'lower_chest', 'primary'), -- Strict bar muscle-up
+  ('strict_bar_muscle_up', '0b5d75bf-8c53-cd9f-f270-b77bd4d56390'::uuid, 'triceps_lateral_head', 'primary'), -- Strict bar muscle-up
+  ('strict_bar_muscle_up', '0b5d75bf-8c53-cd9f-f270-b77bd4d56390'::uuid, 'triceps_long_head', 'primary'), -- Strict bar muscle-up
+  ('strict_bar_muscle_up', '0b5d75bf-8c53-cd9f-f270-b77bd4d56390'::uuid, 'triceps_medial_head', 'primary'), -- Strict bar muscle-up
+  ('support_hold', 'bfcec804-4af5-fa9f-6c83-eeeba468920e'::uuid, 'triceps_lateral_head', 'primary'), -- Support hold
+  ('support_hold', 'bfcec804-4af5-fa9f-6c83-eeeba468920e'::uuid, 'triceps_medial_head', 'primary'), -- Support hold
+  ('tuck_dragon_flag_negative', 'f751713e-2020-75df-e754-a8157c0951ca'::uuid, 'upper_abs', 'primary'), -- Tuck dragon flag negative
+  ('tuck_front_lever', 'fe80722b-0cf8-fd11-751f-e28ddec87e86'::uuid, 'lower_abs', 'primary'), -- Tuck front lever
+  ('tuck_front_lever', 'fe80722b-0cf8-fd11-751f-e28ddec87e86'::uuid, 'upper_abs', 'primary'), -- Tuck front lever
+  ('tuck_l_sit', '1e9bfa43-fbae-d2b9-cba9-1227ced86cfb'::uuid, 'upper_abs', 'primary'), -- Tuck L-sit
+  ('tuck_planche', '5a6c4fb9-d3f4-9840-bfbc-0578b3d6a62e'::uuid, 'triceps_lateral_head', 'primary'), -- Tuck planche
+  ('tuck_planche', '5a6c4fb9-d3f4-9840-bfbc-0578b3d6a62e'::uuid, 'triceps_long_head', 'primary'), -- Tuck planche
+  ('tuck_planche', '5a6c4fb9-d3f4-9840-bfbc-0578b3d6a62e'::uuid, 'triceps_medial_head', 'primary'), -- Tuck planche
+  ('wall_handstand_push_up', 'dbbc510a-6fcb-1e90-dd4b-43c8b60a347b'::uuid, 'triceps_lateral_head', 'primary'), -- Wall handstand push-up
+  ('wall_handstand_push_up', 'dbbc510a-6fcb-1e90-dd4b-43c8b60a347b'::uuid, 'triceps_long_head', 'primary'), -- Wall handstand push-up
+  ('wall_handstand_push_up', 'dbbc510a-6fcb-1e90-dd4b-43c8b60a347b'::uuid, 'triceps_medial_head', 'primary'), -- Wall handstand push-up
+  ('wall_hspu_negative', '371ab80a-d5a6-51e6-b3bf-60efe081f6bf'::uuid, 'triceps_lateral_head', 'primary'), -- Wall handstand push-up negative
+  ('wall_hspu_negative', '371ab80a-d5a6-51e6-b3bf-60efe081f6bf'::uuid, 'triceps_long_head', 'primary'), -- Wall handstand push-up negative
+  ('wall_hspu_negative', '371ab80a-d5a6-51e6-b3bf-60efe081f6bf'::uuid, 'triceps_medial_head', 'primary'), -- Wall handstand push-up negative
+  ('wall_plank', '3548eb23-1b8f-bad7-68a4-2483335db5c7'::uuid, 'upper_abs', 'primary'); -- Wall plank
+
+do $df06$
+declare
+  r record;
+  v_mu uuid;
+  v_added int := 0;
+begin
+  for r in select * from _df06_add order by ex_key, muscle_key loop
+    if not exists (select 1 from exercises where id = r.ex_id and deleted_at is null) then
+      raise exception 'Exercise % (%) not found or deleted', r.ex_key, r.ex_id;
+    end if;
+    select id into v_mu from muscles where key = r.muscle_key and deleted_at is null;
+    if v_mu is null then
+      raise exception 'Muscle key % not found', r.muscle_key;
+    end if;
+    if exists (select 1 from exercise_muscles where exercise_id = r.ex_id and muscle_id = v_mu and deleted_at is null) then
+      continue;
+    end if;
+    insert into exercise_muscles (id, exercise_id, muscle_id, role)
+    values (md5('catalogue:ex_muscle:' || r.ex_key || ':' || r.muscle_key)::uuid, r.ex_id, v_mu, r.role)
+    on conflict (id) do nothing;
+    v_added := v_added + 1;
+  end loop;
+  raise notice 'D-F06 complete: % primary muscle links added (0 deleted, 0 native exercises altered)', v_added;
+end $df06$;
+
+commit;

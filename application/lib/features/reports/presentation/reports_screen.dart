@@ -535,8 +535,9 @@ class _ExportCardState extends ConsumerState<_ExportCard> {
       );
     }
     final nowUtc = DateTime.now().toUtc();
-    final endUtc = DateTime.utc(range.$2.year, range.$2.month, range.$2.day, 23, 59, 59);
-    final asOfUtc = endUtc.isAfter(nowUtc) ? nowUtc : endUtc;
+    // End of the selected local day converted to UTC (avoids overshooting into next local day in UTC+ zones).
+    final endLocalUtc = DateTime(range.$2.year, range.$2.month, range.$2.day, 23, 59, 59).toUtc();
+    final asOfUtc = endLocalUtc.isAfter(nowUtc) ? nowUtc : endLocalUtc;
     final config = await ref.read(intelligenceConfigProvider.future);
     final collected = <AnalyticResult>[];
     if (flags.anyEnabledForModel('m2')) {

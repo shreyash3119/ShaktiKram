@@ -227,3 +227,41 @@ String exerciseRoleLabel(String role) {
       return 'Supporting';
   }
 }
+
+// ---- Prescriptions as shown on suggestion cards ----
+
+String _range(List<int> v) => v.length >= 2 && v[0] != v[1] ? '${v[0]}\u2013${v[1]}' : '${v[0]}';
+
+String _setsText(int n) => n == 1 ? '1 set' : '$n sets';
+
+/// The hold or repetition target alone (`10-20 s`, `8-12`), or null when the prescription has neither.
+String? prescriptionAmount(Prescription p) {
+  final hold = p.holdS;
+  if (hold != null && hold.isNotEmpty) return '${_range(hold)} s';
+  final reps = p.reps;
+  if (reps != null && reps.isNotEmpty) return _range(reps);
+  return null;
+}
+
+/// `3 sets x 10-20 seconds`, `3 sets x 8-12 reps per side`, or just `3 sets` when no hold or repetitions are given.
+String prescriptionSummary(Prescription p) {
+  final side = p.perSide ? ' per side' : '';
+  final hold = p.holdS;
+  if (hold != null && hold.isNotEmpty) return '${_setsText(p.sets)} \u00d7 ${_range(hold)} seconds$side';
+  final reps = p.reps;
+  if (reps != null && reps.isNotEmpty) return '${_setsText(p.sets)} \u00d7 ${_range(reps)} reps$side';
+  return _setsText(p.sets);
+}
+
+/// A short label for a stage on the roadmap: the part before " and ", without the skill's own name
+/// (`Foot-supported L-sit and support foundation` becomes `Foot-supported`). Falls back to the full name.
+String shortStageName(SkillDef skill, StageDef stage) {
+  var n = stage.name;
+  final cut = n.indexOf(' and ');
+  if (cut > 0) n = n.substring(0, cut);
+  final stripped = n
+      .replaceFirst(RegExp(RegExp.escape(skill.name), caseSensitive: false), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return stripped.isEmpty ? n : stripped;
+}

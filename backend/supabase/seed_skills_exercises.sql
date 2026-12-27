@@ -695,9 +695,8 @@ begin
     if exists (select 1 from exercise_muscles where exercise_id = v_id and muscle_id = v_mu and deleted_at is null) then
       continue;
     end if;
-    if r.role = 'primary' and exists (select 1 from exercise_muscles where exercise_id = v_id and role = 'primary' and deleted_at is null) then
-      continue;
-    end if;
+    -- Multiple justified primary muscles are permitted by the schema
+    -- (uq_exercise_muscles_alive enforces unique (exercise_id, muscle_id) only).
     insert into exercise_muscles (id, exercise_id, muscle_id, role)
     values (md5('catalogue:ex_muscle:' || r.ex_key || ':' || r.muscle_key)::uuid, v_id, v_mu, r.role)
     on conflict (id) do nothing;

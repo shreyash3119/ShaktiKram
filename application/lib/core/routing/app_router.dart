@@ -11,6 +11,7 @@ import '../../features/lifestyle/presentation/steps_history_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/reports/presentation/backup_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
+import '../../features/settings/presentation/about_licenses_page.dart';
 import '../../features/settings/presentation/devices_screen.dart';
 import '../../features/skills/presentation/skills_routes.dart';
 import '../../features/training/presentation/workout_session_screen.dart';
@@ -51,6 +52,7 @@ class AppRoutes {
   static const settingsSecurity = '/settings/security';
   static const settingsSyncIssues = '/settings/data/issues';
   static const settingsStorage = '/settings/data/storage';
+  static const settingsAbout = '/settings/about';
   static const session = '/workout'; // full screen, outside the bottom bar
 
   // Outside the main navigation: shown while there is no usable session.
@@ -234,6 +236,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'account',
                     builder: (context, state) => const AccountPage(),
+                  ),
+                  GoRoute(
+                    path: 'about',
+                    builder: (context, state) => const AboutLicensesPage(),
                   ),
                   GoRoute(
                     path: 'security',

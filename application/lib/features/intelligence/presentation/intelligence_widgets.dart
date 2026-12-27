@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../data/intelligence_composer_providers.dart';
+import '../data/intelligence_providers.dart' show currentIntelligenceAsOfUtc;
 import '../engine/common/analytic_enums.dart';
 import '../insights/intelligence_composer.dart';
 
@@ -91,6 +92,89 @@ void showObservationDisclosuresDialog(
   );
 }
 
+/// Selects up to [maxItems] observations specifically for the `Progress → Strength`
+/// card while leaving global [IntelligenceComposer] priority rules unchanged.
+///
+/// Ordering:
+/// 1. Injury / restriction alerts (priority rank 1).
+/// 2. Genuine unconfirmed exercise-type warnings (`UNKNOWN_EXERCISE_TYPE`),
+///    deduplicated by message body so confirmation issues are never concealed.
+/// 3. Eligible `available` and `limited` exercise-specific analytics in their
+///    existing composer order (preserving weighted-exercise presentation).
+/// 4. Non-repetitive data-sufficiency / unavailable explanations (specific
+///    reasons before generic fallback copy, and before `disabled` items).
+/// 5. Fallback fill in original composer order if fewer than [maxItems] remain.
+List<ComposedObservation> selectStrengthCardObservations(
+  List<ComposedObservation> items, {
+  int maxItems = 4,
+}) {
+  if (items.isEmpty || maxItems <= 0) return const <ComposedObservation>[];
+
+  const genericFallback = 'Not enough eligible data yet. No value substituted.';
+  final picked = <ComposedObservation>[];
+  final pickedIds = <String>{};
+  final seenBodies = <String>{};
+
+  void addUnique(ComposedObservation obs, {bool dedupeBody = false}) {
+    if (picked.length >= maxItems) return;
+    if (pickedIds.contains(obs.id)) return;
+    if (dedupeBody && !seenBodies.add(obs.body)) return;
+    picked.add(obs);
+    pickedIds.add(obs.id);
+    seenBodies.add(obs.body);
+  }
+
+  // 1. Injury / restriction alerts always stay first.
+  for (final obs in items) {
+    if (obs.priority == ObservationPriority.injuryRestriction) {
+      addUnique(obs);
+    }
+  }
+
+  // 2. Never conceal genuine exercise-type confirmation problems.
+  for (final obs in items) {
+    if (obs.reasonCodes.contains('UNKNOWN_EXERCISE_TYPE')) {
+      addUnique(obs, dedupeBody: true);
+    }
+  }
+
+  // 3. Meaningful exercise-specific analytics (available & limited) in composer order.
+  for (final obs in items) {
+    if (obs.availabilityStatus == AvailabilityStatus.limited ||
+        obs.availabilityStatus == AvailabilityStatus.available) {
+      addUnique(obs);
+    }
+  }
+
+  // 4a. Specific, non-repetitive sufficiency/unavailable explanations.
+  for (final obs in items) {
+    if (obs.availabilityStatus == AvailabilityStatus.disabled) continue;
+    if (obs.body == genericFallback) continue;
+    addUnique(obs, dedupeBody: true);
+  }
+
+  // 4b. Generic insufficiency fallback (at most once).
+  for (final obs in items) {
+    if (obs.availabilityStatus == AvailabilityStatus.disabled) continue;
+    if (obs.body != genericFallback) continue;
+    addUnique(obs, dedupeBody: true);
+  }
+
+  // 4c. Disabled / research-only notices only if slots remain.
+  for (final obs in items) {
+    if (obs.availabilityStatus == AvailabilityStatus.disabled) {
+      addUnique(obs, dedupeBody: true);
+    }
+  }
+
+  // 5. Fallback fill in original order if deduplication left unused slots.
+  for (final obs in items) {
+    addUnique(obs);
+  }
+
+  return picked;
+}
+
 /// Compact, design-preserving card displaying active Intelligence observations
 /// for a screen. Renders nothing when all relevant output-family switches are off.
 class IntelligenceObservationsCard extends ConsumerWidget {
@@ -101,6 +185,7 @@ class IntelligenceObservationsCard extends ConsumerWidget {
     this.exerciseId,
     this.formulaId = 'epley',
     this.maxItems = 4,
+    this.itemSelector,
   });
 
   final IntelligenceScreen screen;
@@ -108,6 +193,10 @@ class IntelligenceObservationsCard extends ConsumerWidget {
   final String? exerciseId;
   final String formulaId;
   final int maxItems;
+  final List<ComposedObservation> Function(
+    List<ComposedObservation> items,
+    int maxItems,
+  )? itemSelector;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,8 +207,7 @@ class IntelligenceObservationsCard extends ConsumerWidget {
     // Shadow mode executes silently without changing visible legacy UI.
     if (!anyActive) {
       if (flags.shadowModeEnabled) {
-        final now = DateTime.now().toUtc();
-        final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+        final anchor = currentIntelligenceAsOfUtc();
         ref.watch(
           intelligenceScreenObservationsProvider((
             screen: screen,
@@ -133,8 +221,7 @@ class IntelligenceObservationsCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final now = DateTime.now().toUtc();
-    final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+    final anchor = currentIntelligenceAsOfUtc();
     final asyncObs = ref.watch(
       intelligenceScreenObservationsProvider((
         screen: screen,
@@ -149,7 +236,9 @@ class IntelligenceObservationsCard extends ConsumerWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     final p = context.pal;
-    final shown = items.take(maxItems).toList(growable: false);
+    final shown = itemSelector != null
+        ? itemSelector!(items, maxItems)
+        : items.take(maxItems).toList(growable: false);
     return Padding(
       padding: const EdgeInsets.only(top: AppTheme.gap),
       child: AppCard(

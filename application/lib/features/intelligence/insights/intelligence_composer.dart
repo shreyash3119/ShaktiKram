@@ -393,9 +393,14 @@ class IntelligenceComposer {
           body: 'Observed working load relative to strictly prior best.',
         );
       case 'f09_exposure_frequency':
+        final v = r.value is Map ? r.value as Map<Object?, Object?> : null;
+        final e7 = v?['f09_exposures_7d'];
+        final e28 = v?['f09_exposures_28d'];
         return (
           title: 'Exercise frequency',
-          body: 'Observed sessions in trailing 7d/28d windows.',
+          body: (e7 is int && e28 is int)
+              ? 'Observed $e7 session${e7 == 1 ? '' : 's'} in 7d · $e28 in 28d.'
+              : 'Observed sessions in trailing 7d/28d windows.',
         );
       case 'f11_theil_sen_trend':
         final v = r.value;
@@ -493,6 +498,9 @@ class IntelligenceComposer {
     }
     if (r.reasonCodes.contains('UNKNOWN_EXERCISE_TYPE')) {
       return 'Abstained: exercise type is not yet explicitly confirmed.';
+    }
+    if (r.reasonCodes.contains('ZERO_WEIGHT_BODYWEIGHT')) {
+      return 'Not applicable to unweighted bodyweight sets (external load only; body mass is never assumed).';
     }
     if (r.reasonCodes.contains('MISSING_CHECKIN')) {
       return 'No eligible prior check-in logged yet.';

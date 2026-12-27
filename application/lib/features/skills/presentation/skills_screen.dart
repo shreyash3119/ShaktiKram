@@ -10,6 +10,7 @@ import '../../../core/widgets/section_widgets.dart';
 import '../data/skill_models.dart';
 import '../data/skills_providers.dart';
 import '../engine/skills_engine.dart';
+import 'skill_assets.dart';
 import 'skills_format.dart';
 import 'skills_recommendation_flow.dart';
 import 'skills_widgets.dart';
@@ -108,6 +109,7 @@ class _Overview extends ConsumerWidget {
                   child: RowList([
                     for (final a in paused)
                       RowItem(
+                        leading: SkillIconTile(a.skillKey),
                         title: kb.skill(a.skillKey)?.name ?? humanize(a.skillKey),
                         subtitle: 'Paused. Not evaluated or notified.',
                         chevron: true,
@@ -189,12 +191,7 @@ class SkillCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: p.tile, borderRadius: BorderRadius.circular(AppTheme.radius)),
-                  child: Icon(Icons.workspace_premium_rounded, color: p.link),
-                ),
+                SkillIconTile(skill.key),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

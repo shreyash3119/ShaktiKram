@@ -18,10 +18,10 @@ import 'skills_widgets.dart';
 
 /// Exercise links for one skill: unmapped exercises (link or create, never automatic), logging-type mismatches
 /// (fixed only after confirmation) and the links you made.
-Future<void> showMappingSheet(BuildContext context, {required String skillKey}) {
+Future<void> showMappingSheet(BuildContext context, {required String skillKey, String? skillName}) {
   return showEditorSheet<void>(
     context,
-    title: 'Exercises',
+    title: '${skillName ?? humanize(skillKey)} exercises',
     builder: (sheet) => _MappingBody(skillKey: skillKey),
   );
 }
@@ -134,12 +134,16 @@ class _MappingBodyState extends ConsumerState<_MappingBody> {
       return _error != null ? Text(_error!, style: TextStyle(color: p.red)) : const Padding(padding: EdgeInsets.all(24), child: LinearProgressIndicator());
     }
     final mapper = _mapper!;
+    final linked = [
+      for (final e in snap.mappings.entries)
+        if (e.value.isMapped) e,
+    ]..sort((a, b) => exerciseName(kb, a.key).toLowerCase().compareTo(exerciseName(kb, b.key).toLowerCase()));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${snap.skill.name}: exercises', style: TextStyle(color: p.text, fontSize: 21, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const MutedText('Skills reads your logged sets through these links. Nothing is linked or created without your confirmation.', size: 13),
+        _LinkedCount(linked: linked.length, total: snap.mappings.length),
+        const SizedBox(height: 12),
+        const MutedText('Skills reads your logged sets through these links. Nothing is linked or created without your confirmation.', size: 15),
         const SizedBox(height: 12),
         if (snap.typeMismatches.isNotEmpty) ...[
           const GroupLabel('Logging type differs'),
@@ -162,8 +166,7 @@ class _MappingBodyState extends ConsumerState<_MappingBody> {
             ),
           const SizedBox(height: 12),
         ],
-        const GroupLabel('Not linked yet'),
-        if (snap.unmappedKeys.isEmpty) const MutedText('Every exercise of this skill is linked.', size: 14),
+        if (snap.unmappedKeys.isNotEmpty) const GroupLabel('Not linked yet'),
         for (final key in snap.unmappedKeys) ...[
           InnerTile(
             child: Column(
@@ -202,7 +205,7 @@ class _MappingBodyState extends ConsumerState<_MappingBody> {
           for (final l in _links)
             Row(
               children: [
-                Expanded(child: Text('${exerciseName(kb, l.exerciseKey)}  →  ${snap.mappings[l.exerciseKey]?.exerciseName ?? 'your exercise'}', style: TextStyle(color: p.text, fontSize: 14))),
+                Expanded(child: Text(_pairText(exerciseName(kb, l.exerciseKey), snap.mappings[l.exerciseKey]?.exerciseName ?? 'your exercise'), style: TextStyle(color: p.text, fontSize: 14))),
                 LinkText('Unlink', onTap: () async {
                   final ok = await runSkillsAction(context, () async {
                     final service = await ref.read(skillsServiceProvider.future);
@@ -213,23 +216,93 @@ class _MappingBodyState extends ConsumerState<_MappingBody> {
               ],
             ),
         ],
-        const SizedBox(height: 8),
-        const GroupLabel('Linked'),
-        for (final e in snap.mappings.entries.where((e) => e.value.isMapped))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Expanded(child: Text('${exerciseName(kb, e.key)}  →  ${e.value.exerciseName}', style: TextStyle(color: p.muted, fontSize: 13))),
-                LinkText('Progress', onTap: () {
-                  openExerciseProgress(ref, context, e.value.exerciseId!);
-                  Navigator.of(context).pop();
-                }),
-              ],
-            ),
+        const SizedBox(height: 4),
+        for (var i = 0; i < linked.length; i++) ...[
+          if (i > 0) Divider(height: 1, color: p.divider),
+          _LinkedRow(
+            name: exerciseName(kb, linked[i].key),
+            mappedName: linked[i].value.exerciseName,
+            onProgress: () {
+              openExerciseProgress(ref, context, linked[i].value.exerciseId!);
+              Navigator.of(context).pop();
+            },
           ),
+        ],
         if (_error != null) Text(_error!, style: TextStyle(color: p.red)),
       ],
+    );
+  }
+}
+
+/// `Name` when the skill's exercise and yours are called the same, otherwise both names.
+String _pairText(String source, String? mapped) =>
+    mapped == null || mapped.trim().toLowerCase() == source.trim().toLowerCase() ? source : '$source  \u2192  $mapped';
+
+/// Compact status: how many of the skill's exercises are linked to one of yours.
+class _LinkedCount extends StatelessWidget {
+  const _LinkedCount({required this.linked, required this.total});
+
+  final int linked;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final all = linked == total;
+    final color = all ? p.green : p.amber;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(999)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(all ? Icons.check_circle_rounded : Icons.link_off_rounded, size: 20, color: color),
+            const SizedBox(width: 8),
+            Text('$linked of $total exercises linked', style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One linked exercise: green tick, readable name (your own name only when it differs), and an aligned Progress action.
+class _LinkedRow extends StatelessWidget {
+  const _LinkedRow({required this.name, required this.mappedName, required this.onProgress});
+
+  final String name;
+  final String? mappedName;
+  final VoidCallback onProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final differs = mappedName != null && mappedName!.trim().toLowerCase() != name.trim().toLowerCase();
+    return InkWell(
+      onTap: onProgress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: p.green, size: 26),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: TextStyle(color: p.text, fontSize: 18)),
+                  if (differs) Text('Your exercise: $mappedName', style: TextStyle(color: p.muted, fontSize: 13)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text('Progress', style: TextStyle(color: p.link, fontSize: 16, fontWeight: FontWeight.w600)),
+            Icon(Icons.chevron_right_rounded, color: p.link, size: 22),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
@@ -90,12 +91,13 @@ class SettingsScreen extends ConsumerWidget {
               NavRow('Data & sync', onTap: () => context.push(AppRoutes.settingsData)),
               NavRow('Security', onTap: () => context.push(AppRoutes.settingsSecurity)),
               NavRow('Account', onTap: () => context.push(AppRoutes.settingsAccount)),
+              NavRow('About & licenses', onTap: () => context.push(AppRoutes.settingsAbout)),
             ]),
           ],
         ),
         const SyncCard(),
         Center(
-          child: Text('Personal Fitness Manager v1.1.0', style: TextStyle(color: p.muted, fontSize: 15)),
+          child: Text('Personal Fitness Manager v${AppConfig.appVersion}', style: TextStyle(color: p.muted, fontSize: 15)),
         ),
       ],
     );

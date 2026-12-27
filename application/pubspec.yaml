@@ -1,7 +1,7 @@
 name: shaktikram
 description: ShaktiKram personal fitness management app (Android).
 publish_to: "none"
-version: 1.1.0+101
+version: 1.1.2+103
 
 environment:
   sdk: ^3.7.0
@@ -50,9 +50,12 @@ flutter:
     - assets/branding/
     - assets/anatomy/muscles.json
     - assets/intelligence/
+    - assets/licenses/
     - assets/skills/
     - assets/skills/skills/
     - assets/skills/rules/
+    - assets/skills/icons/
+    - assets/skills/illustrations/
 
 # Run after changing the logo:
 #   dart run flutter_launcher_icons

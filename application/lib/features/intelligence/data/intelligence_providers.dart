@@ -38,6 +38,14 @@ AsOf _asOfFromUtc(DateTime instantUtc) {
   );
 }
 
+/// Returns a minute-stable UTC `asOf` instant that is never in the future
+/// relative to [nowUtc], so `.toLocal()` always matches the caller's actual
+/// local calendar date (preventing tomorrow-date leakage in UTC+ zones like IST).
+DateTime currentIntelligenceAsOfUtc([DateTime? nowUtc]) {
+  final now = (nowUtc ?? DateTime.now()).toUtc();
+  return DateTime.utc(now.year, now.month, now.day, now.hour, now.minute);
+}
+
 /// Request key for M1 exercise analytics (formula must be supplied explicitly).
 typedef M1ExerciseQuery = ({
   String exerciseId,

@@ -276,6 +276,9 @@ class M4BodyEngine {
         observationTimestamp: anchorInstant,
         reasonCodesOut: <String>[
           if (rfm.reasonCode != null) rfm.reasonCode!,
+          if (heightCm != null && anthroReasons.contains('HEIGHT_STALE') &&
+              rfm.reasonCode != 'HEIGHT_STALE')
+            'HEIGHT_STALE',
         ],
         disclosureIdsOut:
             rfm.disclosureIds.isEmpty ? rfmOut.disclosureIds : rfm.disclosureIds,

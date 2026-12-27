@@ -16,6 +16,46 @@ const String _rfmSha =
     'f8520f924b88b6a39afd9b5124ac61de8ab9e8def4444b568d4425356ba0c9e3';
 
 void main() {
+  test('RFM reports HEIGHT_STALE only past 365 days with the same estimate', () {
+    final assets = resolveAssetsRoot().uri;
+    final engine = M4BodyEngine(
+      registry: MethodRegistry.parse(
+        File.fromUri(assets.resolve('method_registry_v1.0.json')).readAsStringSync(),
+      ).value!,
+      expectedRfmSha256: _rfmSha,
+    );
+    final artifact = File.fromUri(
+      assets.resolve('rfm_recal_inference_params_v1.0.json'),
+    ).readAsBytesSync();
+    final instant = DateTime.utc(2026, 12, 9);
+    final date = LocalDate(2026, 12, 9);
+    final results = [
+      for (final days in [365, 366])
+        engine.evaluate(
+          measurements: [
+            BodyMeasurementInput(
+              measurementId: 'waist', type: 'waist', localDate: date,
+              value: 82, unitProvenance: 'metric_kg_cm', observedAtUtc: instant,
+            ),
+          ],
+          profileVersions: [
+            ProfileInput(
+              versionId: 'profile', effectiveFromUtc: instant.subtract(Duration(days: days)),
+              heightCm: 174, sex: SexCode.male, dateOfBirth: LocalDate(1990, 1, 1),
+            ),
+          ],
+          asOf: AsOf(instantUtc: instant, localDate: date),
+          calculatedAtUtc: instant,
+          rfmArtifactBytes: artifact,
+        ).singleWhere((r) => r.outputId == 'rfm_recal_bf_fm_ffm'),
+    ];
+    expect(results.first.reasonCodes, isEmpty);
+    expect(results.last.reasonCodes, ['HEIGHT_STALE']);
+    expect(results.last.availabilityStatus, AvailabilityStatus.available);
+    expect(results.last.value, isNotNull);
+    expect(results.last.value, results.first.value);
+  });
+
   test('M4 parity suite executes all 19 cases with zero failures', () {
     final handlers = ParityHandlerRegistry();
     registerM4ParityHandlers(handlers, assetsRoot: resolveAssetsRoot());
