@@ -9,6 +9,9 @@ import 'support/fakes.dart';
 import 'support/store_contract.dart';
 
 Future<void> _open(WidgetTester tester, Harness h) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()),
   );
@@ -46,6 +49,8 @@ void main() {
     expect(find.text('Optimal'), findsOneWidget);
 
     // The breakdown is one tap away, in the readiness dialog.
+    await tester.ensureVisible(find.byKey(const Key('readiness-dial')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('readiness-dial')));
     await tester.pumpAndSettle();
     expect(find.text('Sleep quality'), findsOneWidget);
@@ -80,6 +85,12 @@ void main() {
     await _open(tester, h);
 
     expect(find.byKey(const Key('home-readiness-percent')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('insight-status')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.textContaining('Offline'), findsWidgets);
     expect(find.textContaining('Could not load'), findsNothing);
   });

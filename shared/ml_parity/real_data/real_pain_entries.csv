@@ -1,0 +1,2 @@
+event_id,user_id,local_date,body_region_key,side,level_0_10,effect_on_training,has_injury_id,occurred_at_utc
+pe_0001,user_001,2026-11-19,shoulder,not_applicable,0,none,0,2026-11-19T16:38:08.897888+00:00

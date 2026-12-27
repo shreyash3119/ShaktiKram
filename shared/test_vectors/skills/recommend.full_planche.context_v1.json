@@ -1,0 +1,580 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "full_planche",
+  "kb_file": "application/assets/skills/skills/full_planche.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_planche_01_replace_completed_tuck_stage_exercise_and_foundation_after_skip",
+      "input": {
+        "assessment": {
+          "skill_key": "full_planche",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "advanced_tuck_planche",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "push_up_foundation",
+              "to": "advanced_tuck_planche",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "push_up_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_push_up_10",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "planche_lean",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_lean_30s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_wrist_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_planche",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_tuck_10s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_planche",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_adv_tuck_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_planche",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_straddle_8s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_half_lay_8s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_planche",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_full_3s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_6s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_8s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "tuck_planche",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "t1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 11,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "t2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "t3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Push day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "tuck_planche"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "tuck_planche"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "fe5cb5d2c37817d6",
+            "skill_key": "full_planche",
+            "kind": "replace",
+            "exercise_key": "advanced_tuck_planche",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "tuck_planche"
+          },
+          {
+            "id": "f0966e59c7f607be",
+            "skill_key": "full_planche",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "e7e77bbc34d6535b",
+            "skill_key": "full_planche",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "367fd2e72e453aa0",
+            "skill_key": "full_planche",
+            "kind": "note",
+            "exercise_key": "advanced_tuck_planche",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_planche_02_mastered_continue_has_no_next_checkpoint",
+      "input": {
+        "assessment": {
+          "skill_key": "full_planche",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_planche",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "push_up_foundation",
+              "to": "full_planche",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "push_up_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_push_up_10",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "planche_lean",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_lean_30s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_wrist_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_planche",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_tuck_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_planche",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_adv_tuck_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_planche",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_straddle_8s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_half_lay_8s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_planche",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "pl_full_3s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_6s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_8s_x3_session",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "pl_full_form_confirmed",
+                  "status": "attested",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": true
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "planche",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-11-10",
+                  "sets": [
+                    {
+                      "set_id": "pa1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pa2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pa3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-11-24",
+                  "sets": [
+                    {
+                      "set_id": "pb1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pb2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pb3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sC",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "pc1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pc2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "pc3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [
+            {
+              "checkpoint_key": "pl_full_form_confirmed",
+              "confirmed_on": "2026-12-08"
+            }
+          ],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Push day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "planche"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "planche"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "f0966e59c7f607be",
+            "skill_key": "full_planche",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "e7e77bbc34d6535b",
+            "skill_key": "full_planche",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "b1fc2b00ead4b76c",
+            "skill_key": "full_planche",
+            "kind": "note",
+            "exercise_key": "planche",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "b2e940901143d025",
+            "skill_key": "full_planche",
+            "kind": "continue",
+            "exercise_key": "planche",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Push day",
+            "next_checkpoint_key": null
+          }
+        ]
+      }
+    }
+  ]
+}

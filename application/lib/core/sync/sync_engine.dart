@@ -2,7 +2,9 @@ import '../auth/uuid.dart';
 import '../backend/backend_error.dart';
 import '../backend/backend_gateway.dart';
 import '../db/local_store.dart';
+import '../db/store_logic.dart' show isDeleted;
 import '../db/sync_models.dart';
+import 'server_capabilities.dart';
 
 enum SyncOutcome {
   /// Everything sent and pulled.
@@ -56,6 +58,7 @@ class SyncEngine {
     required this.deviceId,
     this.pushBatch = 100,
     this.pullPage = 200,
+    this.capabilities = ServerCapabilities.legacy,
   });
 
   final LocalStore store;
@@ -65,6 +68,11 @@ class SyncEngine {
   final String? Function() deviceId;
   final int pushBatch;
   final int pullPage;
+
+  /// Transport-level schema compatibility gate. Defaults strictly to
+  /// [ServerCapabilities.legacy] so unsupported additive fields stay local
+  /// and are never sent to unmigrated servers.
+  final ServerCapabilities capabilities;
 
   bool _busy = false;
 
@@ -78,13 +86,88 @@ class SyncEngine {
     if (op.action != 'upsert' || op.baseRev != null || id == null) return op;
     final local = await store.get(op.entity, id);
     if (local == null) return op;
-    final merged = <String, dynamic>{
-      for (final e in local.entries)
-        if (!_serverOwned.contains(e.key)) e.key: e.value,
-      ...op.payload,
-      'id': id,
-    };
+    final merged = op.replacesOpId != null
+        ? <String, dynamic>{
+            ...op.payload,
+            for (final e in local.entries)
+              if (!_serverOwned.contains(e.key)) e.key: e.value,
+            'id': id,
+          }
+        : <String, dynamic>{
+            for (final e in local.entries)
+              if (!_serverOwned.contains(e.key)) e.key: e.value,
+            ...op.payload,
+            'id': id,
+          };
+    if (op.entity == 'schedule_entries' && local['session_id'] != null) {
+      // A later finish may already be visible locally while its session still
+      // depends on this create. Keep the link and its status on the operation
+      // that authored them, including when retrying a refused partial create.
+      final detail = await store.issueDetail(op.opId);
+      for (final later in detail?.laterOps ?? const <OutboxOp>[]) {
+        if (later.entity != op.entity ||
+            later.recordId != id ||
+            later.seq! <= op.seq! ||
+            later.action != 'upsert') {
+          continue;
+        }
+        for (final field in const ['session_id', 'status']) {
+          if (!later.payload.containsKey(field)) continue;
+          if (op.payload.containsKey(field)) {
+            merged[field] = op.payload[field];
+          } else {
+            merged.remove(field);
+          }
+        }
+      }
+    }
     return op.copyWith(payload: merged);
+  }
+
+  /// When an additive IT-09 server capability is enabled, queues minimal upsert
+  /// patches for clean local records whose server copy still omits those fields.
+  /// Never runs under [ServerCapabilities.legacy] and never duplicates queued ops.
+  Future<void> _queueUnsentAdditiveFields() async {
+    final existingPending = await store.pendingOps(afterSeq: 0, limit: 10000);
+    final existingIssues = await store.issues();
+    final held = await store.heldOps();
+    final busy = <String>{
+      for (final o in existingPending)
+        if (o.recordId != null) '${o.entity}/${o.recordId}',
+      for (final o in existingIssues)
+        if (o.recordId != null) '${o.entity}/${o.recordId}',
+      for (final o in held)
+        if (o.recordId != null) '${o.entity}/${o.recordId}',
+    };
+    final entities = <String>[
+      if (capabilities.supportsTypeConfirmedAt) 'exercises',
+      if (capabilities.supportsCheckinOccurredAt) 'daily_checkins',
+    ];
+    final now = DateTime.now().toUtc();
+    for (final entity in entities) {
+      final rows = await store.list(entity);
+      for (final local in rows) {
+        final id = local['id'] as String?;
+        if (id == null || isDeleted(local)) continue;
+        if (busy.contains('$entity/$id')) continue;
+        final server = await store.serverCopy(entity, id);
+        if (server == null || isDeleted(server)) continue;
+        final patch = capabilities.unsentAdditivePatch(entity, local, server);
+        if (patch.isEmpty) continue;
+        await store.saveLocal(
+          OutboxOp(
+            opId: newUuidV4(),
+            entity: entity,
+            action: 'upsert',
+            recordId: id,
+            clientUpdatedAt: now,
+            reason: 'Sync newly supported fields',
+            payload: <String, dynamic>{'id': id, ...patch},
+          ),
+        );
+        busy.add('$entity/$id');
+      }
+    }
   }
 
   /// [onProgress] is told how many rows this round has received so far (useful for the first, large pull).
@@ -111,6 +194,9 @@ class SyncEngine {
       // A record lost from the phone while changes still point at it is rebuilt from its saved history first.
       await store.rebuildMissingRecords();
       await store.autoRecoverIssues();
+      if (capabilities.hasAnyAdditiveSupport) {
+        await _queueUnsentAdditiveFields();
+      }
       final tried = <String>{};
       while (true) {
         final queued = await store.pendingOps(
@@ -131,7 +217,20 @@ class SyncEngine {
         tried.addAll(batch.map((o) => o.opId));
         // A change to a record the server has never confirmed is sent as the whole row: if its create is missing or
         // was refused, a partial change would be inserted by the server as a new row with columns missing.
-        final wire = [for (final op in batch) await _complete(op)];
+        // Gate additive IT-09 fields on the wire copy ONLY so local records keep them intact.
+        final wire = [
+          for (final op in batch)
+            await _complete(op).then(
+              (full) => full.action == 'delete'
+                  ? full
+                  : full.copyWith(
+                      payload: capabilities.gatePayload(
+                        full.entity,
+                        full.payload,
+                      ),
+                    ),
+            ),
+        ];
         final results = await gateway.applyOperations(
           deviceId: device,
           requestId: newUuidV4(),

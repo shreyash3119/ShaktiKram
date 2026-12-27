@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/data/intelligence_providers.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../home/presentation/home_screen.dart' show showLogWeight;
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
@@ -132,6 +136,10 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
         const _Composition(),
         const SizedBox(height: AppTheme.gap),
         const _HistoryRows(),
+        const IntelligenceObservationsCard(
+          screen: IntelligenceScreen.progressBody,
+          title: 'M4 body composition',
+        ),
       ],
     );
   }
@@ -208,6 +216,59 @@ class _CompositionState extends ConsumerState<_Composition> {
             ],
           ),
           const SizedBox(height: 8),
+          Builder(
+            builder: (context) {
+              final allowAnthro = ref.watch(
+                intelligenceDirectOutputAllowedProvider((
+                  modelId: 'm4',
+                  outputId: 'bmi_whtr_weight_trends',
+                )),
+              );
+              final allowRfm = ref.watch(
+                intelligenceDirectOutputAllowedProvider((
+                  modelId: 'm4',
+                  outputId: 'rfm_recal_bf_fm_ffm',
+                )),
+              );
+              if (!allowAnthro && !allowRfm) {
+                return const SizedBox.shrink();
+              }
+              final now = DateTime.now().toUtc();
+              final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+              final m4 = ref.watch(intelligenceM4ResultsProvider(anchor)).valueOrNull;
+              final anthro = m4?.where((r) => r.outputId == 'bmi_whtr_weight_trends').firstOrNull;
+              final rfm = m4?.where((r) => r.outputId == 'rfm_recal_bf_fm_ffm').firstOrNull;
+              final amap = anthro?.value is Map ? anthro!.value as Map<Object?, Object?> : null;
+              final rmap = rfm?.value is Map ? rfm!.value as Map<Object?, Object?> : null;
+              final bmi = amap?['bmi'];
+              final whtr = amap?['whtr'];
+              final bf = rmap?['bf_pct_est'];
+              final fm = rmap?['fat_mass_kg'];
+              final ffm = rmap?['ffm_kg'];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (allowAnthro)
+                      Text(
+                        'M4 metrics · BMI ${bmi is num ? bmi.toStringAsFixed(1) : '—'} · WHtR ${whtr is num ? whtr.toStringAsFixed(2) : '—'}',
+                        key: const Key('m4-anthro-summary'),
+                        style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                    if (allowRfm)
+                      Text(
+                        bf is num
+                            ? 'RFM estimate ${bf.toStringAsFixed(1)}% (FM ${fm is num ? fm.toStringAsFixed(1) : '—'} · FFM ${ffm is num ? ffm.toStringAsFixed(1) : '—'} kg; FFM ≠ skeletal muscle)'
+                            : 'RFM estimate unavailable/abstained (separate from historical Navy records).',
+                        key: const Key('m4-rfm-summary'),
+                        style: TextStyle(color: p.muted, fontSize: 12),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
           if (latest == null)
             const MutedText('No body fat reading yet.')
           else ...[
@@ -247,6 +308,8 @@ class _CompositionState extends ConsumerState<_Composition> {
           ],
           const SizedBox(height: 12),
           AppButton('Measure body fat', key: const Key('measure-body-fat'), onPressed: () => showMeasureDialog(context)),
+          const SizedBox(height: 8),
+          AppButton('Log waist (cm)', key: const Key('log-waist-standalone'), onPressed: () => showWaistDialog(context)),
         ],
       ),
     );
@@ -496,6 +559,93 @@ class _MeasureDialogState extends ConsumerState<_MeasureDialog> {
           ),
           const SizedBox(height: 12),
           AppButton('Save measurement', key: const Key('navy-save'), kind: ButtonKind.primary, onPressed: _result == null || _busy ? null : _save),
+        ],
+      ),
+    );
+  }
+}
+
+/// Optional standalone waist circumference entry (cm) without requiring the
+/// Navy body-fat calculator.
+Future<void> showWaistDialog(BuildContext context) =>
+    showDialog<void>(context: context, builder: (_) => const _WaistDialog());
+
+class _WaistDialog extends ConsumerStatefulWidget {
+  const _WaistDialog();
+
+  @override
+  ConsumerState<_WaistDialog> createState() => _WaistDialogState();
+}
+
+class _WaistDialogState extends ConsumerState<_WaistDialog> {
+  final _waist = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _waist.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final value = double.tryParse(_waist.text.trim().replaceAll(',', '.'));
+    if (value == null || value < 20 || value > 250) {
+      setState(() => _error = 'Enter a waist measurement between 20 and 250 cm.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    final nav = Navigator.of(context);
+    try {
+      await ref.read(lifestyleServiceProvider).logMeasurement(
+        type: 'waist',
+        value: value,
+      );
+      messenger.showSnackBar(const SnackBar(content: Text('Waist saved')));
+      nav.pop();
+    } on ArgumentError catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = '${e.message}';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = '$e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return ModalCard(
+      title: 'Log waist',
+      subtitle: 'Optional measurement in centimetres',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            key: const Key('waist-cm-input'),
+            controller: _waist,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Waist (cm)', isDense: true),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, key: const Key('waist-error'), style: TextStyle(color: p.red, fontSize: 13)),
+          ],
+          const SizedBox(height: 12),
+          AppButton('Save waist', key: const Key('waist-save'), kind: ButtonKind.primary, onPressed: _busy ? null : _save),
         ],
       ),
     );

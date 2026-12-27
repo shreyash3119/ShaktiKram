@@ -13,21 +13,25 @@ import '../data/workout_notification.dart';
 
 /// The ongoing workout notification, worked out from the saved workout. Recomputed when the session, its exercises or sets,
 /// the exercise library or the saved pause / rest / open exercise change. Null when no workout is running.
-final workoutNotificationStateProvider = FutureProvider<WorkoutNotificationState?>((ref) async {
-  ref.watch(liveWorkoutRevisionProvider);
-  final session = await ref.watch(activeSessionProvider.future);
-  if (session == null) return null;
-  final detail = await ref.watch(sessionDetailProvider(session.id).future);
-  if (detail == null) return null;
-  final library = await ref.watch(exerciseLibraryProvider.future);
-  final live = await ref.read(liveWorkoutServiceProvider).load(session.id).catchError((Object _) => null as LiveWorkout?);
-  return buildWorkoutNotificationState(
-    detail: detail,
-    live: live,
-    exerciseNames: {for (final e in library) e.id: e.name},
-    now: DateTime.now(),
-  );
-});
+final workoutNotificationStateProvider =
+    FutureProvider<WorkoutNotificationState?>((ref) async {
+      ref.watch(liveWorkoutRevisionProvider);
+      final session = await ref.watch(activeSessionProvider.future);
+      if (session == null) return null;
+      final detail = await ref.watch(sessionDetailProvider(session.id).future);
+      if (detail == null) return null;
+      final library = await ref.watch(exerciseLibraryProvider.future);
+      final live = await ref
+          .read(liveWorkoutServiceProvider)
+          .load(session.id)
+          .catchError((Object _) => null as LiveWorkout?);
+      return buildWorkoutNotificationState(
+        detail: detail,
+        live: live,
+        exerciseNames: {for (final e in library) e.id: e.name},
+        now: DateTime.now(),
+      );
+    });
 
 /// Keeps Android's ongoing workout notification in line with the running workout, and carries out its actions. Sits above
 /// the app like the sync and reminder runners. It never keeps the workout itself: that is the saved state, so a workout
@@ -44,10 +48,12 @@ class WorkoutNotificationRunner extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<WorkoutNotificationRunner> createState() => _WorkoutNotificationRunnerState();
+  ConsumerState<WorkoutNotificationRunner> createState() =>
+      _WorkoutNotificationRunnerState();
 }
 
-class _WorkoutNotificationRunnerState extends ConsumerState<WorkoutNotificationRunner> {
+class _WorkoutNotificationRunnerState
+    extends ConsumerState<WorkoutNotificationRunner> {
   Map<String, Object?>? _last;
   bool _active = false;
 
@@ -108,7 +114,8 @@ class _WorkoutNotificationRunnerState extends ConsumerState<WorkoutNotificationR
     try {
       final screen = WorkoutScreenRegistry.current;
       if (screen != null && await screen.handle(action)) return true;
-      final session = await ref.read(trainingRepositoryProvider).activeSession();
+      final session =
+          await ref.read(trainingRepositoryProvider).activeSession();
       if (session == null) return false;
       final actions = ref.read(liveWorkoutActionsProvider);
       return switch (action) {
@@ -129,23 +136,32 @@ class _WorkoutNotificationRunnerState extends ConsumerState<WorkoutNotificationR
   Future<void> _showWorkout() async {
     if (ref.read(sessionControllerProvider).phase != SessionPhase.ready) {
       final ready = Completer<void>();
-      final sub = ref.listenManual<SessionState>(sessionControllerProvider, (_, next) {
-        if (next.phase == SessionPhase.ready && !ready.isCompleted) ready.complete();
+      final sub = ref.listenManual<SessionState>(sessionControllerProvider, (
+        _,
+        next,
+      ) {
+        if (next.phase == SessionPhase.ready && !ready.isCompleted) {
+          ready.complete();
+        }
       });
       await ready.future.timeout(const Duration(seconds: 10), onTimeout: () {});
       sub.close();
     }
     final router = ref.read(routerProvider);
-    if (router.routerDelegate.currentConfiguration.uri.path != AppRoutes.session) {
+    if (router.routerDelegate.currentConfiguration.uri.path !=
+        AppRoutes.session) {
       unawaited(router.push<void>(AppRoutes.session));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<WorkoutNotificationState?>>(workoutNotificationStateProvider, (_, next) {
-      next.whenData(_publish);
-    }, fireImmediately: true);
+    ref.listen<AsyncValue<WorkoutNotificationState?>>(
+      workoutNotificationStateProvider,
+      (_, next) {
+        next.whenData(_publish);
+      },
+    );
     return widget.child;
   }
 }

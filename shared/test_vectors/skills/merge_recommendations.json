@@ -1,0 +1,2789 @@
+{
+  "function": "mergeRecommendations",
+  "skill_key": null,
+  "kb_file": null,
+  "vector_status": "merge_spec",
+  "notes": [
+    "Skill keys 'synthetic_skill_a' are SYNTHETIC fixtures; every other skill key, exercise key and recommendation is real (per-skill recommendations are taken from the recommend vectors). dismissal_key = SHA-256(kind|exercise_key|replaces)[:16]; notes dismiss by their merged id."
+  ],
+  "cases": [
+    {
+      "name": "merge_01_cross_skill_dedupe_of_shared_foundation_exercises_keeps_both_skill_keys",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_02_different_prescriptions_for_one_exercise_use_the_winner_and_record_the_other",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "hanging_leg_raise",
+              "l_sit",
+              "pike_compression_lift"
+            ],
+            "recommendations": [
+              {
+                "id": "1afbf828ceeb51c6",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "support_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              },
+              {
+                "id": "8d81b6d78e7f978b",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "hollow_body_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "a5572b8ce8514b94",
+                "skill_key": "synthetic_skill_a",
+                "kind": "add",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 2,
+                  "hold_s": [
+                    15,
+                    25
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "308df00675586207",
+            "dismissal_key": "7dad9c3e2f901425",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 30,
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            }
+          },
+          {
+            "id": "31fbeecada1d7fe6",
+            "dismissal_key": "39b8e69b37e28d1b",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit",
+              "synthetic_skill_a"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            },
+            "alternative_prescriptions": [
+              {
+                "skill_key": "synthetic_skill_a",
+                "prescription": {
+                  "sets": 2,
+                  "hold_s": [
+                    15,
+                    25
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_03_protected_replace_is_downgraded_to_a_note",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "l_sit",
+              "single_leg_l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "ad711341ab276927",
+                "skill_key": "l_sit",
+                "kind": "replace",
+                "exercise_key": "single_leg_l_sit",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "tuck_l_sit"
+              },
+              {
+                "id": "1afbf828ceeb51c6",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "support_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "tuck_l_sit",
+              "hollow_body_hold"
+            ],
+            "recommendations": []
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "308df00675586207",
+            "dismissal_key": "7dad9c3e2f901425",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 30,
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            }
+          }
+        ],
+        "informational": [
+          {
+            "id": "cd8fc0d8dc6da34c",
+            "dismissal_key": "cd8fc0d8dc6da34c",
+            "kind": "note",
+            "exercise_key": "tuck_l_sit",
+            "reason_code": "PROTECTED_BY_OTHER_SKILL",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 55
+          }
+        ],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_04_real_protected_pull_up_is_not_replaced_by_the_front_lever_skill",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "4932503aaa871440",
+                "skill_key": "front_lever",
+                "kind": "replace",
+                "exercise_key": "tuck_front_lever",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "pull_up",
+                "prescription": {
+                  "sets": 4,
+                  "hold_s": [
+                    8,
+                    15
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "strict_pull_up",
+            "protected_exercise_keys": [
+              "pull_up",
+              "weighted_pull_up",
+              "negative_pull_up"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "f73e26ccd9178b32",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "continue",
+                "exercise_key": "pull_up",
+                "reason_code": "ALREADY_IN_SPLIT",
+                "priority": 90,
+                "day_label": "Pull day",
+                "next_checkpoint_key": "mu_pull_up_8_x2"
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [
+          {
+            "id": "f2b41966a6b5aa02",
+            "dismissal_key": "f2b41966a6b5aa02",
+            "kind": "note",
+            "exercise_key": "pull_up",
+            "reason_code": "PROTECTED_BY_OTHER_SKILL",
+            "skill_keys": [
+              "front_lever"
+            ],
+            "priority": 55
+          },
+          {
+            "id": "e7b5647bbaaa095d",
+            "dismissal_key": "e7b5647bbaaa095d",
+            "kind": "continue",
+            "exercise_key": "pull_up",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "skill_keys": [
+              "strict_bar_muscle_up"
+            ],
+            "priority": 90,
+            "day_label": "Pull day",
+            "next_checkpoint_key": "mu_pull_up_8_x2"
+          }
+        ],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_05_volume_limit_across_four_real_skills_keeps_three_cards_and_defers_the_rest",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "f04ebd2b2e0d210d",
+                "skill_key": "front_lever",
+                "kind": "replace",
+                "exercise_key": "advanced_tuck_front_lever",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "tuck_front_lever",
+                "prescription": {
+                  "sets": 4,
+                  "hold_s": [
+                    6,
+                    12
+                  ]
+                }
+              },
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "freestanding_handstand",
+            "activation_id": "act_freestanding_handstand_1",
+            "estimated_stage_key": "freestanding_handstand",
+            "protected_exercise_keys": [
+              "freestanding_handstand_hold",
+              "kick_up_handstand",
+              "handstand_balance_drill",
+              "chest_to_wall_handstand_hold",
+              "wrist_prep"
+            ],
+            "recommendations": [
+              {
+                "id": "8793bc1086d7c009",
+                "skill_key": "freestanding_handstand",
+                "kind": "add",
+                "exercise_key": "freestanding_handstand_hold",
+                "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+                "priority": 20,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    5,
+                    20
+                  ]
+                }
+              },
+              {
+                "id": "d52e83d0098e393a",
+                "skill_key": "freestanding_handstand",
+                "kind": "add",
+                "exercise_key": "elevated_pike_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "93a48a0ef92d8521",
+                "skill_key": "freestanding_handstand",
+                "kind": "add",
+                "exercise_key": "wall_plank",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "39e90c8d36a40f0f",
+                "skill_key": "freestanding_handstand",
+                "kind": "add",
+                "exercise_key": "wrist_prep",
+                "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+                "priority": 35,
+                "prescription": {
+                  "sets": 2,
+                  "reps": [
+                    8,
+                    12
+                  ]
+                }
+              },
+              {
+                "id": "14b083ec6984a9db",
+                "skill_key": "freestanding_handstand",
+                "kind": "note",
+                "exercise_key": "freestanding_handstand_hold",
+                "reason_code": "READINESS_UNCONFIRMED",
+                "priority": 45
+              }
+            ]
+          },
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "hanging_leg_raise",
+              "l_sit",
+              "pike_compression_lift"
+            ],
+            "recommendations": [
+              {
+                "id": "1afbf828ceeb51c6",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "support_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              },
+              {
+                "id": "8d81b6d78e7f978b",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "24785123f478bda6",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "replace",
+                "exercise_key": "chest_to_bar_pull_up",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "pull_up",
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    3,
+                    5
+                  ]
+                }
+              },
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "15e9c02e07d29f90",
+            "dismissal_key": "bd3c3391bb8db298",
+            "kind": "replace",
+            "exercise_key": "advanced_tuck_front_lever",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "skill_keys": [
+              "front_lever"
+            ],
+            "priority": 10,
+            "replaces_exercise_key": "tuck_front_lever"
+          },
+          {
+            "id": "f85e0f590f9b3f23",
+            "dismissal_key": "6379693634ce3733",
+            "kind": "replace",
+            "exercise_key": "chest_to_bar_pull_up",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "skill_keys": [
+              "strict_bar_muscle_up"
+            ],
+            "priority": 10,
+            "replaces_exercise_key": "pull_up"
+          },
+          {
+            "id": "f2e936219304c00c",
+            "dismissal_key": "cfdec3f6ff499696",
+            "kind": "add",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "skill_keys": [
+              "freestanding_handstand"
+            ],
+            "priority": 20
+          }
+        ],
+        "informational": [
+          {
+            "id": "2fd8561fe0f8bf96",
+            "dismissal_key": "2fd8561fe0f8bf96",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "skill_keys": [
+              "freestanding_handstand"
+            ],
+            "priority": 45
+          }
+        ],
+        "deferred": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            },
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            },
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "7717bb90ca43290e",
+            "dismissal_key": "123d29c4e69515fa",
+            "kind": "add",
+            "exercise_key": "elevated_pike_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "freestanding_handstand"
+            ],
+            "priority": 30,
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "7db9b3489486bed8",
+            "dismissal_key": "0f356d37ab18165b",
+            "kind": "add",
+            "exercise_key": "wall_plank",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "freestanding_handstand"
+            ],
+            "priority": 30,
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "308df00675586207",
+            "dismissal_key": "7dad9c3e2f901425",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 30,
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            },
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "31fbeecada1d7fe6",
+            "dismissal_key": "39b8e69b37e28d1b",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 30,
+            "deferred_reason": "CAP_EXCEEDED"
+          },
+          {
+            "id": "131fffea690ca965",
+            "dismissal_key": "0b980050334fe82c",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+            "skill_keys": [
+              "freestanding_handstand"
+            ],
+            "priority": 35,
+            "deferred_reason": "CAP_EXCEEDED"
+          }
+        ],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_06_conflicting_replacements_of_one_exercise_keep_the_higher_priority",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "ad711341ab276927",
+                "skill_key": "l_sit",
+                "kind": "replace",
+                "exercise_key": "single_leg_l_sit",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "tuck_l_sit"
+              }
+            ]
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "hollow_body_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "b6c962d7b7a8a033",
+                "skill_key": "synthetic_skill_a",
+                "kind": "replace",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+                "priority": 10,
+                "replaces_exercise_key": "tuck_l_sit"
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "c8cd204b284f9e71",
+            "dismissal_key": "4e5d2f77a5b5e2d4",
+            "kind": "replace",
+            "exercise_key": "single_leg_l_sit",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 10,
+            "replaces_exercise_key": "tuck_l_sit"
+          }
+        ],
+        "informational": [],
+        "deferred": [
+          {
+            "id": "eb59cab20f929ac7",
+            "dismissal_key": "199740e6347d9192",
+            "kind": "replace",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "skill_keys": [
+              "synthetic_skill_a"
+            ],
+            "priority": 10,
+            "replaces_exercise_key": "tuck_l_sit",
+            "deferred_reason": "CONFLICTING_REPLACEMENT"
+          }
+        ],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_07_notes_and_continue_items_merge_by_exercise_and_stay_informational",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "99413ae9731f4cec",
+                "skill_key": "l_sit",
+                "kind": "note",
+                "exercise_key": "l_sit",
+                "reason_code": "TECHNIQUE_UNCONFIRMED",
+                "priority": 50
+              },
+              {
+                "id": "bf95b05f0e6f5bc1",
+                "skill_key": "l_sit",
+                "kind": "continue",
+                "exercise_key": "l_sit",
+                "reason_code": "ALREADY_IN_SPLIT",
+                "priority": 90,
+                "day_label": "Core day",
+                "next_checkpoint_key": "ls_full_hold_20s_x3"
+              }
+            ]
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "f0e3d586cb55c1c3",
+                "skill_key": "synthetic_skill_a",
+                "kind": "note",
+                "exercise_key": "l_sit",
+                "reason_code": "TECHNIQUE_UNCONFIRMED",
+                "priority": 50
+              },
+              {
+                "id": "c55fe2ab2c93cd78",
+                "skill_key": "synthetic_skill_a",
+                "kind": "continue",
+                "exercise_key": "l_sit",
+                "reason_code": "ALREADY_IN_SPLIT",
+                "priority": 90,
+                "day_label": "Push day",
+                "next_checkpoint_key": "sm_next"
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [],
+        "informational": [
+          {
+            "id": "00b67cb44f350620",
+            "dismissal_key": "00b67cb44f350620",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "skill_keys": [
+              "l_sit",
+              "synthetic_skill_a"
+            ],
+            "priority": 50
+          },
+          {
+            "id": "25cad44329961c88",
+            "dismissal_key": "25cad44329961c88",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "skill_keys": [
+              "l_sit",
+              "synthetic_skill_a"
+            ],
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_08_add_for_an_exercise_already_continued_is_not_a_card",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "bf95b05f0e6f5bc1",
+                "skill_key": "l_sit",
+                "kind": "continue",
+                "exercise_key": "l_sit",
+                "reason_code": "ALREADY_IN_SPLIT",
+                "priority": 90,
+                "day_label": "Core day",
+                "next_checkpoint_key": "ls_full_hold_20s_x3"
+              }
+            ]
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "dbadade476bae971",
+                "skill_key": "synthetic_skill_a",
+                "kind": "add",
+                "exercise_key": "l_sit",
+                "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+                "priority": 20
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [],
+        "informational": [
+          {
+            "id": "25cad44329961c88",
+            "dismissal_key": "25cad44329961c88",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "skill_keys": [
+              "l_sit",
+              "synthetic_skill_a"
+            ],
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_09_restriction_driven_remove_is_exempt_from_protection",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "hanging_leg_raise",
+              "l_sit",
+              "pike_compression_lift"
+            ],
+            "recommendations": []
+          },
+          {
+            "skill_key": "synthetic_skill_a",
+            "activation_id": "act_synthetic_skill_a_1",
+            "estimated_stage_key": "s1",
+            "protected_exercise_keys": [
+              "hollow_body_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "615e8ee164dd8e9d",
+                "skill_key": "synthetic_skill_a",
+                "kind": "remove",
+                "exercise_key": "hanging_leg_raise",
+                "reason_code": "RESTRICTED_EXERCISE_IN_SPLIT",
+                "priority": 5
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "3a5b19aa5ec2fe12",
+            "dismissal_key": "a86d037804449dad",
+            "kind": "remove",
+            "exercise_key": "hanging_leg_raise",
+            "reason_code": "RESTRICTED_EXERCISE_IN_SPLIT",
+            "skill_keys": [
+              "synthetic_skill_a"
+            ],
+            "priority": 5
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_10_dismissed_card_stays_hidden_while_context_is_unchanged",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_1",
+              "act_strict_bar_muscle_up_1"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "explosive_and_dip"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": [
+          "6f8653634f300e16"
+        ]
+      }
+    },
+    {
+      "name": "merge_11_dismissal_expires_after_the_configured_days",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-11-15",
+            "activation_ids": [
+              "act_front_lever_1",
+              "act_strict_bar_muscle_up_1"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "explosive_and_dip"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_12_dismissal_returns_when_a_contributing_skill_changes_stage",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_1",
+              "act_strict_bar_muscle_up_1"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "strict_pull_up"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_13_dismissal_returns_when_a_new_skill_starts_contributing",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_1"
+            ],
+            "skill_keys": [
+              "front_lever"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_14_dismissal_identity_survives_a_changed_reason_code",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_1",
+              "act_strict_bar_muscle_up_1"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "MOBILITY_FOR_UNCONFIRMED_READINESS"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "explosive_and_dip"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": [
+          "6f8653634f300e16"
+        ]
+      }
+    },
+    {
+      "name": "merge_15_dismissal_from_an_earlier_activation_does_not_apply",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "dismissed",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_0",
+              "act_strict_bar_muscle_up_0"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "explosive_and_dip"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_16_an_approved_decision_does_not_hide_the_card",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "front_lever",
+            "activation_id": "act_front_lever_1",
+            "estimated_stage_key": "advanced_tuck_front_lever",
+            "protected_exercise_keys": [
+              "tuck_front_lever",
+              "advanced_tuck_front_lever",
+              "front_lever_row"
+            ],
+            "recommendations": [
+              {
+                "id": "582ce5f4358d36f6",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "029a45e1f329d256",
+                "skill_key": "front_lever",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "strict_bar_muscle_up",
+            "activation_id": "act_strict_bar_muscle_up_1",
+            "estimated_stage_key": "explosive_and_dip",
+            "protected_exercise_keys": [
+              "chest_to_bar_pull_up",
+              "straight_bar_dip",
+              "parallel_bar_dip",
+              "explosive_pull_up",
+              "support_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "1d395e3a61b01866",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "dead_hang",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    40
+                  ]
+                }
+              },
+              {
+                "id": "020da6b1c06721b4",
+                "skill_key": "strict_bar_muscle_up",
+                "kind": "add",
+                "exercise_key": "scapular_pull_up",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "reps": [
+                    6,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "fc6998f20592971c",
+            "decision": "approved",
+            "decided_on": "2026-12-01",
+            "activation_ids": [
+              "act_front_lever_1",
+              "act_strict_bar_muscle_up_1"
+            ],
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "stage_context": {
+              "front_lever": "advanced_tuck_front_lever",
+              "strict_bar_muscle_up": "explosive_and_dip"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "6f8653634f300e16",
+            "dismissal_key": "fc6998f20592971c",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                40
+              ]
+            }
+          },
+          {
+            "id": "ffecab428ece6ed8",
+            "dismissal_key": "5838a6d32027ff8e",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "front_lever",
+              "strict_bar_muscle_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "reps": [
+                6,
+                10
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_17_notes_dismiss_by_kind_exercise_and_reason_so_other_reasons_still_show",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "l_sit"
+            ],
+            "recommendations": [
+              {
+                "id": "99413ae9731f4cec",
+                "skill_key": "l_sit",
+                "kind": "note",
+                "exercise_key": "l_sit",
+                "reason_code": "TECHNIQUE_UNCONFIRMED",
+                "priority": 50
+              },
+              {
+                "id": "bb50fc342b7b9902",
+                "skill_key": "l_sit",
+                "kind": "note",
+                "exercise_key": "l_sit",
+                "reason_code": "READINESS_UNCONFIRMED",
+                "priority": 45
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": [
+          {
+            "dismissal_key": "00b67cb44f350620",
+            "decision": "dismissed",
+            "decided_on": "2026-12-10",
+            "activation_ids": [
+              "act_l_sit_1"
+            ],
+            "skill_keys": [
+              "l_sit"
+            ],
+            "reason_codes": [
+              "TECHNIQUE_UNCONFIRMED"
+            ],
+            "stage_context": {
+              "l_sit": "full_l_sit"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "cards": [],
+        "informational": [
+          {
+            "id": "6dd61b6ac72fdb30",
+            "dismissal_key": "6dd61b6ac72fdb30",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 45
+          }
+        ],
+        "deferred": [],
+        "suppressed_ids": [
+          "00b67cb44f350620"
+        ]
+      }
+    },
+    {
+      "name": "merge_18_dragon_flag_and_l_sit_share_the_hollow_body_hold_card",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "dragon_flag",
+            "activation_id": "act_dragon_flag_1",
+            "estimated_stage_key": "advanced_tuck_or_half_lay",
+            "protected_exercise_keys": [
+              "advanced_tuck_dragon_flag",
+              "half_lay_dragon_flag"
+            ],
+            "recommendations": [
+              {
+                "id": "400049f46e0ee14a",
+                "skill_key": "dragon_flag",
+                "kind": "add",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "l_sit",
+            "activation_id": "act_l_sit_1",
+            "estimated_stage_key": "full_l_sit",
+            "protected_exercise_keys": [
+              "hanging_leg_raise",
+              "l_sit",
+              "pike_compression_lift"
+            ],
+            "recommendations": [
+              {
+                "id": "1afbf828ceeb51c6",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "support_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              },
+              {
+                "id": "8d81b6d78e7f978b",
+                "skill_key": "l_sit",
+                "kind": "add",
+                "exercise_key": "hollow_body_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "31fbeecada1d7fe6",
+            "dismissal_key": "39b8e69b37e28d1b",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "dragon_flag",
+              "l_sit"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            }
+          },
+          {
+            "id": "308df00675586207",
+            "dismissal_key": "7dad9c3e2f901425",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "l_sit"
+            ],
+            "priority": 30,
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    },
+    {
+      "name": "merge_19_planche_and_handstand_push_up_share_the_wrist_prep_card",
+      "input": {
+        "skills": [
+          {
+            "skill_key": "full_planche",
+            "activation_id": "act_full_planche_1",
+            "estimated_stage_key": "advanced_tuck_planche",
+            "protected_exercise_keys": [
+              "advanced_tuck_planche",
+              "wrist_prep"
+            ],
+            "recommendations": [
+              {
+                "id": "f0966e59c7f607be",
+                "skill_key": "full_planche",
+                "kind": "add",
+                "exercise_key": "wrist_prep",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 2,
+                  "reps": [
+                    8,
+                    12
+                  ]
+                }
+              },
+              {
+                "id": "e7e77bbc34d6535b",
+                "skill_key": "full_planche",
+                "kind": "add",
+                "exercise_key": "support_hold",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 3,
+                  "hold_s": [
+                    20,
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "skill_key": "handstand_push_up",
+            "activation_id": "act_handstand_push_up_1",
+            "estimated_stage_key": "freestanding_hspu",
+            "protected_exercise_keys": [
+              "freestanding_handstand_push_up",
+              "wall_handstand_push_up",
+              "freestanding_handstand_hold"
+            ],
+            "recommendations": [
+              {
+                "id": "f120a74e5e1978cb",
+                "skill_key": "handstand_push_up",
+                "kind": "add",
+                "exercise_key": "wrist_prep",
+                "reason_code": "FOUNDATION_AFTER_SKIP",
+                "priority": 30,
+                "prescription": {
+                  "sets": 2,
+                  "reps": [
+                    8,
+                    12
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "max_actionable_cards": 3,
+          "dismissal_days": 30,
+          "as_of": "2026-12-20"
+        },
+        "dismissals": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "809879f9d17e4330",
+            "dismissal_key": "0b980050334fe82c",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "full_planche",
+              "handstand_push_up"
+            ],
+            "priority": 30,
+            "reason_codes": [
+              "FOUNDATION_AFTER_SKIP"
+            ],
+            "prescription": {
+              "sets": 2,
+              "reps": [
+                8,
+                12
+              ]
+            }
+          },
+          {
+            "id": "308df00675586207",
+            "dismissal_key": "7dad9c3e2f901425",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "skill_keys": [
+              "full_planche"
+            ],
+            "priority": 30,
+            "prescription": {
+              "sets": 3,
+              "hold_s": [
+                20,
+                30
+              ]
+            }
+          }
+        ],
+        "informational": [],
+        "deferred": [],
+        "suppressed_ids": []
+      }
+    }
+  ]
+}

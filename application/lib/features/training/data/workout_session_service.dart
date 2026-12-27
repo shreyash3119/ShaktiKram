@@ -30,11 +30,13 @@ class WorkoutSessionService {
     required this.writer,
     required this.repository,
     DateTime Function()? clock,
+    this.onSessionCompleted,
   }) : _clock = clock ?? DateTime.now;
 
   final ChangeWriter writer;
   final TrainingRepository repository;
   final DateTime Function() _clock;
+  final void Function(String sessionId)? onSessionCompleted;
 
   static const _session = 'workout_sessions';
   static const _exercise = 'session_exercises';
@@ -466,6 +468,7 @@ class WorkoutSessionService {
       );
     }
     await writer.apply(changes);
+    onSessionCompleted?.call(sessionId);
   }
 
   /// Records today's workout as finished with nothing logged, for "Completed" chosen on Home when no workout was run in
@@ -514,6 +517,7 @@ class WorkoutSessionService {
       if (session.scheduleEntryId != null) PendingChange.upsert('schedule_entries', {'status': 'planned', 'session_id': null}, id: session.scheduleEntryId),
     ];
     await writer.apply(changes);
+    onSessionCompleted?.call(sessionId);
   }
 
   /// Throws the workout away: its sets, exercises and the session itself are soft-deleted.
@@ -527,6 +531,7 @@ class WorkoutSessionService {
     }
     changes.add(PendingChange.delete(_session, sessionId));
     await writer.apply(changes);
+    onSessionCompleted?.call(sessionId);
   }
 
   void _checkSetValues({

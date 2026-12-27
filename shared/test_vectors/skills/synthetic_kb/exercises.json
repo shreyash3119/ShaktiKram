@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "kb_version": "0.3.0-synthetic",
+  "notes": [
+    "SYNTHETIC test KB for the metric contract. Not shipped in application/assets. Thresholds are NOT progression standards."
+  ],
+  "exercises": [
+    {
+      "exercise_key": "synth_pull_up",
+      "name": "SYNTHETIC pull-up",
+      "aliases": [],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": []
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      }
+    },
+    {
+      "exercise_key": "synth_weighted_pull_up",
+      "name": "SYNTHETIC weighted pull-up",
+      "aliases": [],
+      "exercise_type": "weighted_bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": []
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Reps per set; weight_kg = added load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      }
+    },
+    {
+      "exercise_key": "synth_assisted_pull_up",
+      "name": "SYNTHETIC assisted pull-up",
+      "aliases": [],
+      "exercise_type": "assisted",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": []
+      },
+      "equipment": "assisted_pullup_machine",
+      "laterality": "bilateral",
+      "logging_convention": "Reps per set; weight_kg = assistance (lower is better).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      }
+    },
+    {
+      "exercise_key": "synth_hang",
+      "name": "SYNTHETIC hang",
+      "aliases": [],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "forearms"
+        ],
+        "secondary": []
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Seconds per set in duration_s.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      }
+    },
+    {
+      "exercise_key": "synth_back_squat",
+      "name": "SYNTHETIC back squat",
+      "aliases": [],
+      "exercise_type": "weighted",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps"
+        ],
+        "secondary": []
+      },
+      "equipment": "barbell",
+      "laterality": "bilateral",
+      "logging_convention": "Reps per set; weight_kg = bar load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      }
+    },
+    {
+      "exercise_key": "synth_uni_squat",
+      "name": "SYNTHETIC unilateral squat",
+      "aliases": [],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps"
+        ],
+        "secondary": []
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_unsided",
+      "logging_convention": "Unsided parent; prefer the side rows.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      },
+      "sides": {
+        "left": "synth_uni_squat_left",
+        "right": "synth_uni_squat_right"
+      }
+    },
+    {
+      "exercise_key": "synth_uni_squat_left",
+      "name": "SYNTHETIC unilateral squat (left)",
+      "aliases": [],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps"
+        ],
+        "secondary": []
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_side_variant",
+      "logging_convention": "Reps for the left leg only.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      },
+      "side": "left",
+      "side_of": "synth_uni_squat"
+    },
+    {
+      "exercise_key": "synth_uni_squat_right",
+      "name": "SYNTHETIC unilateral squat (right)",
+      "aliases": [],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps"
+        ],
+        "secondary": []
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_side_variant",
+      "logging_convention": "Reps for the right leg only.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "SYNTHETIC test exercise: never seeded."
+      },
+      "notes": "SYNTHETIC test fixture exercise. Not a real exercise definition.",
+      "provenance": {
+        "name_basis": "independent",
+        "muscle_basis": "independent_proposal",
+        "source_ids": []
+      },
+      "side": "right",
+      "side_of": "synth_uni_squat"
+    }
+  ]
+}

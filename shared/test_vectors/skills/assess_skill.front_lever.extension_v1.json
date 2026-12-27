@@ -1,0 +1,1230 @@
+{
+  "function": "assessSkill+extension_v1",
+  "skill_key": "front_lever",
+  "kb_file": "application/assets/skills/skills/front_lever.json",
+  "vector_status": "approved_extension",
+  "cases": [
+    {
+      "name": "fl_01_no_history",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "none",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": null
+      }
+    },
+    {
+      "name": "fl_02_pull_ups_complete_the_foundation_but_verify_no_lever_hold",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "x2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "pulling_foundation",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "pulling_foundation",
+        "highest_historical_engaged_stage_key": "pulling_foundation"
+      }
+    },
+    {
+      "name": "fl_03_beginner_tuck_front_lever_in_progress",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "tuck_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-03",
+                "sets": [
+                  {
+                    "set_id": "t1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 12,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "tuck_front_lever"
+      }
+    },
+    {
+      "name": "fl_04_tuck_front_lever_complete_places_at_the_advanced_tuck",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "tuck_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "t1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 16,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "t4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "tuck_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "tuck_front_lever",
+        "highest_historical_engaged_stage_key": "tuck_front_lever"
+      }
+    },
+    {
+      "name": "fl_05_advanced_tuck_holds_place_above_the_unverified_lower_stages",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "advanced_tuck_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 16,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 16,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "advanced_tuck_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "advanced_tuck_front_lever",
+        "highest_historical_engaged_stage_key": "advanced_tuck_front_lever"
+      }
+    },
+    {
+      "name": "fl_06_straddle_path_completes_the_intermediate_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "straddle_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "s1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 11,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "s2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "s3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "intermediate_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "intermediate_front_lever",
+        "highest_historical_engaged_stage_key": "intermediate_front_lever",
+        "stages": [
+          {
+            "stage_key": "pulling_foundation",
+            "basis": "implied_by_higher_stage"
+          },
+          {
+            "stage_key": "intermediate_front_lever",
+            "basis": "logged_complete"
+          },
+          {
+            "stage_key": "full_front_lever",
+            "basis": "none"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fl_07_one_leg_path_is_an_alternative_and_does_not_verify_the_straddle",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "single_leg_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "s1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 12,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "s2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "intermediate_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "intermediate_front_lever",
+        "highest_historical_engaged_stage_key": "intermediate_front_lever"
+      }
+    },
+    {
+      "name": "fl_08_first_achievement_is_not_proficiency_or_mastery",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-06",
+                "sets": [
+                  {
+                    "set_id": "f1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 4,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_front_lever"
+      }
+    },
+    {
+      "name": "fl_09_proficiency_is_not_session_scoped_mastery",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "f1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "f2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 6,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "f3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 6,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_front_lever",
+        "highest_historical_engaged_stage_key": "full_front_lever",
+        "milestones": {
+          "proficiency": {
+            "state": "current",
+            "first_achieved_on": "2026-12-02"
+          },
+          "mastery": {
+            "state": "not_reached",
+            "dates_current": 0,
+            "dates_required": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "fl_10_mastery_three_dates_full_prescription_and_body_line_confirmed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [
+          {
+            "checkpoint_key": "fl_full_form_confirmed",
+            "confirmed_on": "2026-12-08"
+          }
+        ],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_front_lever",
+        "highest_historical_engaged_stage_key": "full_front_lever",
+        "milestones": {
+          "mastery": {
+            "state": "current",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "fl_11_mastery_blocked_without_body_line_confirmation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_front_lever",
+        "highest_historical_engaged_stage_key": "full_front_lever",
+        "milestones": {
+          "mastery": {
+            "state": "not_reached",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": false
+          }
+        }
+      }
+    },
+    {
+      "name": "fl_12_stale_history_reentry_one_stage_lower",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "stale_reentry",
+        "historical_exceeds_current": true,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_front_lever",
+        "highest_historical_engaged_stage_key": "full_front_lever",
+        "milestones": {
+          "first_achievement": {
+            "state": "historical_only",
+            "first_achieved_on": "2026-03-10"
+          },
+          "proficiency": {
+            "state": "historical_only",
+            "first_achieved_on": "2026-03-10"
+          },
+          "mastery": {
+            "state": "not_reached"
+          }
+        }
+      }
+    },
+    {
+      "name": "fl_13_regression_after_break_current_tuck_holds_decide_placement",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "tuck_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sNew",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "t1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 16,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": true,
+        "highest_verified_stage_key": "tuck_front_lever",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_front_lever",
+        "highest_historical_engaged_stage_key": "full_front_lever"
+      }
+    },
+    {
+      "name": "fl_14_shared_pull_ups_and_bent_arm_rows_never_verify_straight_arm_lever_holds",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 15,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 14,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "front_lever_row",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "r1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "pulling_foundation",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "pulling_foundation",
+        "highest_historical_engaged_stage_key": "pulling_foundation"
+      }
+    },
+    {
+      "name": "fl_15_invalid_and_incomplete_records_are_ignored",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-11",
+                "sets": [
+                  {
+                    "set_id": "g1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 4,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "w1",
+                    "set_type": "warmup",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i2",
+                    "set_type": "working",
+                    "completed": false,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 0,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_front_lever",
+        "ignored_evidence": [
+          {
+            "set_id": "w1",
+            "reason_code": "NOT_WORKING"
+          },
+          {
+            "set_id": "i2",
+            "reason_code": "NOT_COMPLETED"
+          },
+          {
+            "set_id": "i3",
+            "reason_code": "INVALID_VALUE"
+          },
+          {
+            "set_id": "i4",
+            "reason_code": "INVALID_VALUE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fl_16_deleted_supporting_set_is_recomputed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "tuck_front_lever",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-03",
+                "sets": [
+                  {
+                    "set_id": "t1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 16,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 15,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "tuck_front_lever"
+      }
+    }
+  ]
+}

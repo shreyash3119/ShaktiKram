@@ -1,0 +1,213 @@
+{
+  "_comment": "Data-driven coverage rules for validate_vectors.py. Add an entry per new skill; no code change needed. required_recommend_scenarios is keyed by case-name prefix.",
+  "min_contract_cases_per_skill": 8,
+  "scenarios_by_skill": {
+    "l_sit": [
+      "no_history",
+      "beginner",
+      "stale",
+      "regression",
+      "supporting_exercises",
+      "warmup",
+      "invalid",
+      "self_attested",
+      "first_achievement",
+      "mastery",
+      "deleted",
+      "backdated",
+      "tuck_single_set",
+      "stage_skip",
+      "same_day",
+      "session_scoped",
+      "historical_engagement",
+      "stale_achievement_with_lower_current",
+      "override"
+    ],
+    "pistol_squat": [
+      "no_history",
+      "beginner",
+      "barbell",
+      "stale",
+      "assisted",
+      "one_side",
+      "unsided",
+      "weaker_side",
+      "warmup",
+      "first_achievement",
+      "mastery",
+      "deleted",
+      "stage_skip",
+      "intermediate",
+      "one_side_short_on_dates",
+      "unsided_sets_never_establish"
+    ],
+    "synth_metrics": [
+      "assistance_is_lower_is_better",
+      "missing_assistance",
+      "added_load_counts_only",
+      "min_reps",
+      "relative_load_uses_bodyweight",
+      "missing_historical_bodyweight",
+      "undated_bodyweight",
+      "total_reps",
+      "sessions_count",
+      "weekly_frequency",
+      "e1rm",
+      "never_interchanged",
+      "session_scope",
+      "greater_than",
+      "e1rm_reps_12",
+      "e1rm_reps_13",
+      "one_rep",
+      "rounded",
+      "undated_bodyweight_is_ignored",
+      "stage_repeatability_counts_distinct_dates",
+      "unilateral_stage_repeatability",
+      "alternative_group",
+      "unsided_sets_never_count"
+    ],
+    "strict_bar_muscle_up": [
+      "no_history",
+      "beginner",
+      "intermediate",
+      "strong_pull_ups",
+      "other_muscle_up_variations",
+      "parallel_bar_dips",
+      "assisted",
+      "first_achievement",
+      "proficiency",
+      "mastery",
+      "stale",
+      "regression",
+      "invalid",
+      "deleted"
+    ],
+    "freestanding_handstand": [
+      "no_history",
+      "beginner",
+      "wall_handstand",
+      "wall_supported",
+      "drills",
+      "first_achievement",
+      "proficiency",
+      "mastery",
+      "stale",
+      "regression",
+      "invalid",
+      "deleted"
+    ],
+    "front_lever": [
+      "no_history",
+      "beginner",
+      "tuck",
+      "advanced_tuck",
+      "straddle",
+      "one_leg",
+      "first_achievement",
+      "proficiency",
+      "mastery",
+      "stale",
+      "regression",
+      "shared_pull_ups",
+      "invalid",
+      "deleted"
+    ],
+    "full_planche": [
+      "no_history",
+      "beginner",
+      "never_verify_a_hold",
+      "tuck_planche_complete",
+      "straddle_path",
+      "first_achievement",
+      "mastery",
+      "stale",
+      "invalid"
+    ],
+    "dragon_flag": [
+      "no_history",
+      "beginner",
+      "tuck_negative_complete",
+      "shared_hanging",
+      "half_lay_path",
+      "first_achievement",
+      "mastery",
+      "stale",
+      "invalid"
+    ],
+    "handstand_push_up": [
+      "no_history",
+      "beginner",
+      "wall_hspu_places",
+      "wall_reps_and_handstand_holds",
+      "deficit",
+      "first_achievement",
+      "mastery",
+      "stale",
+      "invalid"
+    ]
+  },
+  "required_vector_files": [
+    "merge_recommendations.json"
+  ],
+  "required_merge_scenarios": [
+    "cross_skill_dedupe",
+    "protected_replace",
+    "real_protected",
+    "volume_limit",
+    "conflicting",
+    "continue",
+    "dismissed_card_stays_hidden",
+    "expires",
+    "changes_stage",
+    "new_skill",
+    "changed_reason",
+    "earlier_activation",
+    "approved",
+    "notes_dismiss"
+  ],
+  "required_recommend_scenarios": {
+    "rec_l_sit": [
+      "continue",
+      "restricted",
+      "protected",
+      "maintenance",
+      "replace",
+      "equipment"
+    ],
+    "rec_pistol": [
+      "only_one_side",
+      "both_sides_present",
+      "unsided_row",
+      "reposition",
+      "stale_reentry",
+      "replace"
+    ],
+    "rec_mu": [
+      "replace",
+      "continue",
+      "unavailable"
+    ],
+    "rec_handstand": [
+      "add_stage_main",
+      "reposition",
+      "stale_reentry"
+    ],
+    "rec_front_lever": [
+      "replace",
+      "mastered_continue",
+      "pull_up_in_split"
+    ],
+    "rec_planche": [
+      "replace",
+      "mastered_continue"
+    ],
+    "rec_dragon_flag": [
+      "replace",
+      "mastered_continue"
+    ],
+    "rec_handstand_push_up": [
+      "replace",
+      "mastered_continue"
+    ]
+  }
+}

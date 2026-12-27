@@ -6,6 +6,7 @@ import 'package:shaktikram/core/backend/report_error.dart';
 import 'package:shaktikram/core/backend/reporting_gateway.dart';
 import 'package:shaktikram/core/db/export_log.dart';
 import 'package:shaktikram/core/sync/sync_status.dart';
+import 'package:shaktikram/core/widgets/controls.dart' show PillTabs;
 import 'package:shaktikram/features/reports/data/export_service.dart';
 import 'package:shaktikram/features/reports/data/report_period.dart';
 import 'package:shaktikram/features/reports/data/report_repository.dart';
@@ -46,6 +47,7 @@ class _FakeExportService extends ExportService {
     ReportRequest request,
     ReportFormat format, {
     Set<String>? sections,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
   }) {
     lastSections = sections;
@@ -95,6 +97,8 @@ class _FixedSync extends SyncStatusNotifier {
   final SyncStatus _value;
   @override
   SyncStatus build() => _value;
+  @override
+  Future<void> syncNow({bool force = false}) async {}
 }
 
 class _Sharer implements FileSharer {
@@ -171,8 +175,18 @@ void main() {
     await _open(tester, s, 'Reports');
     expect(find.text('Configure, generate, and manage data exports'), findsOneWidget);
     for (final t in ['7 Days', '30 Days', 'Quarter', 'Custom']) {
-      expect(find.text(t), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(PillTabs), matching: find.text(t)),
+        findsOneWidget,
+      );
     }
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('readiness-card')),
+        matching: find.text('30 Days'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('date-range-card')), findsNothing, reason: 'collapsed unless Custom');
     expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-workouts')), matching: find.byType(Switch))).value, isTrue);
     expect(tester.widget<Switch>(find.descendant(of: find.byKey(const Key('scope-strength')), matching: find.byType(Switch))).value, isTrue);
@@ -338,11 +352,11 @@ void main() {
     expect(find.textContaining('Local backup, not cloud sync'), findsNothing);
     expect(find.textContaining('Auto-backup'), findsNothing);
     expect(find.text('Restore…'), findsNothing);
-    expect(find.textContaining('never made automatically'), findsOneWidget);
     expect(find.text('Sign out'), findsNothing);
     expect(find.text('Danger zone'), findsNothing);
 
     await _tap(tester, find.text('Data & sync'));
+    expect(find.textContaining('never made automatically'), findsOneWidget);
     await _tap(tester, find.text('Export data'));
     expect(find.text('Included sections'), findsOneWidget);
   });

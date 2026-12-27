@@ -51,6 +51,7 @@ Items marked **Proposed** are being built to by default and can be changed.
 | D43 | Restore | Restore into a clean database | Restore and validate | A command-line script, never an API route (the reporting service cannot write). Into a clean, freshly migrated database only. One transaction: foreign keys checked, then row counts and content hashes compared for every table; any mismatch keeps nothing. `--check-only` writes nothing | Built in Stage 5, manual test pending |
 | D44 | CSV export | CSV | Export | A read-only export for spreadsheets. It is not a backup and cannot be restored | Built in Stage 5 |
 | D45 | Media in backups | Files included | Media where applicable | Optional. Files are downloaded from private storage with the owner's own session, never a service key. A failed file is listed in the manifest. Not testable without a real Supabase project | Pending manual test |
+| D46 | Intelligence analytics authority | Native Dart engines, Python reference | Phase F | Four ML-derived models run on the phone from local records. Python is the scientific reference and the only source of expected parity outputs. Existing SQL stays legacy/reporting until validated replacement. No result tables, no inference service. Amends TECHNICAL_CONTRACT 11 (see 11.A) | Approved by the owner 2026-12-23 (planning); implementation by authorised batches |
 
 ## Consequences of D2 and D3
 

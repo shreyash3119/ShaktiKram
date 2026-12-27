@@ -10,6 +10,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.reports import charts
+from app.reports.intelligence import ValidatedIntelligenceSnapshot
 
 NAVY = colors.HexColor("#1F4E78")
 _ss = getSampleStyleSheet()
@@ -64,7 +65,62 @@ def _footer(canvas, doc):
     canvas.restoreState()
 
 
-def build_pdf(s: dict, sections=None) -> bytes:
+def _fmt_intel_value(v):
+    if v is None:
+        return "-"
+    if isinstance(v, dict):
+        parts = []
+        for k, val in v.items():
+            parts.append(f"{k}: {_f(val, 2) if val is not None else '-'}")
+        return "; ".join(parts)
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    return _f(v, 2)
+
+
+def _append_intelligence(story: list, intel: ValidatedIntelligenceSnapshot):
+    freshness = (
+        f"Source: client-calculated snapshot (not independently server-verified). "
+        f"As of {intel.as_of_utc.isoformat()} (calculated {intel.calculated_at_utc.isoformat()})."
+    )
+    if intel.pending_changes is not None:
+        freshness += f" Pending unsynced changes: {intel.pending_changes}."
+    if intel.last_full_sync_utc is not None:
+        freshness += f" Last full sync: {intel.last_full_sync_utc.isoformat()}."
+
+    rows = [["Model", "Output", "Value", "Unit", "Status", "Method / Window", "Sufficiency"]]
+    for r in intel.results:
+        method_win = f"{r.method_id} v{r.method_version}"
+        if r.formula_id:
+            method_win += f" ({r.formula_id})"
+        if r.history_window:
+            method_win += f" · {r.history_window}"
+        suff = "-"
+        if r.data_sufficiency:
+            suff = ", ".join(f"{k}={v}" for k, v in r.data_sufficiency.items() if v is not None) or "-"
+        rows.append([
+            r.model_id.upper(),
+            r.output_id,
+            _fmt_intel_value(r.value),
+            r.unit or "-",
+            _words(r.availability_status),
+            method_win,
+            suff,
+        ])
+    parts = [Paragraph(escape(freshness), SMALL), Spacer(1, 4)]
+    if len(rows) > 1:
+        parts.append(_table(rows, [14 * mm, 36 * mm, 34 * mm, 14 * mm, 20 * mm, 36 * mm, 26 * mm]))
+    else:
+        parts.append(Paragraph("No permitted Intelligence observations in this snapshot.", BODY))
+    if intel.disclosures:
+        parts.append(Spacer(1, 4))
+        parts.append(Paragraph("<b>Disclosures &amp; limitations</b>", SMALL))
+        for did, text in intel.disclosures.items():
+            parts.append(Paragraph(escape(f"[{did}] {text}"), SMALL))
+    story += _section("Intelligence analytics (client snapshot)", *parts)
+
+
+def build_pdf(s: dict, sections=None, intelligence: ValidatedIntelligenceSnapshot | None = None) -> bytes:
     """`sections` limits the report to those export sections (workouts, strength, body, lifestyle); None means all."""
     def drop_unless(mark, key):
         if sections is not None and key not in sections:
@@ -174,6 +230,8 @@ def build_pdf(s: dict, sections=None) -> bytes:
         story += _section("Plan changes in this period", *[Paragraph(escape(f"{row[0]}: " + "; ".join(row[1:])), BODY) for row in ctx])
     drop_unless(mark, "workouts")
     story += _section("Key observations", *[Paragraph("&bull; " + escape(o["text"]), BODY) for o in s["observations"]] or [Paragraph("No records in this period.", BODY)])
+    if intelligence is not None:
+        _append_intelligence(story, intelligence)
     story += [Spacer(1, 8), Paragraph(NOTE, SMALL)]
 
     buf = BytesIO()

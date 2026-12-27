@@ -6,6 +6,12 @@ import 'package:shaktikram/app.dart';
 import 'support/fakes.dart';
 
 Future<void> _openSettings(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
   await tester.pumpWidget(ProviderScope(overrides: Harness.ready().overrides, child: const ShaktiKramApp()));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('nav-Settings')));

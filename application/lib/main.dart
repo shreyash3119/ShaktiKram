@@ -20,12 +20,15 @@ import 'core/notifications/reminder_runner.dart';
 import 'core/notifications/reminder_settings.dart';
 import 'core/sync/sync_runner.dart';
 import 'features/auth/presentation/startup_problem_app.dart';
+import 'features/intelligence/data/intelligence_composer_providers.dart'
+    show intelligenceFeatureFlagsProvider, loadPersistedIntelligenceFlags;
 import 'features/lifestyle/data/health_connect_step_source.dart';
 import 'features/lifestyle/data/health_connect_records_source.dart';
 import 'features/lifestyle/data/health_import_marks.dart';
 import 'features/lifestyle/data/health_records_source.dart';
 import 'features/lifestyle/data/step_source.dart';
 import 'features/lifestyle/presentation/step_import_runner.dart';
+import 'features/skills/data/skills_runner.dart';
 import 'features/training/data/workout_notification.dart';
 import 'features/training/presentation/workout_notification_runner.dart';
 
@@ -70,7 +73,9 @@ class _LaunchState extends State<_Launch> {
       // The owner can change the data address in Settings (for example to the laptop's Tailscale address); it is used
       // from the next start. The saved sign-in is kept under a fixed name made from the built-in address, so changing
       // the address never signs the owner out.
-      final url = savedSupabaseUrl(SharedPrefsReminderStore(prefs));
+      final reminderStore = SharedPrefsReminderStore(prefs);
+      final url = savedSupabaseUrl(reminderStore);
+      final savedIntelFlags = loadPersistedIntelligenceFlags(reminderStore);
       final sessionKey = 'sb-${Uri.parse(AppConfig.supabaseUrl).host.split('.').first}-auth-token';
       final ready = await Future.wait<Object?>([
         Supabase.initialize(
@@ -95,7 +100,10 @@ class _LaunchState extends State<_Launch> {
           ),
           deviceStoreProvider.overrideWithValue(SharedPrefsDeviceStore(prefs)),
           localStoreProvider.overrideWithValue(localStore),
-          reminderStoreProvider.overrideWithValue(SharedPrefsReminderStore(prefs)),
+          reminderStoreProvider.overrideWithValue(reminderStore),
+          intelligenceFeatureFlagsProvider.overrideWith(
+            (ref) => savedIntelFlags,
+          ),
           notificationGatewayProvider.overrideWithValue(LocalNotificationGateway()),
           backgroundSettingsProvider.overrideWithValue(MethodChannelBackgroundSettings()),
           workoutNotificationGatewayProvider.overrideWithValue(MethodChannelWorkoutNotificationGateway()),
@@ -122,7 +130,13 @@ class _LaunchState extends State<_Launch> {
     return ProviderScope(
       overrides: overrides,
       child: const SyncRunner(
-        child: ReminderRunner(child: StepImportRunner(child: WorkoutNotificationRunner(child: ShaktiKramApp()))),
+        child: ReminderRunner(
+          child: SkillsRunner(
+            child: StepImportRunner(
+              child: WorkoutNotificationRunner(child: ShaktiKramApp()),
+            ),
+          ),
+        ),
       ),
     );
   }

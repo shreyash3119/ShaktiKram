@@ -1,0 +1,857 @@
+{
+  "schema_version": 1,
+  "skill_key": "front_lever",
+  "name": "Front lever",
+  "aliases": [
+    "FL"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "Horizontal straight-arm hang from a bar, built from pulling and scapular foundations and tuck, advanced tuck and intermediate lever stages. Holds are logged as duration exercises.",
+  "target_definition": {
+    "text": "Hang with straight arms and the body horizontal and straight, facing upward (FIG recognition standard for rings not verified).",
+    "not_interchangeable": [
+      "front lever on rings",
+      "front lever pull-up",
+      "one-arm front lever"
+    ],
+    "out_of_scope": [
+      "front lever pull-up",
+      "rings front lever",
+      "weighted front lever"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "pulling_foundation",
+      "order": 1,
+      "name": "Pulling and scapular foundation",
+      "description": "Strict pull-up strength with hanging and scapular control.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "fl_pull_up_5",
+          "label": "Strict pull-up 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "R_CG"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "L2, vendor single set"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 3,
+                "note": "rung 3"
+              }
+            ],
+            "rationale": "Bent-arm foundation only: pull-ups never satisfy a lever hold (IR12). Lower edge reported."
+          }
+        },
+        {
+          "checkpoint_key": "fl_dead_hang_30s",
+          "label": "Dead hang 30 s (optional marker)",
+          "scope": "optional",
+          "role": "foundation_support",
+          "exercise_key": "dead_hang",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 30,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "R_CG",
+              "R_OP"
+            ],
+            "source_values": [
+              {
+                "source_id": "R_CG",
+                "value": 30
+              },
+              {
+                "source_id": "R_OP",
+                "value": 30
+              }
+            ],
+            "rationale": "Optional foundation marker; never gates."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "fl_pull_up_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "dead_hang",
+          "role": "foundation",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              40
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "scapular_pull_up",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              6,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "negative_pull_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "R_CG",
+        "R_OP"
+      ]
+    },
+    {
+      "stage_key": "tuck_front_lever",
+      "order": 2,
+      "name": "Tuck front lever",
+      "description": "Knees tucked, body horizontal, arms straight.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "pulling_foundation",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "fl_tuck_15s_x3",
+          "label": "Tuck front lever 15 s (3 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "tuck_front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 15,
+          "unit": "s",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S31"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": "30 (vendor, single set)",
+                "note": "vendor choice"
+              },
+              {
+                "source_id": "S17",
+                "value": "5x15 / 3x30 / 1x60",
+                "note": "protocols the vendor says others use; not verified"
+              }
+            ],
+            "rationale": "C03: single-set and multi-set protocols are NOT conflated. Proposed: the lower per-set hold with three sets of repeatability."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "fl_tuck_15s_x3"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "tuck_front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              8,
+              15
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "front_lever_row",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              4,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "hollow_body_hold",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S31",
+        "R_OG"
+      ]
+    },
+    {
+      "stage_key": "advanced_tuck_front_lever",
+      "order": 3,
+      "name": "Advanced tuck front lever",
+      "description": "Hips open and back flat with knees tucked.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "tuck_front_lever",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "fl_adv_tuck_15s_x3",
+          "label": "Advanced tuck front lever 15 s (3 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "advanced_tuck_front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 15,
+          "unit": "s",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S31",
+              "R_OG"
+            ],
+            "rationale": "No source gives a value for this step; the stage-2 value is mirrored. Proposed; needs owner review."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "fl_adv_tuck_15s_x3"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "advanced_tuck_front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              6,
+              12
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "front_lever_row",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              4,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S31",
+        "R_OG"
+      ]
+    },
+    {
+      "stage_key": "intermediate_front_lever",
+      "order": 4,
+      "name": "Intermediate lever variations (alternative paths)",
+      "description": "Straddle, one-leg or half-lay lever: any one path completes the stage.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "advanced_tuck_front_lever",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "fl_straddle_10s_x2",
+          "label": "Straddle front lever 10 s (2 sets, path A)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "straddle_front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 10,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S31",
+              "R_OG"
+            ],
+            "rationale": "No source value; branch order varies by source. Proposed shorter hold for a longer lever; needs owner review."
+          }
+        },
+        {
+          "checkpoint_key": "fl_single_leg_10s_x2",
+          "label": "One-leg front lever 10 s (2 sets, path B)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "single_leg_front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 10,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S31",
+              "R_OG"
+            ],
+            "rationale": "No source value. The extended side is not recorded; asymmetry is not assessed."
+          }
+        },
+        {
+          "checkpoint_key": "fl_half_lay_10s_x2",
+          "label": "Half-lay front lever 10 s (2 sets, path C)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "half_lay_front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 10,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S31",
+              "R_OG"
+            ],
+            "rationale": "No source value."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [],
+        "any_of": [
+          [
+            "fl_straddle_10s_x2"
+          ],
+          [
+            "fl_single_leg_10s_x2"
+          ],
+          [
+            "fl_half_lay_10s_x2"
+          ]
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "straddle_front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              5,
+              10
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "single_leg_front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              5,
+              10
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "half_lay_front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              5,
+              10
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "front_lever_row",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              4,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S31",
+        "R_OG"
+      ],
+      "reconciliation_note": "OG lists straddle before half-lay/one-leg; S17 calls it a branch; S31 lists both. Modelled as alternative paths (any_of)."
+    },
+    {
+      "stage_key": "full_front_lever",
+      "order": 5,
+      "name": "Full front lever",
+      "description": "Body horizontal and straight with straight arms.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "intermediate_front_lever",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "fl_full_3s",
+          "label": "Full front lever 3 s (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 3,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 3,
+                "note": "L1 first-valid, vendor; a gymnastics hold counts from 2 s"
+              },
+              {
+                "source_id": "S01",
+                "value": 2,
+                "note": "generic hold rule; the front-lever listing itself was not verified (G04)"
+              }
+            ],
+            "rationale": "First demonstration, deliberately below proficiency."
+          }
+        },
+        {
+          "checkpoint_key": "fl_full_6s_x2",
+          "label": "Full front lever 6 s (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 6,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 6,
+                "note": "L2 repeatable, single set"
+              }
+            ],
+            "rationale": "Value from one vendor; two sets is proposed repeatability policy."
+          }
+        },
+        {
+          "checkpoint_key": "fl_full_8s_x3_session",
+          "label": "Full front lever 8 s x 3 sets in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "front_lever",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 8,
+          "unit": "s",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 10,
+                "note": "L3 move-on - NOT used as mastery"
+              }
+            ],
+            "rationale": "No source defines mastery (FL03). Proposed: a hold between the vendor's repeatable and move-on values, as a full 3-set prescription in one session on 3 dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "fl_full_form_confirmed",
+          "label": "Front lever line self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My front lever has a horizontal, straight body line with straight arms and no piking at the hips.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "rationale": "Body line (horizontal, straight hips) and straight arms are not visible in seconds."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "fl_full_3s",
+          "fl_full_6s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "front_lever",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              3,
+              8
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "front_lever_row",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              4,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S01",
+        "S17",
+        "S31",
+        "R_OG"
+      ],
+      "reconciliation_note": "Front lever pull-ups and the inverted/circle lever elements are next skills, not stages."
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "full_front_lever",
+      "checkpoints": [
+        "fl_full_3s"
+      ],
+      "note": "Logged hold only; body line unconfirmed unless fl_full_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "full_front_lever",
+      "checkpoints": [
+        "fl_full_6s_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "full_front_lever",
+    "checkpoints": [
+      "fl_full_8s_x3_session",
+      "fl_full_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 holds of 8 s in ONE session on at least 3 distinct local dates, with the body line self-confirmed. Vendor move-on holds are not mastery standards. All values are proposed (O2).",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "front_lever",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "hold_s": [
+        3,
+        6
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [],
+  "dependencies": [],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "equipment",
+      "needed": "rings",
+      "handling": "Approved additive key (O5). Rings front lever is not distinguished from the bar version in v1.",
+      "status": "not_needed_by_pilot"
+    }
+  ],
+  "limitations": [
+    "No peer-reviewed front-lever threshold exists (FL03); stage holds are vendor-specific or independent proposals, and single-set vs multi-set protocols are not conflated (C03).",
+    "Body line and straight arms are not observable from duration logs: self_report only.",
+    "Pull-ups, rows and front-lever rows are bent-arm work and never satisfy a straight-arm hold checkpoint (IR12).",
+    "Bar vs rings is not distinguished; weighted levers are not trackable in v1 (duration exercises carry no load).",
+    "Which leg is extended in the one-leg lever is not recorded; asymmetry is not assessed.",
+    "Intermediate-stage and advanced-tuck holds have no source value; the FIG front-lever listing was not read (G04).",
+    "All thresholds, windows, set counts, mastery criteria and prescriptions are proposed (O2)."
+  ],
+  "source_ids": [
+    "S01",
+    "S17",
+    "S31",
+    "R_CG",
+    "R_OG",
+    "R_OP"
+  ]
+}

@@ -2,18 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/backend/report_error.dart';
 import '../../../core/backend/reporting_gateway.dart'
     show BackupKind, ReportFormat, reportingConfiguredProvider;
 import '../../../core/db/export_log.dart';
+import '../../../core/db/local_store.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/sync/sync_status.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/data/intelligence_providers.dart';
+import '../../intelligence/engine/common/analytic_result.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../../core/widgets/section_widgets.dart';
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/export_readiness.dart';
 import '../data/export_service.dart';
+import '../data/intelligence_report_snapshot.dart';
 import '../data/report_period.dart';
 import '../data/report_repository.dart'
     show reportQueryProvider, reportRequestProvider;
@@ -124,6 +132,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const _ScopeCard(),
         const SizedBox(height: 12),
         _ReadinessCard(query: request.query, spanLabel: pill == 3 ? request.query.label : _periodLabels[pill]),
+        const IntelligenceObservationsCard(
+          screen: IntelligenceScreen.reports,
+          title: 'Local Intelligence summary',
+        ),
         const SizedBox(height: 12),
         _ExportCard(request: request),
         const SizedBox(height: 12),
@@ -506,10 +518,59 @@ class _ExportCard extends ConsumerStatefulWidget {
 
 class _ExportCardState extends ConsumerState<_ExportCard> {
   ReportFormat _format = ReportFormat.xlsx;
+  bool _includeIntelligence = false;
   bool _busy = false;
   double? _progress;
   String? _error;
   ExportLogEntry? _done;
+
+  Future<Map<String, dynamic>?> _buildSnapshotIfRequested() async {
+    if (!_includeIntelligence) return null;
+    final flags = ref.read(intelligenceFeatureFlagsProvider);
+    final range = widget.request.query.range;
+    if (range == null) {
+      throw const ReportError(
+        ReportErrorKind.invalidRequest,
+        'Choose a bounded report period to include an Intelligence snapshot.',
+      );
+    }
+    final nowUtc = DateTime.now().toUtc();
+    final endUtc = DateTime.utc(range.$2.year, range.$2.month, range.$2.day, 23, 59, 59);
+    final asOfUtc = endUtc.isAfter(nowUtc) ? nowUtc : endUtc;
+    final config = await ref.read(intelligenceConfigProvider.future);
+    final collected = <AnalyticResult>[];
+    if (flags.anyEnabledForModel('m2')) {
+      collected.addAll(await ref.read(intelligenceM2ResultsProvider(asOfUtc).future));
+    }
+    if (flags.anyEnabledForModel('m3')) {
+      collected.addAll(await ref.read(intelligenceM3ResultsProvider(asOfUtc).future));
+    }
+    if (flags.anyEnabledForModel('m4')) {
+      collected.addAll(await ref.read(intelligenceM4ResultsProvider(asOfUtc).future));
+    }
+    final sync = ref.read(syncStatusProvider);
+    final lastFull = await ref.read(localStoreProvider).lastFullSyncAt();
+    final snapshot = buildIntelligenceReportSnapshot(
+      results: collected,
+      flags: flags,
+      registry: config.registry,
+      restrictions: config.restrictions,
+      periodStart: range.$1,
+      periodEnd: range.$2,
+      asOfUtc: asOfUtc,
+      calculatedAtUtc: nowUtc,
+      pendingChanges: sync.pendingCount,
+      lastFullSyncUtc: lastFull,
+      syncIncomplete: sync.pendingCount > 0 || sync.issueCount > 0,
+    );
+    if (snapshot == null) {
+      throw const ReportError(
+        ReportErrorKind.invalidRequest,
+        'No permitted Intelligence outputs are currently eligible for export.',
+      );
+    }
+    return snapshot;
+  }
 
   Future<void> _export(Set<ExportSection> sections) async {
     setState(() {
@@ -519,12 +580,14 @@ class _ExportCardState extends ConsumerState<_ExportCard> {
       _done = null;
     });
     try {
+      final snapshot = await _buildSnapshotIfRequested();
       final entry = await ref
           .read(exportServiceProvider)
           .exportReport(
             widget.request,
             _format,
             sections: {for (final s in sections) s.wire},
+            intelligenceSnapshot: snapshot,
             onProgress: (got, total) {
               if (mounted && total != null && total > 0) {
                 setState(() => _progress = got / total);
@@ -596,6 +659,27 @@ class _ExportCardState extends ConsumerState<_ExportCard> {
               const SizedBox(width: 10),
               option(ReportFormat.pdf, 'PDF Document', 'Formatted summary report', const Key('format-pdf')),
             ],
+          ),
+          Builder(
+            builder: (context) {
+              final flags = ref.watch(intelligenceFeatureFlagsProvider);
+              final anyOn =
+                  flags.anyEnabledForModel('m1') ||
+                  flags.anyEnabledForModel('m2') ||
+                  flags.anyEnabledForModel('m3') ||
+                  flags.anyEnabledForModel('m4');
+              if (!anyOn) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: ToggleRow(
+                  key: const Key('include-intelligence-snapshot'),
+                  title: 'Include Intelligence snapshot',
+                  subtitle: 'Client-calculated outputs (requires POST support)',
+                  value: _includeIntelligence,
+                  onChanged: (v) => setState(() => _includeIntelligence = v),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 14),
           if (_busy) ...[

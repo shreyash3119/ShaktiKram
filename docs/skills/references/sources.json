@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "note": "Source registry for the C1 pilot. S-ids are the research manifest's ids (research/Independent_Research/source_and_licensing_manifest.csv). R-ids are local reference materials.",
+  "sources": [
+    {
+      "source_id": "S01",
+      "title": "FIG Men's Artistic Gymnastics Code of Points 2025-2028",
+      "url": "https://www.gymnastics.sport/publicdir/rules/files/en_1.1%20-%20MAG%20Code%20of%20Points%202025-2028.pdf",
+      "licence_or_reuse_as_stated": "Not verified (FIG publication; assume all rights reserved)",
+      "use_decision": "CITE (paraphrase only)",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S09",
+      "title": "Altered knee and ankle kinematics during squatting with limited weight-bearing-lunge ankle dorsiflexion ROM (PMID 25144599)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25144599/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S10",
+      "title": "Passive vs dynamic ankle dorsiflexion and kinematics in the single-leg squat (Univ. of Otago)",
+      "url": "https://ourarchive.otago.ac.nz/esploro/outputs/journalArticle/Relationship-between-passive-ankle-dorsiflexion-range/9926495312001891",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S17",
+      "title": "Calisthenics Progressions (EASYTECH): progression checker, llms.txt guide index, skill guides",
+      "url": "https://calisthenicsprogressions.com/tools/progression-checker",
+      "licence_or_reuse_as_stated": "(c) 2026 EASYTECH SASU; no reuse licence found; Terms page not retrievable",
+      "use_decision": "REFERENCE ONLY - do not scrape or ingest",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S18",
+      "title": "Epidemiology and risk factors of wrist pain/injury in adolescent artistic gymnasts: SR/MA (doi 10.1177/23259671251395329)",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12804664/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S19",
+      "title": "Wrist pain in gymnasts: review of overuse wrist pathology, Curr Sports Med Rep 2017 (PMID 28902754)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28902754/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S23",
+      "title": "Martjn/calisthenics_exercises (Hugging Face)",
+      "url": "https://huggingface.co/datasets/Martjn/calisthenics_exercises",
+      "licence_or_reuse_as_stated": "Apache-2.0 declared for the dataset; linked media carry separate licences (CC-BY-SA, CC-BY-SA-3.0, public domain); text provenance = '100+ web searches' with no per-row attribution",
+      "use_decision": "REFERENCE ONLY; do NOT download for assessment thresholds",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S25",
+      "title": "GearUpToFit pistol squat guide",
+      "url": "https://gearuptofit.com/fitness/pistol-squats-exercise/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "EXCLUDE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "R_OG",
+      "title": "Overcoming Gravity 2nd Edition Exercise Charts (workbook, owner-supplied)",
+      "url": "local: Overcoming_Gravity_REFERENCE_ONLY",
+      "licence_or_reuse_as_stated": "author-provided reference; not licensed for redistribution",
+      "use_decision": "REFERENCE ONLY",
+      "used_how": "Difficulty ORDER of L-sit family (columns M) and squat family (AY) compared; no values copied."
+    },
+    {
+      "source_id": "R_CG",
+      "title": "Calistgress L-sit progression chart (owner-supplied image)",
+      "url": "https://calistgress.lp-data.cloud/charts",
+      "licence_or_reuse_as_stated": "chart reuse wording requires a link back; no permission to copy full data into runtime",
+      "use_decision": "REFERENCE ONLY",
+      "used_how": "Single-set marker values (tuck 20 s; L-sit 10/20/30 s) quoted in provenance as source_values for comparison; not ingested as a dataset."
+    },
+    {
+      "source_id": "R_OP",
+      "title": "OpenProgression (MIT)",
+      "url": "https://github.com/OpenProgression/openprogression",
+      "licence_or_reuse_as_stated": "MIT; notice preserved in references/LICENSES/OpenProgression_MIT_LICENSE",
+      "use_decision": "MIT DATA - cite; values may be used with notice",
+      "used_how": "Air-squat 20-rep foundation target and pistol benchmark bands (context only, not readiness)."
+    },
+    {
+      "source_id": "R_KAL",
+      "title": "Kalimory catalogue (GPL-3.0-only)",
+      "url": "https://github.com/WildeBeast2521/kalimory",
+      "licence_or_reuse_as_stated": "GPL-3.0-only (catalogue descriptions, standards, chains, difficulty)",
+      "use_decision": "COMPARISON ONLY - nothing copied",
+      "used_how": "Ladder ORDER (structure) consulted to reconcile stage ordering. No names, descriptions, cues or standards copied; no numeric Kalimory value is used in any threshold."
+    },
+    {
+      "source_id": "S02",
+      "title": "Rosaci et al. 2025, EMG analysis of the support scale (planche) and preconditioning exercises, J Strength Cond Res 39(6):680-686 (PMC12097699; doi 10.1519/JSC.0000000000005074)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12097699/",
+      "licence_or_reuse_as_stated": "CC BY 4.0 (stated on article)",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S03",
+      "title": "Bidirectional causal control in the dynamics of handstand balance (PMC7801474)",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7801474/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S04",
+      "title": "Stabilometric profile of handstand technique in male gymnasts",
+      "url": "https://www.researchgate.net/publication/333803053_Stabilometric_profile_of_handstand_technique_in_male_gymnasts",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE WITH CAUTION",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S05",
+      "title": "Biomechanical analyses of the handstand: a systematic review",
+      "url": "https://www.researchgate.net/publication/398748178_Biomechanical_analyses_of_the_handstand_a_systematic_review",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S06",
+      "title": "The level of body balance in a handstand and the effectiveness of sports training in gymnastics",
+      "url": "https://www.researchgate.net/publication/293488497_The_level_of_body_balance_in_a_handstand_and_the_effectiveness_of_sports_training_in_gymnastics",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE WITH CAUTION",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S08",
+      "title": "Upper limb muscle activity during progressive handstand training positions, Isokinetics Exerc Sci 30(2):127-133 (doi 10.3233/IES-210169)",
+      "url": "https://content.iospress.com/articles/isokinetics-and-exercise-science/ies210169",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S11",
+      "title": "Effects of unstable training on muscle activation: systematic review and meta-analysis (PeerJ, doi 10.7717/peerj.19751)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12296569/",
+      "licence_or_reuse_as_stated": "PeerJ open access (CC BY typical; not individually verified)",
+      "use_decision": "CITE (limited relevance)",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S12",
+      "title": "Muscle-up study: how many pull-ups do you need? (calination.eu, 2026)",
+      "url": "https://calination.eu/studies/muscle-up-study-2026/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE AS SECONDARY",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S13",
+      "title": "Beyond Movement: Muscle-Up prerequisites",
+      "url": "https://beyondmovement.com.au/skills/muscle-up",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE AS BENCHMARK",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S14",
+      "title": "BullBarFit: Pull-ups vs muscle-ups",
+      "url": "https://bullbarfit.com/blogs/q-as/what-are-the-key-differences-between-pull-ups-and-muscle-ups",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE AS BENCHMARK",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S15",
+      "title": "BoxRox: How strong do I need to be for muscle-ups",
+      "url": "https://www.boxrox.com/how-strong-do-i-need-to-be-for-muscle-ups/",
+      "licence_or_reuse_as_stated": "Not verified",
+      "use_decision": "CITE AS BENCHMARK",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    },
+    {
+      "source_id": "S31",
+      "title": "Wikipedia: Front lever",
+      "url": "https://en.wikipedia.org/wiki/Front_lever",
+      "licence_or_reuse_as_stated": "CC BY-SA",
+      "use_decision": "REFERENCE ONLY",
+      "used_how": "cited as provenance/rationale only; no text or dataset copied"
+    }
+  ]
+}

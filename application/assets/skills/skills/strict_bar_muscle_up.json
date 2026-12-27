@@ -1,0 +1,1161 @@
+{
+  "schema_version": 1,
+  "skill_key": "strict_bar_muscle_up",
+  "name": "Strict bar muscle-up",
+  "aliases": [
+    "bar muscle-up (strict)",
+    "muscle-up (bar)"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "From a dead hang, pull above a straight bar and transition to straight-arm support without kip or jump. Built from hanging, pull-up, chest-height pulling, straight-bar dip and transition stages.",
+  "target_definition": {
+    "text": "Pull from a dead hang to a bar-over-chest position and transition to straight-arm support above the bar without kipping, swinging or jumping (strict by convention; no official standard found).",
+    "not_interchangeable": [
+      "kipping bar muscle-up",
+      "jumping bar muscle-up",
+      "band-assisted muscle-up",
+      "ring muscle-up",
+      "weighted or slow muscle-up"
+    ],
+    "out_of_scope": [
+      "kipping muscle-up",
+      "ring muscle-up",
+      "weighted muscle-up"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "hang_foundation",
+      "order": 1,
+      "name": "Hanging and grip foundation",
+      "description": "Straight-arm hanging from a bar, with scapular control as an optional marker.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_dead_hang_30s",
+          "label": "Dead hang 30 s",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "dead_hang",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 30,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "R_CG",
+              "R_OP",
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "R_CG",
+                "value": 30,
+                "note": "first rung, single set"
+              },
+              {
+                "source_id": "R_OP",
+                "value": 30,
+                "note": "foundation step dead_hang_30s (MIT)"
+              },
+              {
+                "source_id": "S17",
+                "value": "order only",
+                "note": "hang is the first stage; no number retrieved"
+              }
+            ],
+            "rationale": "Two references agree on 30 s; treated as a foundation marker, not a standard."
+          }
+        },
+        {
+          "checkpoint_key": "mu_scapular_pull_up_10",
+          "label": "Scapular pull-up 10 reps",
+          "scope": "optional",
+          "role": "foundation_support",
+          "exercise_key": "scapular_pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 10,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "R_OP"
+            ],
+            "source_values": [
+              {
+                "source_id": "R_OP",
+                "value": 10,
+                "note": "foundation target (MIT)"
+              }
+            ],
+            "rationale": "Optional foundation marker; never gates and never implies pulling strength."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "mu_dead_hang_30s"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "dead_hang",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              40
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "scapular_pull_up",
+          "role": "foundation",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              6,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "active_hang",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              20
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "R_CG",
+        "R_OP",
+        "S17"
+      ]
+    },
+    {
+      "stage_key": "negative_pull_up",
+      "order": 2,
+      "name": "Negative pull-up strength",
+      "description": "Slow lowering from the top of a pull-up.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "hang_foundation",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_negative_pull_up_5",
+          "label": "Negative pull-up 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "negative_pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "R_OP",
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "R_OP",
+                "value": 5,
+                "note": "eccentric_pull_up target (MIT)"
+              },
+              {
+                "source_id": "S17",
+                "value": "order only",
+                "note": "negative pull-up stage (3 s lowering convention)"
+              }
+            ],
+            "rationale": "The 3 s lowering convention cannot be verified from reps."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "mu_negative_pull_up_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "negative_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "band_assisted_pull_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "R_OP",
+        "S17",
+        "R_CG"
+      ],
+      "reconciliation_note": "S17 inserts a chin-up top hold stage here; it is not modelled separately (one source)."
+    },
+    {
+      "stage_key": "strict_pull_up",
+      "order": 3,
+      "name": "Strict pull-up strength",
+      "description": "Full-range pull-ups from a dead hang, chin over the bar, no kip.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "negative_pull_up",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_pull_up_8_x2",
+          "label": "Strict pull-up 8 reps (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 8,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S14",
+              "S13",
+              "S15",
+              "S17",
+              "R_CG",
+              "S12"
+            ],
+            "source_values": [
+              {
+                "source_id": "S14",
+                "value": "8-10",
+                "note": "readiness for muscle-up attempts"
+              },
+              {
+                "source_id": "S13",
+                "value": "10-12",
+                "note": "same site: 12 C2B elsewhere"
+              },
+              {
+                "source_id": "S15",
+                "value": "10-15 (kipping) / 15-20 (strict profile)",
+                "note": "no data behind the figures"
+              },
+              {
+                "source_id": "S17",
+                "value": "5 / 10",
+                "note": "L2 / L3, vendor single set"
+              },
+              {
+                "source_id": "R_CG",
+                "value": "8 / 12",
+                "note": "rungs 4 / 5"
+              },
+              {
+                "source_id": "S12",
+                "value": "none",
+                "note": "no study establishes a pull-up count"
+              }
+            ],
+            "rationale": "Sources disagree and none is a validated standard (research conflict register); no value is averaged. The value below is a proposal at the cited edge of the range, with repeatability expressed as sets_required. Lower edge (8) with two sets for repeatability; the pull-up count needed for a muscle-up is NOT established (MU07)."
+          }
+        },
+        {
+          "checkpoint_key": "mu_weighted_pull_up_rel_30",
+          "label": "Added load 30% of bodyweight (optional marker)",
+          "scope": "optional",
+          "role": "foundation_support",
+          "exercise_key": "weighted_pull_up",
+          "metric": "relative_added_load",
+          "op": ">=",
+          "value": 0.3,
+          "unit": "ratio",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S15"
+            ],
+            "source_values": [
+              {
+                "source_id": "S15",
+                "value": "0.20-0.30 (kipping MU) / 0.30-0.40 (strict profile)",
+                "note": "media-site figures, quality D"
+              }
+            ],
+            "rationale": "Optional information only, never converted to pull-up reps (IR04) and never gates; needs a dated bodyweight series."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "mu_pull_up_8_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "weighted_pull_up",
+          "role": "support",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "negative_pull_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S13",
+        "S14",
+        "S15",
+        "S17",
+        "R_CG",
+        "S12"
+      ],
+      "reconciliation_note": "C01: reported pull-up prerequisites range from 8 to 20 and no peer-reviewed study establishes one. Strong pull-ups support advanced PLACEMENT but verify nothing about dips, explosive height or the transition (IR02)."
+    },
+    {
+      "stage_key": "explosive_and_dip",
+      "order": 4,
+      "name": "Explosive pulling and straight-bar dip strength",
+      "description": "Chest-height pulling and dip strength on a straight bar, two parallel prerequisites.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "strict_pull_up",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_c2b_5_x2",
+          "label": "Chest-to-bar pull-up 5 reps (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "chest_to_bar_pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S15",
+              "S13",
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S15",
+                "value": 5,
+                "note": "for a first kipping muscle-up"
+              },
+              {
+                "source_id": "S13",
+                "value": "12+",
+                "note": "same site elsewhere (internal inconsistency)"
+              },
+              {
+                "source_id": "S17",
+                "value": "order only",
+                "note": "explosive/chest-to-bar stage"
+              }
+            ],
+            "rationale": "Sources disagree and none is a validated standard (research conflict register); no value is averaged. The value below is a proposal at the cited edge of the range, with repeatability expressed as sets_required."
+          }
+        },
+        {
+          "checkpoint_key": "mu_straight_bar_dip_10_x2",
+          "label": "Straight-bar dip 10 reps (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "straight_bar_dip",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 10,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S13",
+              "R_CG",
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S13",
+                "value": "10-15 / 15+",
+                "note": "conflict C02"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 12,
+                "note": "bar dips top rung (parallel bars)"
+              },
+              {
+                "source_id": "S17",
+                "value": "none",
+                "note": "dips listed without a figure"
+              }
+            ],
+            "rationale": "Sources disagree and none is a validated standard (research conflict register); no value is averaged. The value below is a proposal at the cited edge of the range, with repeatability expressed as sets_required. Straight-bar dips are DIRECT for this marker; parallel-bar dips are indirect (IR03)."
+          }
+        },
+        {
+          "checkpoint_key": "mu_parallel_dip_10_x2",
+          "label": "Parallel-bar dip 10 reps (2 sets, indirect marker)",
+          "scope": "optional",
+          "role": "foundation_support",
+          "exercise_key": "parallel_bar_dip",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 10,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S13",
+              "R_CG"
+            ],
+            "source_values": [
+              {
+                "source_id": "S13",
+                "value": "10-15"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 12
+              }
+            ],
+            "rationale": "Indirect, informational: a different bar demand. It never satisfies the straight-bar dip checkpoint."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "mu_c2b_5_x2",
+          "mu_straight_bar_dip_10_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "chest_to_bar_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "straight_bar_dip",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "parallel_bar_dip",
+          "role": "support",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              6,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "explosive_pull_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "support_hold",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S13",
+        "S15",
+        "S17",
+        "R_CG",
+        "R_OG"
+      ],
+      "reconciliation_note": "Dip strength is a parallel branch in S17; both markers are required together here."
+    },
+    {
+      "stage_key": "transition_assisted",
+      "order": 5,
+      "name": "Transition practice with assistance",
+      "description": "Muscle-ups with leg, band or eccentric help, to learn the transition. No source gives a threshold.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "explosive_and_dip",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "mu_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_negative_mu_3_x2",
+          "label": "Negative bar muscle-up 3 reps (2 sets, path A)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "negative_bar_muscle_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "R_OG"
+            ],
+            "rationale": "No source value exists (S17 lists transition drills as 'not researched'; the muscle-up checkpoint gap MU07/G01 applies). Proposed; needs owner review."
+          }
+        },
+        {
+          "checkpoint_key": "mu_jumping_mu_3_x2",
+          "label": "Jumping bar muscle-up 3 reps (2 sets, path B)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "jumping_bar_muscle_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "No source value exists. Jumping reps are NOT strict evidence and never satisfy stage 6."
+          }
+        },
+        {
+          "checkpoint_key": "mu_shoulder_readiness_confirmed",
+          "label": "Shoulder and elbow readiness self-confirmed",
+          "scope": "readiness",
+          "role": "mobility_readiness",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My shoulders and elbows feel ready for transition practice and nothing hurts when I pull above the bar.",
+            "valid_days": null
+          },
+          "safety_note": "Stop if a movement causes pain. This is not medical clearance.",
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S11"
+            ],
+            "rationale": "Only an EMG study of an unstable muscle-up exists (S11); no readiness standard. Advisory flag the owner confirms; strength never clears it."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [],
+        "any_of": [
+          [
+            "mu_negative_mu_3_x2"
+          ],
+          [
+            "mu_jumping_mu_3_x2"
+          ]
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "negative_bar_muscle_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              2,
+              4
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "jumping_bar_muscle_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              2,
+              4
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "band_assisted_bar_muscle_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              2,
+              4
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "R_OG",
+        "S11"
+      ],
+      "reconciliation_note": "OG and S23 list kipping muscle-ups before strict (C09); that ordering is not adopted. Kipping and ring muscle-ups are different skills."
+    },
+    {
+      "stage_key": "strict_muscle_up",
+      "order": 6,
+      "name": "Strict bar muscle-up",
+      "description": "Pull from a dead hang to straight-arm support above the bar without kip, swing or jump.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "transition_assisted",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "mu_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "mu_strict_1",
+          "label": "Strict bar muscle-up 1 rep (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "strict_bar_muscle_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 1,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 1,
+                "note": "L1 first-valid, vendor"
+              },
+              {
+                "source_id": "S01",
+                "value": "none",
+                "note": "no official bar muscle-up standard retrieved (MU08/G03)"
+              }
+            ],
+            "rationale": "Definitional first demonstration. Strictness is by convention and cannot be verified from reps."
+          }
+        },
+        {
+          "checkpoint_key": "mu_strict_3_x2",
+          "label": "Strict bar muscle-up 3 reps (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "strict_bar_muscle_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 3,
+                "note": "L2 repeatable, single set"
+              }
+            ],
+            "rationale": "Value from one vendor; two sets is proposed repeatability policy."
+          }
+        },
+        {
+          "checkpoint_key": "mu_strict_3x3_session",
+          "label": "Strict bar muscle-up 3 sets of 3 in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "strict_bar_muscle_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "L3 move-on - NOT used as mastery"
+              }
+            ],
+            "rationale": "No source defines mastery (MU06, G01). Proposed: the vendor's repeatable rep count done as a full 3-set prescription in one session, repeated on 3 distinct dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "mu_strict_form_confirmed",
+          "label": "Strict form self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My muscle-ups are strict: no kip, no leg swing and no jump, finishing in straight-arm support above the bar.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "Reps cannot show kip, leg swing, jumping or the transition. Strict = no kip or swing by convention."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "mu_strict_1",
+          "mu_strict_3_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "strict_bar_muscle_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              1,
+              3
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "negative_bar_muscle_up",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              2,
+              4
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "chest_to_bar_pull_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S01"
+      ],
+      "reconciliation_note": "Kipping, jumping, banded and ring muscle-ups are separate exercises and never count here."
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "strict_muscle_up",
+      "checkpoints": [
+        "mu_strict_1"
+      ],
+      "note": "Logged only; strictness unconfirmed unless mu_strict_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "strict_muscle_up",
+      "checkpoints": [
+        "mu_strict_3_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "strict_muscle_up",
+    "checkpoints": [
+      "mu_strict_3x3_session",
+      "mu_strict_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 sets of 3 strict reps in ONE session on at least 3 distinct local dates, with strictness self-confirmed. Historical pulling strength never verifies it (IR02). All values are proposed (O2); the vendor's 5-rep move-on is not a mastery standard.",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "strict_bar_muscle_up",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "reps": [
+        1,
+        3
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [
+    {
+      "checkpoint_key": "mu_shoulder_readiness_confirmed",
+      "advisory_text": "Shoulder and elbow readiness for muscle-up transition work is not confirmed. This is advisory, not clearance either way: stop if a movement hurts, and consider professional advice for persistent shoulder or elbow pain.",
+      "mandatory": false,
+      "evidence_basis": "S11 (EMG of an unstable muscle-up) only; no readiness standard exists."
+    }
+  ],
+  "dependencies": [],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "equipment",
+      "needed": "rings",
+      "handling": "Approved additive key (O5). Used only by the vocabulary-only ring_muscle_up row; ring muscle-ups are out of scope.",
+      "status": "approved_addition_pending_migration"
+    }
+  ],
+  "limitations": [
+    "No peer-reviewed prerequisite or definition of a strict bar muscle-up exists (G01, G03, MU07, MU08); every number is a community benchmark or independent proposal.",
+    "Strictness (no kip, no leg swing, no jump) and the transition cannot be verified from reps: self_report only.",
+    "Pull-up, dip and chest-to-bar counts are readiness markers, not predictors; strong pulling never verifies later stages and never mastery (IR02, IR04).",
+    "Band-assisted pull-ups and muscle-ups have no assistance target in any source, so they are supporting exercises only.",
+    "Transition-stage thresholds have no source value (independent proposals).",
+    "Kipping, jumping, band-assisted and ring muscle-ups are separate exercises and are never inferred from or into strict reps.",
+    "All thresholds, windows, set counts, mastery criteria and prescriptions are proposed (O2).",
+    "Scapular depressors and serratus anterior have no muscle key; nearest keys are not exact equivalents."
+  ],
+  "source_ids": [
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S17",
+    "S01",
+    "R_CG",
+    "R_OG",
+    "R_OP"
+  ]
+}

@@ -74,6 +74,7 @@ class ExportService {
     ReportRequest request,
     ReportFormat format, {
     Set<String>? sections,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
   }) async {
     final problem = request.query.validate();
@@ -88,6 +89,7 @@ class ExportService {
       },
       format: format,
       directory: await _directory(),
+      intelligenceSnapshot: intelligenceSnapshot,
       onProgress: onProgress,
     );
     return _store.addExportLog(
@@ -104,6 +106,7 @@ class ExportService {
           'period': request.query.kind.wire,
           'compare': request.compare,
           if (sections != null) 'sections': (sections.toList()..sort()),
+          if (intelligenceSnapshot != null) 'intelligence_snapshot': true,
         },
       ),
     );

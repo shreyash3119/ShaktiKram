@@ -9,6 +9,12 @@ import 'support/fakes.dart';
 import 'support/store_contract.dart';
 
 Future<void> _open(WidgetTester tester, Harness h) async {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
   await tester.pumpWidget(ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()));
   await tester.pumpAndSettle();
 }
@@ -72,7 +78,8 @@ void main() {
     expect(find.text('Preset values'), findsOneWidget);
     expect(find.text('Sleep not recorded'), findsOneWidget);
     await _tapVisible(tester, find.text('Check in ›'));
-    expect(find.byKey(const Key('checkin-adjust')), findsWidgets);
+    // Check in opens Lifestyle > Recovery with the check-in card already expanded (Adjust button hidden).
+    expect(find.byKey(const Key('checkin-save')), findsOneWidget);
   });
 
   testWidgets('Log weight saves one reading and Home shows it, read-only, with its time', (tester) async {
@@ -88,13 +95,17 @@ void main() {
     final rows = await h.local.list('body_measurements');
     expect(rows.single['measurement_type'], 'weight');
     expect(rows.single['value'], 73.0);
-    expect(tester.widget<Text>(find.byKey(const Key('home-weight-value'))).data, '73 kg');
+    final weight = find.byKey(const Key('home-weight-value'));
+    await tester.scrollUntilVisible(weight, 300, scrollable: find.byType(Scrollable).first);
+    expect(tester.widget<Text>(weight).data, '73 kg');
   });
 
   testWidgets('the Lifestyle today card counts water and opens the add-water dialog', (tester) async {
     final h = Harness.ready();
     await _open(tester, h);
-    await _tapVisible(tester, find.byKey(const Key('home-tile-water')));
+    final waterTile = find.byKey(const Key('home-tile-water'));
+    await tester.scrollUntilVisible(waterTile, 300, scrollable: find.byType(Scrollable).first);
+    await _tapVisible(tester, waterTile);
     await tester.tap(find.byKey(const Key('water-500')));
     await tester.pumpAndSettle();
     expect(find.text('500 ml'), findsWidgets);

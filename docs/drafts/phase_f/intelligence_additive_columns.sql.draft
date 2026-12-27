@@ -1,0 +1,32 @@
+-- DRAFT ONLY. NOT A MIGRATION. Do not place in backend/supabase/migrations/ until:
+--   1. the owner confirms an off-machine backup,
+--   2. IT-09 is authorised,
+--   3. the live migrations/ directory has been listed and a free timestamp chosen
+--      (must sort after 20261215000100_exercise_types.sql and any pending Skills migration).
+-- Additive, forward-only, no backfill, nothing dropped. See docs/INTELLIGENCE_MODULE.md section 6.
+
+alter table exercises
+  add column type_confirmed_at timestamptz;
+comment on column exercises.type_confirmed_at is
+  'When the owner explicitly confirmed exercise_type. Null = unconfirmed (every existing row).';
+
+alter table daily_checkins
+  add column occurred_at timestamptz,
+  add column tz_offset_minutes smallint;
+alter table daily_checkins
+  add constraint ck_daily_checkins_occurred_pair
+    check ((occurred_at is null) = (tz_offset_minutes is null)),
+  add constraint ck_daily_checkins_tz_offset
+    check (tz_offset_minutes is null or (tz_offset_minutes between -840 and 840));
+comment on column daily_checkins.occurred_at is
+  'Instant the check-in describes, new rows only. Never backfilled. created_at is first-sync time, not this.';
+comment on column daily_checkins.tz_offset_minutes is
+  'Minutes east of UTC at occurred_at. Set together with occurred_at.';
+
+-- Test outline (backend/tests): columns nullable; pair check accepts null/null and set/set, rejects half-set;
+-- existing rows unchanged; api_apply_operations accepts the new keys; backup/restore round trip keeps them.
+
+-- Rollback: leave the columns unused. Dropping is a separate owner-approved step, only if no non-null data:
+--   alter table daily_checkins drop constraint ck_daily_checkins_occurred_pair, drop constraint ck_daily_checkins_tz_offset,
+--     drop column occurred_at, drop column tz_offset_minutes;
+--   alter table exercises drop column type_confirmed_at;

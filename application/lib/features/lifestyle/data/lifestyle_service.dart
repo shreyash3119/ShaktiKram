@@ -1,5 +1,6 @@
 import '../../../core/auth/uuid.dart';
 import '../../../core/sync/change_writer.dart';
+import '../../../core/sync/server_capabilities.dart';
 import '../../../core/time/local_stamp.dart';
 import 'lifestyle_models.dart';
 import 'lifestyle_repository.dart';
@@ -25,11 +26,13 @@ class LifestyleService {
     required this.writer,
     required this.repository,
     DateTime Function()? clock,
+    this.capabilities = ServerCapabilities.legacy,
   }) : _clock = clock ?? DateTime.now;
 
   final ChangeWriter writer;
   final LifestyleRepository repository;
   final DateTime Function() _clock;
+  final ServerCapabilities capabilities;
 
   String get today => localStampOf(_clock()).localDate;
 
@@ -73,6 +76,8 @@ class LifestyleService {
     int? stress,
     bool painFlag = false,
     String? notes,
+    DateTime? occurredAt,
+    int? tzOffsetMinutes,
   }) async {
     for (final e
         in {
@@ -85,9 +90,24 @@ class LifestyleService {
         }.entries) {
       _rating(e.key, e.value);
     }
+    if ((occurredAt == null) != (tzOffsetMinutes == null)) {
+      // Allow callers to pass occurredAt alone and derive offset from that instant.
+      if (occurredAt != null && tzOffsetMinutes == null) {
+        tzOffsetMinutes = occurredAt.toLocal().timeZoneOffset.inMinutes;
+      } else {
+        throw ArgumentError(
+          'occurredAt and tzOffsetMinutes must both be set or both be null.',
+        );
+      }
+    }
+    if (tzOffsetMinutes != null &&
+        (tzOffsetMinutes < -840 || tzOffsetMinutes > 840)) {
+      throw ArgumentError('tzOffsetMinutes must be between -840 and 840.');
+    }
     final date = localDate ?? today;
     final existing = await repository.checkinFor(date);
-    final body = {
+    final rawPayload = <String, dynamic>{
+      'local_date': date,
       'energy': energy,
       'sleep_quality': sleepQuality,
       'soreness': soreness,
@@ -96,13 +116,16 @@ class LifestyleService {
       'stress': stress,
       'pain_flag': painFlag,
       'notes': (notes == null || notes.trim().isEmpty) ? null : notes.trim(),
+      if (occurredAt != null && tzOffsetMinutes != null) ...{
+        'occurred_at': occurredAt.toUtc().toIso8601String(),
+        'tz_offset_minutes': tzOffsetMinutes,
+      },
     };
+    // Persist valid occurred_at/tz_offset_minutes locally; SyncEngine gates
+    // outbound wire payloads via ServerCapabilities.legacy until migration.
     return _confirmed(
       'daily_checkins',
-      writer.upsert('daily_checkins', {
-        'local_date': date,
-        ...body,
-      }, id: existing?.id),
+      writer.upsert('daily_checkins', rawPayload, id: existing?.id),
     );
   }
 

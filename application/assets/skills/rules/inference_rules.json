@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "kb_version": "0.4.0-pilot",
+  "status": "proposed",
+  "rules": [
+    {
+      "rule_id": "SR01",
+      "name": "qualifying_set_filter",
+      "evidence_class": "data_validity",
+      "statement": "A set counts only if set_type=working, completed=true, and its value fields are valid for the exercise type (duration: duration_s integer 1..86400; reps types: reps integer >= 1). Warm-up, incomplete, null, zero or out-of-range sets are ignored.",
+      "effect": "Ignored sets never become evidence and never count as inability.",
+      "research_refs": [
+        "IR24"
+      ],
+      "reconciliation_note": "Contract section 4: field missing is never 0."
+    },
+    {
+      "rule_id": "SR02",
+      "name": "missing_is_unverified",
+      "evidence_class": "unknown",
+      "statement": "No qualifying logged set for a checkpoint's exercise means status unverified, never met and never not_met.",
+      "effect": "Absence of logs is not evidence of inability.",
+      "research_refs": [
+        "IR24"
+      ],
+      "reconciliation_note": "Matches contract rule 1."
+    },
+    {
+      "rule_id": "SR03",
+      "name": "exact_exercise_key",
+      "evidence_class": "direct",
+      "statement": "Only sets logged under the checkpoint's own exercise_key (or its declared side keys) are direct evidence. A variation is a different exercise key and never substitutes.",
+      "effect": "Easier/harder/other variations give no direct evidence.",
+      "research_refs": [
+        "IR23",
+        "IR17"
+      ],
+      "reconciliation_note": "Contract: variation = separate exercise."
+    },
+    {
+      "rule_id": "SR04",
+      "name": "assisted_not_unassisted",
+      "evidence_class": "deny_no_inference",
+      "statement": "Assisted variations (including supported pistol, foot-supported L-sit) are separate exercises and never satisfy an unassisted checkpoint; no conversion exists.",
+      "effect": "No inference from assistance level.",
+      "research_refs": [
+        "IR23"
+      ],
+      "reconciliation_note": "Assistance is quantified only for exercise_type assisted; the pilot has none."
+    },
+    {
+      "rule_id": "SR05",
+      "name": "higher_stage_implies_lower",
+      "evidence_class": "indirect_estimate",
+      "statement": "Current direct evidence at a higher stage lets the engine place the athlete above lower stages with skippable_by_higher_evidence=true. Skipped stages' checkpoints stay unverified and are flagged implied_by_higher_stage. A checkpoint with inference_eligible=false is never flagged implied.",
+      "effect": "Stage skipping for ESTIMATED placement only; never marks a lower checkpoint met.",
+      "research_refs": [
+        "IR05"
+      ],
+      "reconciliation_note": "Research IR05/IR09/IR11/IR22 merged into one generic rule; outcome = unverified+implied (not 'estimated satisfied')."
+    },
+    {
+      "rule_id": "SR06",
+      "name": "supporting_exercises_no_inference",
+      "evidence_class": "deny_no_inference",
+      "statement": "Supporting exercises (hollow hold, leg raises, compression lifts, step-ups, bilateral squats, barbell squat loads) never satisfy or imply a checkpoint of the skill.",
+      "effect": "They are recommended as support only.",
+      "research_refs": [
+        "IR06",
+        "IR17"
+      ],
+      "reconciliation_note": "IR17 split: bilateral squat evidence stays direct for the squat stage only; denied for pistol stages."
+    },
+    {
+      "rule_id": "SR07",
+      "name": "support_hold_scope",
+      "evidence_class": "direct",
+      "statement": "support_hold seconds are direct evidence for the optional ls_support_hold_30s checkpoint only and imply nothing about compression or L-sit holds.",
+      "effect": "Optional foundation marker; never gates.",
+      "research_refs": [
+        "IR07"
+      ],
+      "reconciliation_note": "IR07 was labelled indirect in research; here it is a direct, separate, optional checkpoint with no cross-inference, which avoids fabricating L-sit evidence."
+    },
+    {
+      "rule_id": "SR08",
+      "name": "strength_not_mobility",
+      "evidence_class": "deny_no_inference",
+      "statement": "Strength or rep records never verify mobility or readiness flags.",
+      "effect": "Readiness checkpoints stay unverified until the owner attests.",
+      "research_refs": [
+        "IR18"
+      ],
+      "reconciliation_note": "Readiness is advisory; no mandatory gate is defined."
+    },
+    {
+      "rule_id": "SR09",
+      "name": "technique_requires_attestation",
+      "evidence_class": "self_reported_unverified",
+      "statement": "Technique-dependent criteria (straight arms, level legs, depth) are self_report checkpoints satisfied only by an attestation. Attestations on logged-only checkpoints, unknown checkpoint keys or future-dated confirmations are ignored.",
+      "effect": "Technique-dependent mastery is never claimed from logs alone.",
+      "research_refs": [
+        "IR25"
+      ],
+      "reconciliation_note": "One-tap optional confirmation; not a separate assessment."
+    },
+    {
+      "rule_id": "SR10",
+      "name": "both_sides_required",
+      "evidence_class": "direct",
+      "statement": "Unilateral checkpoints with side_requirement need every side to qualify (weaker side governs). One side logged and the other missing is unverified; a side logged below target is not_met. In recommendations a split that contains only one side row is NOT both-sides coverage.",
+      "effect": "No inference of the unlogged side; a one-sided split gets an add-missing-side card, not a continue.",
+      "research_refs": [
+        "IR16"
+      ],
+      "reconciliation_note": "Needs side-specific exercise keys (Q1)."
+    },
+    {
+      "rule_id": "SR11",
+      "name": "unsided_upper_bound",
+      "evidence_class": "deny_no_inference",
+      "statement": "Logs under the unsided parent key cannot be attributed to a leg. They can disprove (best unsided < target, no side-key evidence => not_met) but never prove a both-sides checkpoint (=> unverified).",
+      "effect": "Honest asymmetry: shortfall is provable, bilateral success is not.",
+      "research_refs": [
+        "IR16"
+      ],
+      "reconciliation_note": "The weaker leg's best cannot exceed the best of all unsided sets."
+    },
+    {
+      "rule_id": "SR12",
+      "name": "repeatability_sets",
+      "evidence_class": "policy",
+      "statement": "sets_required n means the n-th best qualifying set must satisfy the threshold, per side for side_requirement. With sets_scope=window the sets may be spread over the currency window; with sets_scope=session they must be in one session. Repeatability (min_sessions) counts distinct local_date values, never session ids.",
+      "effect": "One good set is not enough when n>1; two sessions on one day count as one date.",
+      "research_refs": [
+        "IR26"
+      ],
+      "reconciliation_note": "IR26 is application policy with no scientific basis; values proposed and configurable (O2). A1 Q8 redefined min_sessions as distinct dates; O3 approved session-scoped mastery sets."
+    },
+    {
+      "rule_id": "SR13",
+      "name": "currency_window",
+      "evidence_class": "policy",
+      "statement": "Evidence older than as_of - within_days does not count for current status but still counts for history (highest historical stage, first achievement, regression).",
+      "effect": "Stale-only evidence => unverified, not not_met.",
+      "research_refs": [
+        "IR24"
+      ],
+      "reconciliation_note": "Contract rule 3."
+    },
+    {
+      "rule_id": "SR14",
+      "name": "stale_reentry",
+      "evidence_class": "policy",
+      "statement": "If no current engaged evidence exists but historical engagement does (and no override floor), estimated stage = highest historically engaged stage + policy.stale_reentry_stage_offset (floor stage 1), placement_basis stale_reentry, confidence low.",
+      "effect": "Advisory placement after a layoff; never described as verified current ability; historical achievement fields are unaffected.",
+      "research_refs": [],
+      "reconciliation_note": "A1 2.2: current engagement always decides; re-entry only when none exists. Offset and windows await approval (O2)."
+    },
+    {
+      "rule_id": "SR15",
+      "name": "future_dated_ignored",
+      "evidence_class": "data_validity",
+      "statement": "Sets with local_date after as_of, attestations with confirmed_on after as_of, and overrides with on after as_of are ignored. Input order never matters; backdated records are used by their local_date.",
+      "effect": "Deterministic, order-independent.",
+      "research_refs": [],
+      "reconciliation_note": "Supports backdated and edited records."
+    },
+    {
+      "rule_id": "SR16",
+      "name": "state_recomputed_not_stored",
+      "evidence_class": "policy",
+      "statement": "Assessment is a pure function of sets, attestations and overrides. Deleted or edited sets simply change the output; a milestone event already written is an audit record, not truth.",
+      "effect": "No stale 'achieved'.",
+      "research_refs": [],
+      "reconciliation_note": "Contract section 7."
+    },
+    {
+      "rule_id": "SR17",
+      "name": "historical_engagement_is_not_achievement",
+      "evidence_class": "policy",
+      "statement": "Historical ENGAGEMENT (any all-time qualifying set for a stage's placement exercises) and historical ACHIEVEMENT (the stage's completion criteria met by all-time sets, no window) are different fields. Engagement never implies achievement.",
+      "effect": "highest_historical_engaged_stage_key and highest_historical_stage_key are separate; attempts below a threshold leave achievement null.",
+      "research_refs": [],
+      "reconciliation_note": "Owner C1.1 requirement; A1 2.1 table."
+    },
+    {
+      "rule_id": "SR18",
+      "name": "estimate_verified_attested_historical_are_distinct",
+      "evidence_class": "policy",
+      "statement": "Estimated practice stage, current verified achievement (status verified), self-attested achievement (status attested), historical achievement, inferred/skipped stages and mastery (current/historical) are separate outputs and are never merged into one number or badge.",
+      "effect": "highest_verified_stage_key counts only logged-complete stages; highest_attested_stage_key counts stages completed with at least one attestation.",
+      "research_refs": [],
+      "reconciliation_note": "A1 groups verified+attested for UI wording; the schema keeps them apart so the UI can merge them (question Q-A)."
+    },
+    {
+      "rule_id": "SR19",
+      "name": "bodyweight_series_lookup",
+      "evidence_class": "data_validity",
+      "statement": "Relative-strength uses the latest VALID bodyweight_series entry (finite kg > 0) with local_date <= the set's local_date. The undated bodyweight_kg input is treated only as an implicit entry dated as_of. No entry on/before the set date => the set is ignored for relative checkpoints (NO_BODYWEIGHT) and, if none remain, the checkpoint is unverified.",
+      "effect": "Never back-fills an earlier set with today's bodyweight.",
+      "research_refs": [],
+      "reconciliation_note": "Fallback interpretation of A1 Q2 is flagged for confirmation."
+    },
+    {
+      "rule_id": "SR20",
+      "name": "load_values_missing_not_zero",
+      "evidence_class": "data_validity",
+      "statement": "Added load and assistance are read from weight_kg. Added load null/0 = no load (set ignored for load metrics). Assistance null = not recorded (set ignored), never zero assistance; a recorded 0 is valid. Weighted, assisted and unassisted variations stay separate exercise keys.",
+      "effect": "Missing load or assistance never satisfies or fails a load checkpoint.",
+      "research_refs": [
+        "IR23"
+      ],
+      "reconciliation_note": "A1 2.6."
+    },
+    {
+      "rule_id": "SR21",
+      "name": "session_scope_and_date_repeatability",
+      "evidence_class": "policy",
+      "statement": "Mastery checkpoints use sets_scope=session. A mastery-qualifying local_date needs the COMPLETE set prescription of every logged mastery checkpoint inside one session on that date (per side for unilateral). Mastery needs at least min_sessions such distinct dates in the currency window; the weaker side's count governs. Unsided sets never count.",
+      "effect": "Window accumulation, two sessions on one day, and partial sessions do not qualify.",
+      "research_refs": [],
+      "reconciliation_note": "Owner-preferred conservative reading of A1 2.3 (A1 says 'a satisfying set'); flagged for confirmation."
+    },
+    {
+      "rule_id": "SR22",
+      "name": "historical_exceeds_current_is_a_hint",
+      "evidence_class": "policy",
+      "statement": "historical_exceeds_current is true when order(highest historical achieved stage) - order(current top engaged stage, 0 if none) >= policy.historical_exceeds_current_min_stage_gap. It never moves the estimate or any status.",
+      "effect": "UI hint to test the earlier level in a normal workout.",
+      "research_refs": [],
+      "reconciliation_note": "A1 2.2 says 'far higher' without a number; the gap is a proposed policy value."
+    },
+    {
+      "rule_id": "SR23",
+      "name": "unilateral_mastery_per_side",
+      "evidence_class": "direct",
+      "statement": "Unilateral mastery is evaluated for each side alone; first achievement = the later of the two sides' first dates; unsided sets never establish mastery.",
+      "effect": "A one-sided history can never be mastered.",
+      "research_refs": [
+        "IR16"
+      ],
+      "reconciliation_note": "A1 2.3."
+    },
+    {
+      "rule_id": "SR24",
+      "name": "duration_exercises_carry_no_load",
+      "evidence_class": "data_validity",
+      "statement": "Duration exercises carry no load in SKX: weight_kg on a duration set is never read; best_added_kg, relative_added_load, best_assistance_kg and e1rm are not allowed on duration exercises. Weighted holds are not trackable in v1 (model them as hold-time checkpoints on the unweighted variant or as self_report).",
+      "effect": "A stray stored weight can never become added load.",
+      "research_refs": [],
+      "reconciliation_note": "A2 2.2 supersedes the C1.1 assumption."
+    },
+    {
+      "rule_id": "SR25",
+      "name": "e1rm_limits",
+      "evidence_class": "data_validity",
+      "statement": "e1rm uses Epley weight x (1 + reps/30), rounded to 2 decimals, only for completed working sets of weighted exercises with weight > 0 and integer reps 1..12; one rep gives the weight itself; reps above 12 give no estimate (the set is ignored for e1rm, NO_ESTIMATE), never a capped value.",
+      "effect": "No estimate from high-rep sets.",
+      "research_refs": [],
+      "reconciliation_note": "A2 2.1."
+    },
+    {
+      "rule_id": "SR26",
+      "name": "undated_bodyweight_only_without_series",
+      "evidence_class": "data_validity",
+      "statement": "If bodyweight_series is non-empty the undated bodyweight_kg is ignored; if it is empty, bodyweight_kg is an implicit entry dated as_of and is never used for an earlier set.",
+      "effect": "No back-filling of earlier sets.",
+      "research_refs": [],
+      "reconciliation_note": "A2 1.2."
+    },
+    {
+      "rule_id": "SR27",
+      "name": "stage_repeatability_vs_mastery_repeatability",
+      "evidence_class": "policy",
+      "statement": "Stage repeatability (advance_when.min_sessions) counts distinct local dates on which at least one qualifying set meets a checkpoint's target value; sets_required stays in the checkpoint. Mastery repeatability counts dates on which one session holds the complete prescription. Checkpoints met but dates short = stage partially_verified; output reports dates_current and dates_required. A group with no logged checkpoint cannot use stage min_sessions.",
+      "effect": "Two distinct, separately named rules.",
+      "research_refs": [],
+      "reconciliation_note": "A2 2.3."
+    },
+    {
+      "rule_id": "SR28",
+      "name": "dismissal_identity",
+      "evidence_class": "policy",
+      "statement": "A merged card carries dismissal_key = SHA-256(kind|exercise_key|replaces_exercise_key)[:16], independent of reason_code and skill_key. A dismissal hides the card only while it is under dismissal_days old, every contributing skill is in the stored stage_context with the same estimated stage, and the decision belongs to the current activation of each contributing skill. Notes dismiss by (kind, exercise_key, reason_code).",
+      "effect": "A changed reason code does not resurrect a dismissed card; a stage change, new contributing skill, expiry or new activation does.",
+      "research_refs": [],
+      "reconciliation_note": "A2 2.4."
+    },
+    {
+      "rule_id": "SR29",
+      "name": "activation_based_notifications",
+      "evidence_class": "policy",
+      "statement": "Skill events are identified by hash(activation_id|kind|key); an event is notified only if it is new AND the milestone was not already satisfied in the baseline snapshot taken at Start Skill (those are recorded silently). Once per activation; paused/stopped skills are never evaluated; on resume anything already satisfied is written with silent=true; maintenance reminders repeat only after a new qualifying log ends the lapse episode.",
+      "effect": "Notifications begin after activation.",
+      "research_refs": [],
+      "reconciliation_note": "A2 2.5."
+    },
+    {
+      "rule_id": "SR30",
+      "name": "placeholder_key_reserved",
+      "evidence_class": "data_validity",
+      "statement": "'_other' (any key starting with '_') is a reserved split placeholder for unmapped rows. No KB exercise_key may start with '_' and the engine never treats a placeholder as an exercise.",
+      "effect": "Positions survive without inventing keys.",
+      "research_refs": [],
+      "reconciliation_note": "A2 1.5."
+    }
+  ]
+}

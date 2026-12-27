@@ -1,0 +1,638 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "freestanding_handstand",
+  "kb_file": "application/assets/skills/skills/freestanding_handstand.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_handstand_01_add_stage_main_foundation_mobility_and_readiness_note",
+      "input": {
+        "assessment": {
+          "skill_key": "freestanding_handstand",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "freestanding_handstand",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "shoulder_wrist_foundation",
+              "to": "freestanding_handstand",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "shoulder_wrist_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_pike_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_handstand",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_wall_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_wrist_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "freestanding_handstand",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_free_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_20s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "chest_to_wall_handstand_hold",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "w1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "w2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "w3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 17,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [],
+          "split_exercise_keys": [],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "8793bc1086d7c009",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20
+          },
+          {
+            "id": "d52e83d0098e393a",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "elevated_pike_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "93a48a0ef92d8521",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wall_plank",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "39e90c8d36a40f0f",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+            "priority": 35
+          },
+          {
+            "id": "14b083ec6984a9db",
+            "skill_key": "freestanding_handstand",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_handstand_02_reposition_continue_and_technique_note",
+      "input": {
+        "assessment": {
+          "skill_key": "freestanding_handstand",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "freestanding_handstand",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "shoulder_wrist_foundation",
+              "to": "freestanding_handstand",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "shoulder_wrist_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_pike_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_handstand",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_wall_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_wrist_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "freestanding_handstand",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_free_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_20s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "freestanding_handstand_hold",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "x1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "x2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 15,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "x3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 15,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Skill day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "_other",
+                "_other",
+                "_other",
+                "_other",
+                "freestanding_handstand_hold"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "freestanding_handstand_hold"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "d52e83d0098e393a",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "elevated_pike_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "93a48a0ef92d8521",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wall_plank",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "39e90c8d36a40f0f",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+            "priority": 35
+          },
+          {
+            "id": "14b083ec6984a9db",
+            "skill_key": "freestanding_handstand",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "e498e07fce7ba41a",
+            "skill_key": "freestanding_handstand",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "bf8ccf51b85bf9a1",
+            "skill_key": "freestanding_handstand",
+            "kind": "modify",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "REPOSITION_EARLIER_IN_SESSION",
+            "priority": 80,
+            "day_label": "Skill day"
+          },
+          {
+            "id": "06dff3a5c5e99b5b",
+            "skill_key": "freestanding_handstand",
+            "kind": "continue",
+            "exercise_key": "freestanding_handstand_hold",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Skill day",
+            "next_checkpoint_key": "hs_free_20s_x3_session"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_handstand_03_stale_reentry_note_is_advisory",
+      "input": {
+        "assessment": {
+          "skill_key": "freestanding_handstand",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "wall_handstand",
+          "confidence": "low",
+          "stage_skips": [
+            {
+              "from": "shoulder_wrist_foundation",
+              "to": "wall_handstand",
+              "reason": "implied_by_historical_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "shoulder_wrist_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_pike_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_handstand",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_wall_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_wrist_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "freestanding_handstand",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hs_free_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_20s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hs_free_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "freestanding_handstand_hold",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sOld",
+                  "local_date": "2026-03-10",
+                  "sets": [
+                    {
+                      "set_id": "o1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [],
+          "split_exercise_keys": [],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "559fd546c36a8b99",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "chest_to_wall_handstand_hold",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20
+          },
+          {
+            "id": "d52e83d0098e393a",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "elevated_pike_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "93a48a0ef92d8521",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wall_plank",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "39e90c8d36a40f0f",
+            "skill_key": "freestanding_handstand",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+            "priority": 35
+          },
+          {
+            "id": "8e5acd0f2d40cc6d",
+            "skill_key": "freestanding_handstand",
+            "kind": "note",
+            "exercise_key": "chest_to_wall_handstand_hold",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "751856e306d92ed0",
+            "skill_key": "freestanding_handstand",
+            "kind": "note",
+            "exercise_key": "chest_to_wall_handstand_hold",
+            "reason_code": "REENTRY_AFTER_LAYOFF",
+            "priority": 70
+          }
+        ]
+      }
+    }
+  ]
+}

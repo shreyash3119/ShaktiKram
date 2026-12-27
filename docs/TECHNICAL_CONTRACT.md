@@ -222,6 +222,19 @@ Rules:
 3. The phone implements in Dart only what it needs offline (next-set suggestion, PR detection, readiness). Server and Dart both pass the same test vectors.
 4. Results are cached in `insight_cache` with an `inputs_hash`, and can be rebuilt at any time.
 
+### 11.A Intelligence system exception (Phase F, approved)
+
+Rules 1-4 above stay in force for every rule outside the Intelligence system and for all reports. For the four Phase F models (strength, recovery, muscle, body) the owner approved this exception (see `docs/DECISIONS.md` D46 and `docs/INTELLIGENCE_MODULE.md`):
+
+1. **Native Dart is the authoritative application implementation.** It lives in `application/lib/features/intelligence/engine/` and is the only generator of Intelligence results in the app. Rule 2's "one implementation, never both" is satisfied by treating Dart as that one implementation for these rules; no permanent parallel generator (SQL, FastAPI or second Dart copy) may produce the same output.
+2. **Python is the scientific reference.** Expected outputs for parity tests are generated only by the Python reference and stored in `shared/ml_parity/`. Dart never generates its own expected values.
+3. **Existing SQL calculations** (`calc_*`, `pfs_*`, `v_*`, `api_*`) remain legacy and reporting sources until a validated per-family replacement is signed by the owner. They are not extended and are never presented as Intelligence output.
+4. **Source records synchronize; derived intelligence does not.** No Supabase table, view or RPC is added to hold Intelligence results.
+5. **Scientific restrictions are enforced inside the engine contracts** (abstention, restriction and eligibility states in the result), not only in the UI.
+6. **Warm-cache entries** in `insight_cache` use the key prefix `intel:` and carry `inputs_hash`, `method_version` and `config_version` in the payload. An entry whose versions or hash differ from the current ones is ignored. Results can always be recomputed from local records.
+7. **No inference service and no FastAPI requirement.** Engines run on the phone, offline.
+8. **No web implementation** is part of this work. Engine code stays Flutter-independent so a later Flutter web client can reuse it.
+
 ## 12. Wording and safety rules
 
 - Use "observation" and "suggestion". Never "diagnosis", "treatment" or "you should take/stop".

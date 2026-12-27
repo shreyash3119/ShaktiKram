@@ -1,0 +1,3 @@
+profile_version_id,user_id,effective_from_utc,height_cm,body_weight_kg,age_years_at_2026_12_09,sex_present,experience_level
+pv_01,user_001,2026-09-01T00:00:00+00:00,172.0,78.5,22,0,intermediate
+pv_02,user_001,2026-12-09T09:59:13.550892+00:00,174.0,74.0,21,0,intermediate

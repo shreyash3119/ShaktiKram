@@ -29,6 +29,11 @@
     { "key": "stationary_bike", "label": "Stationary bike" },
     { "key": "stairmaster", "label": "Stairmaster" },
     { "key": "elliptical", "label": "Elliptical" },
-    { "key": "bodyweight", "label": "Bodyweight" }
+    { "key": "bodyweight", "label": "Bodyweight" },
+    { "key": "parallettes", "label": "Parallettes" },
+    { "key": "rings", "label": "Rings" },
+    { "key": "wall", "label": "Wall" },
+    { "key": "box_step", "label": "Box / step" },
+    { "key": "suspension_trainer", "label": "Suspension trainer" }
   ]
 }

@@ -48,6 +48,8 @@ class DailyCheckin {
     this.stress,
     this.painFlag = false,
     this.notes,
+    this.occurredAt,
+    this.tzOffsetMinutes,
   });
 
   final String id;
@@ -61,18 +63,33 @@ class DailyCheckin {
   final bool painFlag;
   final String? notes;
 
-  factory DailyCheckin.fromRecord(Map<String, dynamic> r) => DailyCheckin(
-    id: r['id'] as String,
-    localDate: (r['local_date'] as String?) ?? '',
-    energy: _int(r['energy']),
-    sleepQuality: _int(r['sleep_quality']),
-    soreness: _int(r['soreness']),
-    fatigue: _int(r['fatigue']),
-    motivation: _int(r['motivation']),
-    stress: _int(r['stress']),
-    painFlag: r['pain_flag'] == true,
-    notes: r['notes'] as String?,
-  );
+  /// Actual observation instant (new rows only; null for historical day-resolution rows).
+  /// Never populated from `created_at`.
+  final DateTime? occurredAt;
+  final int? tzOffsetMinutes;
+
+  factory DailyCheckin.fromRecord(Map<String, dynamic> r) {
+    final occurredAt = _time(r['occurred_at']);
+    final tzOffset = _int(r['tz_offset_minutes']);
+    final validPair = occurredAt != null &&
+        tzOffset != null &&
+        tzOffset >= -840 &&
+        tzOffset <= 840;
+    return DailyCheckin(
+      id: r['id'] as String,
+      localDate: (r['local_date'] as String?) ?? '',
+      energy: _int(r['energy']),
+      sleepQuality: _int(r['sleep_quality']),
+      soreness: _int(r['soreness']),
+      fatigue: _int(r['fatigue']),
+      motivation: _int(r['motivation']),
+      stress: _int(r['stress']),
+      painFlag: r['pain_flag'] == true,
+      notes: r['notes'] as String?,
+      occurredAt: validPair ? occurredAt : null,
+      tzOffsetMinutes: validPair ? tzOffset : null,
+    );
+  }
 }
 
 class SleepLog {

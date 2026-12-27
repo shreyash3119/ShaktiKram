@@ -1,0 +1,996 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "front_lever",
+  "kb_file": "application/assets/skills/skills/front_lever.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_front_lever_01_replace_completed_tuck_stage_exercise_and_foundation_after_skip",
+      "input": {
+        "assessment": {
+          "skill_key": "front_lever",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "advanced_tuck_front_lever",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "pulling_foundation",
+              "to": "advanced_tuck_front_lever",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "pulling_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_pull_up_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_dead_hang_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_front_lever",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_tuck_15s_x3",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_adv_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_straddle_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_single_leg_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_half_lay_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_full_3s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_6s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_8s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "tuck_front_lever",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "t1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "t2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 15,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "t3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 15,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "t4",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 15,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Pull day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "tuck_front_lever"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "tuck_front_lever"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "f04ebd2b2e0d210d",
+            "skill_key": "front_lever",
+            "kind": "replace",
+            "exercise_key": "advanced_tuck_front_lever",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "tuck_front_lever"
+          },
+          {
+            "id": "582ce5f4358d36f6",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "029a45e1f329d256",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_front_lever_02_alternative_path_exercise_in_split_is_replaced_by_the_full_lever",
+      "input": {
+        "assessment": {
+          "skill_key": "front_lever",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_front_lever",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "pulling_foundation",
+              "to": "full_front_lever",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "pulling_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_pull_up_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_dead_hang_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_front_lever",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_front_lever",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_adv_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_front_lever",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_straddle_10s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_single_leg_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_half_lay_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_full_3s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_6s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_8s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "straddle_front_lever",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "s1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 11,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "s2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "s3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Pull day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "straddle_front_lever"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "straddle_front_lever"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "7d9d6045e785e38b",
+            "skill_key": "front_lever",
+            "kind": "replace",
+            "exercise_key": "front_lever",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "straddle_front_lever"
+          },
+          {
+            "id": "582ce5f4358d36f6",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "029a45e1f329d256",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_front_lever_03_mastered_continue_has_no_next_checkpoint",
+      "input": {
+        "assessment": {
+          "skill_key": "front_lever",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_front_lever",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "pulling_foundation",
+              "to": "full_front_lever",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "pulling_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_pull_up_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_dead_hang_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_front_lever",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_front_lever",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_adv_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_front_lever",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_straddle_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_single_leg_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_half_lay_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_front_lever",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_full_3s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_6s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_8s_x3_session",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_form_confirmed",
+                  "status": "attested",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": true
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "front_lever",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-11-10",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-11-24",
+                  "sets": [
+                    {
+                      "set_id": "b1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "b2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "b3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sC",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "c1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 9,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "c2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "c3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 8,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [
+            {
+              "checkpoint_key": "fl_full_form_confirmed",
+              "confirmed_on": "2026-12-08"
+            }
+          ],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Pull day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "front_lever"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "front_lever"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "582ce5f4358d36f6",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "dead_hang",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "029a45e1f329d256",
+            "skill_key": "front_lever",
+            "kind": "add",
+            "exercise_key": "scapular_pull_up",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "2af7c4d8665164f9",
+            "skill_key": "front_lever",
+            "kind": "continue",
+            "exercise_key": "front_lever",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Pull day",
+            "next_checkpoint_key": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_front_lever_04_pull_up_in_split_is_replaced_by_the_tuck_front_lever",
+      "input": {
+        "assessment": {
+          "skill_key": "front_lever",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "tuck_front_lever",
+          "confidence": "medium",
+          "stage_skips": [],
+          "stages": [
+            {
+              "stage_key": "pulling_foundation",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_pull_up_5",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_dead_hang_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "advanced_tuck_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_adv_tuck_15s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "intermediate_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_straddle_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_single_leg_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_half_lay_10s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_front_lever",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "fl_full_3s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_6s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_8s_x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "fl_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pull_up",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "s1",
+                  "local_date": "2026-12-05",
+                  "sets": [
+                    {
+                      "set_id": "x1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 6,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "x2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Pull day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "pull_up"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "pull_up"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "4932503aaa871440",
+            "skill_key": "front_lever",
+            "kind": "replace",
+            "exercise_key": "tuck_front_lever",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "pull_up"
+          }
+        ]
+      }
+    }
+  ]
+}

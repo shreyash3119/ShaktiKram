@@ -12,6 +12,7 @@ import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/reports/presentation/backup_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/devices_screen.dart';
+import '../../features/skills/presentation/skills_routes.dart';
 import '../../features/training/presentation/workout_session_screen.dart';
 import '../../features/settings/presentation/security_page.dart';
 import '../../features/settings/presentation/settings_pages.dart';
@@ -30,6 +31,11 @@ class AppRoutes {
   static const home = '/home';
   static const training = '/training';
   static const trainingCalendar = '/training/calendar';
+  static const skills = '/skills';
+  static const skillsLibrary = '/skills/library';
+  static const skillsRecommendations = '/skills/recommendations';
+  static const skillsAchievements = '/skills/achievements';
+  static String skillDetail(String key) => '/skills/skill/$key';
   static const progress = '/progress';
   static const lifestyle = '/lifestyle';
   static const steps = '/lifestyle/steps';
@@ -144,6 +150,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const WorkoutCalendarScreen(),
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.skills,
+                builder: (context, state) => const SkillsScreen(),
+                routes: skillsSubRoutes,
               ),
             ],
           ),

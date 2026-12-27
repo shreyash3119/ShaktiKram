@@ -27,6 +27,9 @@ abstract class LocalStore {
   /// One record (the full server-shaped row, with local edits applied), or null.
   Future<Map<String, dynamic>?> get(String entity, String id);
 
+  /// The server's last confirmed copy of one record, or null if not yet confirmed.
+  Future<Map<String, dynamic>?> serverCopy(String entity, String id);
+
   /// Records of one table, without soft-deleted rows unless asked. [localDate] is `YYYY-MM-DD`.
   /// Newest first by `occurred_at` when present, otherwise by id.
   Future<List<Map<String, dynamic>>> list(

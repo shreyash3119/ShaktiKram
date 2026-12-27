@@ -53,11 +53,23 @@ void main() {
     expect(_main(tester), 1);
 
     await _tapNav(tester, 'Settings');
-    expect(_main(tester), 5);
+    expect(_main(tester), 6);
     await _swipePage(tester, left: true); // after the last tab: nothing
-    expect(_main(tester), 5);
+    expect(_main(tester), 6);
     await _swipePage(tester, left: false);
-    expect(_main(tester), 4);
+    expect(_main(tester), 5);
+  });
+
+  testWidgets('Skills tab sits at index 2 and swipes between Training and Progress', (tester) async {
+    await _open(tester);
+    await _tapNav(tester, 'Skills');
+    expect(_main(tester), 2);
+    await _swipePage(tester, left: false);
+    expect(_main(tester), 1);
+    await _tapNav(tester, 'Skills');
+    expect(_main(tester), 2);
+    await _swipePage(tester, left: true);
+    expect(_main(tester), 3);
   });
 
   testWidgets('a section with sub-tabs swipes its sub-tabs and never the main tab', (tester) async {
@@ -105,7 +117,7 @@ void main() {
     await _swipePage(tester, left: true);
     expect(_sub(tester), 2);
     await _tapNav(tester, 'Progress');
-    expect(_main(tester), 2);
+    expect(_main(tester), 3);
     await _tapNav(tester, 'Training');
     expect(_sub(tester), 2);
   });
@@ -151,7 +163,9 @@ void main() {
     await _open(tester);
     await _back(tester);
     expect(find.text('Press back again to exit.'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
+    // AppShell uses wall-clock DateTime.now() for the 2-second double-Back exit window.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await tester.pump();
     await _back(tester);
     expect(find.text('Press back again to exit.'), findsOneWidget);
   });
@@ -164,7 +178,7 @@ void main() {
     expect(find.text('About these numbers'), findsWidgets);
     await _back(tester);
     expect(find.text('About these numbers'), findsNothing);
-    expect(_main(tester), 2);
+    expect(_main(tester), 3);
   });
 
   testWidgets('sub-tabs slide with the finger: both pages are side by side until you let go', (tester) async {
@@ -180,12 +194,17 @@ void main() {
     await g.moveBy(const Offset(-150, 0));
     await tester.pump();
     expect(neighbor, findsOneWidget);
-    final first = tester.getRect(neighbor).left;
+    // Measure the translated child inside Positioned, not the stationary Positioned wrapper.
+    final sliding = find.descendant(
+      of: neighbor,
+      matching: find.byType(RepaintBoundary),
+    ).first;
+    final first = tester.getRect(sliding).left;
     expect(first, greaterThan(0));
     expect(first, lessThan(size.width)); // the next tab is partly on screen, to the right
     await g.moveBy(const Offset(-150, 0));
     await tester.pump();
-    expect(tester.getRect(neighbor).left, lessThan(first)); // it follows the finger
+    expect(tester.getRect(sliding).left, lessThan(first)); // it follows the finger
     expect(_sub(tester), 0); // the tab row changes once the swipe settles
 
     await g.up();
@@ -227,7 +246,8 @@ void main() {
     final g = await tester.startGesture(Offset(size.width / 2, size.height / 2));
     await g.moveBy(const Offset(-60, 0));
     await tester.pump();
-    await g.moveBy(const Offset(-200, 0));
+    // Drag past SlideDriver.commitFraction (0.35 of viewport width) so release settles onto the next branch.
+    await g.moveBy(Offset(-size.width * 0.4, 0));
     await tester.pump();
     expect(branch(0).offstage, isFalse);
     expect(branch(1).offstage, isFalse);

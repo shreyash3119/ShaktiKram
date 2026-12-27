@@ -5,6 +5,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/data/intelligence_providers.dart';
+import '../../intelligence/engine/m1_strength/m1_formulas.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../training/data/exercise_sets.dart';
 import '../../training/data/exercise_type.dart';
 import '../../training/data/training_metrics.dart';
@@ -115,6 +120,11 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
           _pickProgress = null;
           _pickStrength = null;
         })),
+        IntelligenceObservationsCard(
+          screen: IntelligenceScreen.progressStrength,
+          title: 'M1 strength analytics',
+          exerciseId: id,
+        ),
         const SizedBox(height: AppTheme.gap),
         if (useReps) ..._repCards(id, logs, repSess, weeks, type) else ...[
         // ---- Exercise progress: every set counts
@@ -156,7 +166,7 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
           ),
         ),
         const SizedBox(height: AppTheme.gap),
-        // ---- Exercise strength: the best two working sets
+        // ---- Exercise strength: M1 session-best e1RM when routed, else legacy average of top 2 working sets
         AppCard(
           key: const Key('exercise-strength'),
           child: Column(
@@ -164,32 +174,79 @@ class _ProgressStrengthState extends ConsumerState<ProgressStrength> {
             children: [
               const SectionHeader('Exercise strength'),
               const SizedBox(height: 4),
-              Text(
-                'Working e1RM: the average of your two best working sets (kg).',
-                style: TextStyle(color: p.muted, fontSize: 12),
+              Builder(
+                builder: (context) {
+                  final allowM1Best = ref.watch(
+                    intelligenceDirectOutputAllowedProvider((
+                      modelId: 'm1',
+                      outputId: 'f02_session_best_e1rm_kg',
+                    )),
+                  );
+                  if (allowM1Best) {
+                    final now = DateTime.now().toUtc();
+                    final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+                    final m1 = ref.watch(
+                      intelligenceM1ResultsProvider((
+                        exerciseId: id,
+                        formula: E1rmFormula.epley,
+                        asOfUtc: anchor,
+                      )),
+                    ).valueOrNull;
+                    final f02 = m1?.where((r) => r.outputId == 'f02_session_best_e1rm_kg').firstOrNull;
+                    final bestKg = f02?.value is num ? (f02!.value as num).toDouble() : null;
+                    final lowConf = f02?.reasonCodes.contains('REPS_EXCEED_PROVISIONAL_CAP') ?? false;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Session-best e1RM (Epley display formula${lowConf ? ' · low confidence >10 reps' : ''}).',
+                          style: TextStyle(color: p.muted, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        if (bestKg == null)
+                          const MutedText('No eligible working-set estimate yet (confirm exercise type first).')
+                        else
+                          Text(
+                            '${bestKg.toStringAsFixed(1)} kg',
+                            key: const Key('m1-session-best-value'),
+                            style: TextStyle(color: p.green, fontSize: 28, fontWeight: FontWeight.w800),
+                          ),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Working e1RM: the average of your two best working sets (kg).',
+                        style: TextStyle(color: p.muted, fontSize: 12),
+                      ),
+                      const SizedBox(height: 10),
+                      if (strong.length < 2)
+                        const MutedText('Needs two workouts with working sets in this period.')
+                      else ...[
+                        SeriesChart(
+                          values: [for (final s in strong) s.workingE1rm!],
+                          xs: xsOf(strong),
+                          xLabels: labels(strong),
+                          color: p.green,
+                          unit: '',
+                          selected: _pickStrength,
+                          onSelect: (i) => setState(() => _pickStrength = i),
+                        ),
+                        _Summary(
+                          empty: '${_kg(strong.last.workingE1rm!)} kg now (${_d(strong.last.localDate)}). Tap a point for a workout.',
+                          line: _pickStrength == null
+                              ? null
+                              : '${_d(strong[_pickStrength!].localDate)} · ${strong[_pickStrength!].workingE1rm!.toStringAsFixed(1)} kg working e1RM',
+                          action: _pickStrength == null ? null : 'View sets',
+                          onAction: _pickStrength == null ? null : () => showSetTable(context, strong[_pickStrength!], strength: true),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 10),
-              if (strong.length < 2)
-                const MutedText('Needs two workouts with working sets in this period.')
-              else ...[
-                SeriesChart(
-                  values: [for (final s in strong) s.workingE1rm!],
-                  xs: xsOf(strong),
-                  xLabels: labels(strong),
-                  color: p.green,
-                  unit: '',
-                  selected: _pickStrength,
-                  onSelect: (i) => setState(() => _pickStrength = i),
-                ),
-                _Summary(
-                  empty: '${_kg(strong.last.workingE1rm!)} kg now (${_d(strong.last.localDate)}). Tap a point for a workout.',
-                  line: _pickStrength == null
-                      ? null
-                      : '${_d(strong[_pickStrength!].localDate)} · ${strong[_pickStrength!].workingE1rm!.toStringAsFixed(1)} kg working e1RM',
-                  action: _pickStrength == null ? null : 'View sets',
-                  onAction: _pickStrength == null ? null : () => showSetTable(context, strong[_pickStrength!], strength: true),
-                ),
-              ],
             ],
           ),
         ),

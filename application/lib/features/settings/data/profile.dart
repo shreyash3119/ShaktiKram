@@ -15,6 +15,7 @@ class Profile {
     this.heightCm,
     this.weightKg,
     this.level,
+    this.sex,
     this.preferences = const {},
   });
 
@@ -26,9 +27,16 @@ class Profile {
   final double? heightCm;
   final double? weightKg;
   final String? level;
+
+  /// Optional `'M'` or `'F'` stored inside `preferences.sex`; null when unset.
+  final String? sex;
   final Map<String, dynamic> preferences;
 
   static const levels = ['beginner', 'intermediate', 'advanced'];
+  static const sexValues = ['M', 'F'];
+
+  static String? _parseSex(Object? raw) =>
+      raw == 'M' || raw == 'F' ? raw as String : null;
 
   factory Profile.fromRecord(Map<String, dynamic> r) {
     final prefs = r['preferences'];
@@ -41,6 +49,7 @@ class Profile {
       heightCm: (r['height_cm'] as num?)?.toDouble(),
       weightKg: (r['body_weight_kg'] as num?)?.toDouble(),
       level: r['experience_level'] as String?,
+      sex: _parseSex(map['sex']),
       preferences: map,
     );
   }
@@ -87,6 +96,8 @@ class ProfileService {
     double? heightCm,
     double? weightKg,
     String? level,
+    String? sex,
+    bool clearSex = false,
     DateTime? now,
   }) async {
     final today = now ?? DateTime.now();
@@ -99,6 +110,9 @@ class ProfileService {
       throw ArgumentError('Weight must be between 25 and 400 kg.');
     }
     if (level != null && !Profile.levels.contains(level)) throw ArgumentError('Pick a level from the list.');
+    if (sex != null && !Profile.sexValues.contains(sex)) {
+      throw ArgumentError('Sex must be M or F.');
+    }
     if (dateOfBirth != null) {
       final d = DateTime.tryParse(dateOfBirth);
       if (d == null) throw ArgumentError('That date of birth is not valid.');
@@ -106,6 +120,7 @@ class ProfileService {
       if (age == null || age < 10 || age > 110) throw ArgumentError('That date of birth does not look right.');
     }
     final cur = await repository.current();
+    // Preserve every existing preference key (including sex, name, and unknown keys).
     final prefs = {...?cur?.preferences};
     if (trimmed != null) {
       if (trimmed.isEmpty) {
@@ -113,6 +128,11 @@ class ProfileService {
       } else {
         prefs['name'] = trimmed;
       }
+    }
+    if (clearSex) {
+      prefs.remove('sex');
+    } else if (sex != null) {
+      prefs['sex'] = sex;
     }
     final dob = dateOfBirth ?? cur?.dateOfBirth;
     final h = heightCm ?? cur?.heightCm;

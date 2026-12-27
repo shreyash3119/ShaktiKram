@@ -1,0 +1,3314 @@
+{
+  "schema_version": 1,
+  "kb_version": "0.4.0-pilot",
+  "notes": [
+    "Skill-side vocabulary for the pilot pair only. exercise_key is a stable slug, never an app UUID.",
+    "Muscle keys come only from the existing muscles.json (no new muscles in V1, O5). Where the real mover has no key (hip flexors, serratus anterior, ankle dorsiflexors) the nearest existing key is used and the substitution is recorded in the skill's missing_vocabulary; a substitute is NOT an exact anatomical equivalent.",
+    "Equipment keys box_step and wall are the owner-approved additive keys (O5): they exist in shared/skills_tools/vocabulary/equipment_additions.json until Claude B adds them to the repository equipment list.",
+    "Catalogue: existing_reuse rows keep their stable ids and are not reseeded; seed_new rows go in an idempotent seed written by Claude B. Side variants (*_left/*_right) are separate exercise rows (O1); a recommendation for the unsided parent resolves to BOTH side rows.",
+    "Catalogue rows created before the type feature may be stored as weighted; the adapter passes the effective type and a mismatch is ignored until the owner confirms the change (O6).",
+    "C2.1 adds muscle-up, handstand and front lever exercises. Shared exercises (dead_hang, scapular_pull_up, pull_up, negative_pull_up, support_hold, hollow_body_hold) carry per-skill relations in each skill file; one exercise row serves every skill, and a shared exercise never verifies another skill's checkpoint (each checkpoint names its own exercise_key).",
+    "Vocabulary-only rows (kipping_bar_muscle_up, ring_muscle_up) exist so logs can be told apart from the strict skill; no stage lists or recommends them.",
+    "C2.2 adds planche, dragon flag and handstand push-up rows. Reused existing rows: wrist_prep, hollow_body_hold, support_hold, hanging_leg_raise, pike_push_up, chest_to_wall_handstand_hold, freestanding_handstand_hold."
+  ],
+  "exercises": [
+    {
+      "exercise_key": "foot_supported_l_sit",
+      "name": "Foot-supported L-sit",
+      "aliases": [
+        "Foot supported L-sit",
+        "Foot-assisted L-sit",
+        "L-sit with feet on floor"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "front_delts",
+          "lats",
+          "lower_traps",
+          "quadriceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "tuck_l_sit",
+      "alternatives": [
+        "tuck_l_sit"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps. Feet may touch the floor lightly; hips are lifted.",
+      "notes": "Appears in two reviewed ladders (S17, Kalimory reference) but not in Overcoming Gravity or Calistgress; kept as an optional entry stage.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "tuck_l_sit",
+      "name": "Tuck L-sit",
+      "aliases": [
+        "Tuck sit",
+        "Tuck L sit",
+        "Tuck hold L-sit"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "front_delts",
+          "lats",
+          "lower_traps",
+          "quadriceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "single_leg_l_sit",
+      "alternatives": [
+        "foot_supported_l_sit",
+        "single_leg_l_sit"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps. Hips off the surface, knees tucked above hip height.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OG",
+          "R_CG",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "single_leg_l_sit",
+      "name": "One-leg-extended L-sit",
+      "aliases": [
+        "Single-leg L-sit",
+        "One leg L-sit",
+        "1 leg bent L-sit",
+        "One-leg L-sit"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "front_delts",
+          "lats",
+          "lower_traps",
+          "quadriceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "l_sit",
+      "alternatives": [
+        "tuck_l_sit",
+        "l_sit"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps. One leg extended level, the other knee bent. The extended side is not recorded (no side field); asymmetry is not assessed.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OG",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "l_sit",
+      "name": "L-sit",
+      "aliases": [
+        "Full L-sit",
+        "L sit",
+        "L-support"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "front_delts",
+          "lats",
+          "lower_traps",
+          "quadriceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "alternatives": [
+        "single_leg_l_sit"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps. Both legs straight and level, arms straight. Floor, parallettes and dip bars are NOT distinguished in v1 (see limitations); rings L-sit is a different exercise and is out of scope.",
+      "notes": "Competition recognition (S01) is a 2 s judged standard, not a training target.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S01",
+          "S17",
+          "R_OG",
+          "R_CG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "support_hold",
+      "name": "Support hold",
+      "aliases": [
+        "Parallel bar support hold",
+        "Dip support hold",
+        "Straight-arm support hold"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "front_delts",
+          "lower_traps",
+          "lats",
+          "upper_abs"
+        ]
+      },
+      "equipment": "dip_station",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps. Straight arms on dip bars, shoulders pushed down.",
+      "notes": "Floor, parallette and ring support holds have no vocabulary key (flagged); log them under a custom exercise if wanted - they will not count here.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "hollow_body_hold",
+      "name": "Hollow body hold",
+      "aliases": [
+        "Hollow hold",
+        "Hollow body"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "transverse_abdominis",
+          "external_obliques",
+          "quadriceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds held. Never log seconds as reps.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "a1_verified",
+        "note": "Verified absent from the catalogue (A1 Q7): seed it (idempotent)."
+      }
+    },
+    {
+      "exercise_key": "pike_compression_lift",
+      "name": "Pike compression lift",
+      "aliases": [
+        "Seated pike lift",
+        "Seated compression lift",
+        "Pike compression"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "quadriceps",
+          "front_delts"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed lifts of the straight legs off the floor from a seated pike.",
+      "notes": "Hip flexors are the main mover but have no muscles.json key (flagged).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S23",
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "a1_verified",
+        "note": "Verified absent from the catalogue (A1 Q7): seed it (idempotent)."
+      }
+    },
+    {
+      "exercise_key": "hanging_knee_raise",
+      "name": "Hanging knee raise",
+      "aliases": [
+        "Hanging knee raises",
+        "Knee raise (hanging)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "forearms",
+          "lats",
+          "quadriceps"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed raises.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "existing_reuse",
+        "basis": "a1_verified",
+        "note": "Already in the 144-row catalogue (A1 Q7): reuse its stable id, do NOT reseed. The stored exercise_type may differ from the KB type; a mismatch is ignored (TYPE_MISMATCH) until the owner confirms a per-exercise type change (O6)."
+      }
+    },
+    {
+      "exercise_key": "hanging_leg_raise",
+      "name": "Hanging leg raise",
+      "aliases": [
+        "Hanging leg raises",
+        "Straight leg raise (hanging)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "forearms",
+          "lats",
+          "quadriceps"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed raises.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "existing_reuse",
+        "basis": "a1_verified",
+        "note": "Already in the 144-row catalogue (A1 Q7): reuse its stable id, do NOT reseed. The stored exercise_type may differ from the KB type; a mismatch is ignored (TYPE_MISMATCH) until the owner confirms a per-exercise type change (O6)."
+      }
+    },
+    {
+      "exercise_key": "bodyweight_squat",
+      "name": "Bodyweight squat",
+      "aliases": [
+        "Air squat",
+        "Squat (bodyweight)",
+        "Full squat",
+        "Bodyweight squats"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = full-depth squats per set (below parallel). Barbell or machine squats are different exercises and never count.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "R_OP",
+          "R_OG",
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "existing_reuse",
+        "basis": "a1_verified",
+        "note": "Already in the 144-row catalogue (A1 Q7): reuse its stable id, do NOT reseed. The stored exercise_type may differ from the KB type; a mismatch is ignored (TYPE_MISMATCH) until the owner confirms a per-exercise type change (O6)."
+      }
+    },
+    {
+      "exercise_key": "split_squat",
+      "name": "Split squat",
+      "aliases": [
+        "Static lunge",
+        "Split squats",
+        "Stationary lunge"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "assisted_pistol_squat",
+      "alternatives": [
+        "deep_step_up"
+      ],
+      "laterality": "unilateral_unsided",
+      "sides": {
+        "left": "split_squat_left",
+        "right": "split_squat_right"
+      },
+      "logging_convention": "Unsided parent: reps per set cannot be attributed to a leg. Prefer the _left/_right keys.",
+      "notes": "S17 stage groups lunge, split squat and step-up; one representative exercise is used for the checkpoint (others are alternatives/support).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "split_squat_left",
+      "name": "Split squat (left)",
+      "aliases": [
+        "Split squat left",
+        "Split squat - Left"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "assisted_pistol_squat_left",
+      "laterality": "unilateral_side_variant",
+      "side": "left",
+      "side_of": "split_squat",
+      "logging_convention": "Log reps = completed reps for the left leg only. Use this key (a separate exercise row) so the left side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "split_squat_right",
+      "name": "Split squat (right)",
+      "aliases": [
+        "Split squat right",
+        "Split squat - Right"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "assisted_pistol_squat_right",
+      "laterality": "unilateral_side_variant",
+      "side": "right",
+      "side_of": "split_squat",
+      "logging_convention": "Log reps = completed reps for the right leg only. Use this key (a separate exercise row) so the right side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "assisted_pistol_squat",
+      "name": "Assisted pistol squat",
+      "aliases": [
+        "Supported pistol squat",
+        "Partial pistol squat",
+        "Pistol squat with support"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "pistol_squat",
+      "alternatives": [
+        "box_pistol_squat"
+      ],
+      "laterality": "unilateral_unsided",
+      "sides": {
+        "left": "assisted_pistol_squat_left",
+        "right": "assisted_pistol_squat_right"
+      },
+      "logging_convention": "Hand, pole or suspension support is allowed and its level is NOT quantified (no assistance kg), so it is a bodyweight-type exercise that never satisfies an unassisted pistol checkpoint.",
+      "notes": "Band-assisted pistols with an assistance load would be exercise_type assisted; not defined in the pilot.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL",
+          "R_OG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "assisted_pistol_squat_left",
+      "name": "Assisted pistol squat (left)",
+      "aliases": [
+        "Assisted pistol squat left",
+        "Assisted pistol squat - Left"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "pistol_squat_left",
+      "laterality": "unilateral_side_variant",
+      "side": "left",
+      "side_of": "assisted_pistol_squat",
+      "logging_convention": "Log reps = completed reps for the left leg only. Use this key (a separate exercise row) so the left side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL",
+          "R_OG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "assisted_pistol_squat_right",
+      "name": "Assisted pistol squat (right)",
+      "aliases": [
+        "Assisted pistol squat right",
+        "Assisted pistol squat - Right"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "pistol_squat_right",
+      "laterality": "unilateral_side_variant",
+      "side": "right",
+      "side_of": "assisted_pistol_squat",
+      "logging_convention": "Log reps = completed reps for the right leg only. Use this key (a separate exercise row) so the right side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_KAL",
+          "R_OG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "box_pistol_squat",
+      "name": "Box pistol squat",
+      "aliases": [
+        "Box pistol",
+        "Pistol squat to box",
+        "Pistol to bench"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "box_step",
+      "regression_of": "pistol_squat",
+      "alternatives": [
+        "assisted_pistol_squat"
+      ],
+      "laterality": "unilateral_unsided",
+      "sides": {
+        "left": "box_pistol_squat_left",
+        "right": "box_pistol_squat_right"
+      },
+      "logging_convention": "Sit down to a fixed-height box/bench on one leg and stand without hand support. Box height is not recorded; use one consistent box.",
+      "notes": "A box/step has no equipment.json key (flagged); equipment mapped to bodyweight.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "box_pistol_squat_left",
+      "name": "Box pistol squat (left)",
+      "aliases": [
+        "Box pistol squat left",
+        "Box pistol squat - Left"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "box_step",
+      "regression_of": "pistol_squat_left",
+      "laterality": "unilateral_side_variant",
+      "side": "left",
+      "side_of": "box_pistol_squat",
+      "logging_convention": "Log reps = completed reps for the left leg only. Use this key (a separate exercise row) so the left side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "box_pistol_squat_right",
+      "name": "Box pistol squat (right)",
+      "aliases": [
+        "Box pistol squat right",
+        "Box pistol squat - Right"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "box_step",
+      "regression_of": "pistol_squat_right",
+      "laterality": "unilateral_side_variant",
+      "side": "right",
+      "side_of": "box_pistol_squat",
+      "logging_convention": "Log reps = completed reps for the right leg only. Use this key (a separate exercise row) so the right side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "pistol_squat",
+      "name": "Pistol squat",
+      "aliases": [
+        "Single-leg squat",
+        "Pistol",
+        "One-leg squat",
+        "Single leg squat (full depth)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "alternatives": [
+        "box_pistol_squat",
+        "assisted_pistol_squat"
+      ],
+      "laterality": "unilateral_unsided",
+      "sides": {
+        "left": "pistol_squat_left",
+        "right": "pistol_squat_right"
+      },
+      "logging_convention": "Full-depth single-leg squat, free leg off the floor, no support. Technique (depth, heel contact, knee alignment) is not observable from reps.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OP",
+          "R_OG",
+          "R_CG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "pistol_squat_left",
+      "name": "Pistol squat (left)",
+      "aliases": [
+        "Pistol squat left",
+        "Pistol squat - Left"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_side_variant",
+      "side": "left",
+      "side_of": "pistol_squat",
+      "logging_convention": "Log reps = completed reps for the left leg only. Use this key (a separate exercise row) so the left side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OP",
+          "R_OG",
+          "R_CG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "pistol_squat_right",
+      "name": "Pistol squat (right)",
+      "aliases": [
+        "Pistol squat right",
+        "Pistol squat - Right"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_side_variant",
+      "side": "right",
+      "side_of": "pistol_squat",
+      "logging_convention": "Log reps = completed reps for the right leg only. Use this key (a separate exercise row) so the right side is readable from logs.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OP",
+          "R_OG",
+          "R_CG"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "deep_step_up",
+      "name": "Deep step-up",
+      "aliases": [
+        "High step-up",
+        "Step-up (high box)",
+        "Step ups"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "box_step",
+      "laterality": "unilateral_supporting",
+      "logging_convention": "Log reps = completed reps (not per-leg attributable). Supporting drill only; never satisfies a checkpoint.",
+      "notes": "Step/box has no equipment.json key (flagged).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "shrimp_squat",
+      "name": "Shrimp squat",
+      "aliases": [
+        "Shrimp",
+        "Rear-foot-held single-leg squat"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "quadriceps",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "calves",
+          "abductors",
+          "adductors",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "unilateral_supporting",
+      "logging_convention": "Log reps = completed reps (not per-leg attributable). Progression drill only.",
+      "notes": "Source disagreement: placed between assisted pistol and pistol in one ladder, an alternative branch in others. Not required here.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23",
+          "R_KAL"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "ankle_dorsiflexion_rock",
+      "name": "Ankle dorsiflexion rock",
+      "aliases": [
+        "Wall ankle mobilization",
+        "Knee-to-wall ankle drill",
+        "Ankle rocks"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "calves"
+        ],
+        "secondary": [
+          "quadriceps"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed rocks per set (both ankles). Mobility drill; its logs never verify mobility readiness.",
+      "notes": "Ankle joint range is not representable in muscles.json; calves used as nearest key. Wall has no equipment.json key (flagged).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S09",
+          "S23"
+        ]
+      },
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1; Claude B runs a name check for custom duplicates before seeding."
+      }
+    },
+    {
+      "exercise_key": "dead_hang",
+      "name": "Dead hang",
+      "aliases": [
+        "Passive hang",
+        "Hang from bar",
+        "Bar hang"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "forearms",
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rear_delts"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Arms straight, hanging from the bar.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_CG",
+          "R_OP"
+        ]
+      }
+    },
+    {
+      "exercise_key": "active_hang",
+      "name": "Active hang",
+      "aliases": [
+        "Scapular hang",
+        "Shoulders-down hang"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_traps",
+          "lats"
+        ],
+        "secondary": [
+          "forearms",
+          "middle_traps"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Arms straight, shoulders pulled down away from the ears.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "scapular_pull_up",
+      "name": "Scapular pull-up",
+      "aliases": [
+        "Scap pull-up",
+        "Scapular pull ups"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_traps",
+          "middle_traps",
+          "lats"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Arms stay straight; only the shoulder blades move.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OP"
+        ]
+      }
+    },
+    {
+      "exercise_key": "negative_pull_up",
+      "name": "Negative pull-up",
+      "aliases": [
+        "Eccentric pull-up",
+        "Pull-up negative",
+        "Slow lowering pull-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Start above the bar and lower slowly (a 3 s lowering is the source convention but cannot be verified from logs).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Likely a different row from pull_up; name-check for an eccentric/negative pull-up row."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OP"
+        ]
+      }
+    },
+    {
+      "exercise_key": "band_assisted_pull_up",
+      "name": "Band-assisted pull-up",
+      "aliases": [
+        "Assisted pull-up (band)",
+        "Banded pull-up"
+      ],
+      "exercise_type": "assisted",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts"
+        ]
+      },
+      "equipment": "resistance_bands",
+      "regression_of": "pull_up",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps, and weight_kg = assistance. Band assistance is only readable if the owner records a consistent assistance figure; null means NOT recorded (never zero).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting exercise only in the pilot: no source gives an assistance target, so it never satisfies a checkpoint.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_CG",
+          "R_OP"
+        ]
+      }
+    },
+    {
+      "exercise_key": "pull_up",
+      "name": "Pull-up",
+      "aliases": [
+        "Strict pull-up",
+        "Pullup",
+        "Pull up",
+        "Strict pull up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Strict: start from straight arms, chin over the bar, no kip or swing, lower to straight arms.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Very likely already in the catalogue under a pull-up/chin-up name: B must name-check and reuse its stable id if equivalent (chin-up is a different grip; keep separate)."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S13",
+          "S14",
+          "S15",
+          "S17",
+          "R_CG",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "weighted_pull_up",
+      "name": "Weighted pull-up",
+      "aliases": [
+        "Weighted pullup",
+        "Loaded pull-up"
+      ],
+      "exercise_type": "weighted_bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "pull_up",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps, and weight_kg = added load only. Never converted to or from bodyweight pull-up reps.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Source load figures are low-quality community values; the pilot uses a relative-load marker as OPTIONAL information only (SR: no conversion formulas).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S15"
+        ]
+      }
+    },
+    {
+      "exercise_key": "chest_to_bar_pull_up",
+      "name": "Chest-to-bar pull-up",
+      "aliases": [
+        "C2B pull-up",
+        "Chest to bar pull ups",
+        "High pull-up (chest to bar)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts",
+          "lower_traps"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "alternatives": [
+        "explosive_pull_up"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. The chest (not the chin) reaches the bar.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S13",
+          "S15",
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "explosive_pull_up",
+      "name": "Explosive pull-up",
+      "aliases": [
+        "High pull",
+        "Power pull-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "brachialis",
+          "rhomboids",
+          "middle_traps",
+          "forearms",
+          "rear_delts",
+          "lower_traps"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Fast concentric pulling to chest height; height is not recorded.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting/progression drill: height and speed are not observable from reps, so it never satisfies the chest-to-bar checkpoint.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S15",
+          "S17",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "straight_bar_dip",
+      "name": "Straight-bar dip",
+      "aliases": [
+        "Bar dip",
+        "Dip on a straight bar",
+        "Straight bar dips"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "front_delts",
+          "upper_chest",
+          "lats"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Performed on a single straight bar (not parallel bars).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Name-check dip rows: a parallel-bar dip row probably exists; this straight-bar dip is a different variation (IR03)."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S13",
+          "S17",
+          "R_CG",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "parallel_bar_dip",
+      "name": "Parallel-bar dip",
+      "aliases": [
+        "Parallel bar dips",
+        "Dip",
+        "Dips"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "front_delts",
+          "upper_chest"
+        ]
+      },
+      "equipment": "dip_station",
+      "alternatives": [
+        "straight_bar_dip"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Performed on parallel bars.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Probably already in the catalogue (dip): B reuses it if equivalent."
+      },
+      "notes": "INDIRECT evidence for the straight-bar dip marker only (IR03).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S13",
+          "S17",
+          "R_CG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "jumping_bar_muscle_up",
+      "name": "Jumping bar muscle-up",
+      "aliases": [
+        "Jumping muscle-up",
+        "Jump muscle-up (bar)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "rhomboids",
+          "forearms"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Legs assist with a jump; not strict.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Different variation: never satisfies a strict muscle-up checkpoint.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "negative_bar_muscle_up",
+      "name": "Negative bar muscle-up",
+      "aliases": [
+        "Muscle-up negative",
+        "Eccentric muscle-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "rhomboids",
+          "forearms"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Slow lowering through the transition from support above the bar.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "band_assisted_bar_muscle_up",
+      "name": "Band-assisted bar muscle-up",
+      "aliases": [
+        "Banded muscle-up",
+        "Assisted muscle-up (band)"
+      ],
+      "exercise_type": "assisted",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "lower_chest",
+          "rhomboids"
+        ]
+      },
+      "equipment": "resistance_bands",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps, and weight_kg = assistance (null = not recorded).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Assisted: never satisfies an unassisted checkpoint; no assistance target exists in any source.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "strict_bar_muscle_up",
+      "name": "Strict bar muscle-up",
+      "aliases": [
+        "Bar muscle-up (strict)",
+        "Strict muscle-up",
+        "Muscle-up (bar)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "rhomboids",
+          "lower_traps",
+          "forearms"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. No kip, no leg swing, no jump; finishes in straight-arm support above the bar. Strictness is by convention (no official standard found, G03).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S01",
+          "S12"
+        ]
+      }
+    },
+    {
+      "exercise_key": "kipping_bar_muscle_up",
+      "name": "Kipping bar muscle-up",
+      "aliases": [
+        "Kipping muscle-up",
+        "Bar muscle-up (kipping)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "rhomboids",
+          "forearms"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Vocabulary-only for disambiguation: different strength/skill demand; never evidence for the strict skill and not recommended by it.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S15",
+          "S23",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "ring_muscle_up",
+      "name": "Ring muscle-up",
+      "aliases": [
+        "Muscle-up (rings)",
+        "Rings muscle-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "lower_chest"
+        ],
+        "secondary": [
+          "biceps",
+          "front_delts",
+          "rhomboids",
+          "forearms",
+          "brachialis"
+        ]
+      },
+      "equipment": "rings",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Vocabulary-only for disambiguation: false grip and harder transition; out of scope for this skill and never evidence for it.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "elevated_pike_hold",
+      "name": "Elevated pike hold",
+      "aliases": [
+        "Pike hold on a box",
+        "Box pike hold",
+        "Pike hold (feet elevated)"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_abs",
+          "lats"
+        ]
+      },
+      "equipment": "box_step",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Hips stacked over shoulders, feet on a box.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "R_CG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "wall_plank",
+      "name": "Wall plank",
+      "aliases": [
+        "Wall plank hold",
+        "Chest-to-wall plank"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "transverse_abdominis",
+          "upper_traps"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "chest_to_wall_handstand_hold",
+      "name": "Chest-to-wall handstand hold",
+      "aliases": [
+        "Belly-to-wall handstand",
+        "Wall handstand (chest to wall)",
+        "Wall handstand hold"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "middle_traps",
+          "forearms",
+          "upper_abs",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Chest facing the wall, wall-supported. NEVER equivalent to freestanding balance.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23",
+          "R_CG",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "back_to_wall_handstand_hold",
+      "name": "Back-to-wall handstand hold",
+      "aliases": [
+        "Kick-up to wall handstand",
+        "Back to wall handstand"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "middle_traps",
+          "forearms",
+          "upper_abs",
+          "spinal_erectors"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Back facing the wall: a different position from chest-to-wall (not distinguished by ordinary logs).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting only; not a checkpoint exercise.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "freestanding_handstand_hold",
+      "name": "Freestanding handstand hold",
+      "aliases": [
+        "Handstand hold",
+        "Free handstand",
+        "Freestanding handstand"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "middle_traps",
+          "forearms",
+          "upper_abs",
+          "transverse_abdominis"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Clean seconds with no wall, no walking or hopping. Alignment and balance quality cannot be verified from seconds (self_report).",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S01",
+          "S03",
+          "S04",
+          "S17",
+          "R_CG",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "kick_up_handstand",
+      "name": "Kick-up handstand",
+      "aliases": [
+        "Handstand kick-up",
+        "Kick up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "forearms",
+          "upper_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = attempts that reach the inverted position. Attempts are NOT balance evidence.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Progression drill only.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S05"
+        ]
+      }
+    },
+    {
+      "exercise_key": "handstand_balance_drill",
+      "name": "Handstand balance drill",
+      "aliases": [
+        "Finger-pressure balance drill",
+        "Handstand balance practice",
+        "Bail practice"
+      ],
+      "exercise_type": "duration",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "forearms",
+          "front_delts"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Free balance practice or controlled exits; seconds here are not freestanding-hold evidence.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Balance-specific drill: supporting only.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S05",
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "wrist_prep",
+      "name": "Wrist preparation",
+      "aliases": [
+        "Wrist warm-up",
+        "Wrist mobility routine"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "forearms"
+        ],
+        "secondary": [
+          "front_delts"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed circuits/cycles of the routine. Mobility drill; its logs never verify wrist readiness.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S19"
+        ]
+      }
+    },
+    {
+      "exercise_key": "pike_push_up",
+      "name": "Pike push-up",
+      "aliases": [
+        "Pike pushup",
+        "Elevated pike push-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "upper_traps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Overhead pressing strength only (IR10): never satisfies a freestanding or wall hold.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "tuck_front_lever",
+      "name": "Tuck front lever",
+      "aliases": [
+        "Tuck FL",
+        "Front lever tuck"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "advanced_tuck_front_lever",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Knees tucked, body horizontal.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "advanced_tuck_front_lever",
+      "name": "Advanced tuck front lever",
+      "aliases": [
+        "Advanced tuck FL",
+        "Adv tuck front lever"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "single_leg_front_lever",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Hips open, back flat, knees tucked.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "straddle_front_lever",
+      "name": "Straddle front lever",
+      "aliases": [
+        "Straddle FL"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes",
+          "adductors"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "front_lever",
+      "alternatives": [
+        "single_leg_front_lever",
+        "half_lay_front_lever"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Legs straight and spread.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Branch order between straddle, single-leg and half-lay varies by source (C-FL branch): modelled as alternative paths.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "single_leg_front_lever",
+      "name": "One-leg front lever",
+      "aliases": [
+        "Single-leg front lever",
+        "One leg FL",
+        "1 leg front lever"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "front_lever",
+      "alternatives": [
+        "straddle_front_lever",
+        "half_lay_front_lever"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. One leg extended, one tucked. The extended side is not recorded (no side field); asymmetry is not assessed.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "half_lay_front_lever",
+      "name": "Half-lay front lever",
+      "aliases": [
+        "Half lay FL",
+        "Half-lay FL"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "regression_of": "front_lever",
+      "alternatives": [
+        "straddle_front_lever",
+        "single_leg_front_lever"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "front_lever",
+      "name": "Front lever",
+      "aliases": [
+        "Full front lever",
+        "FL",
+        "Front lever (full)"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper_abs",
+          "lower_abs"
+        ],
+        "secondary": [
+          "rear_delts",
+          "rhomboids",
+          "lower_traps",
+          "biceps",
+          "forearms",
+          "spinal_erectors",
+          "glutes"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Body horizontal and straight, arms straight. Bar vs rings is NOT distinguished in v1.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S01",
+          "S17",
+          "S31",
+          "R_OG"
+        ]
+      }
+    },
+    {
+      "exercise_key": "front_lever_row",
+      "name": "Front lever row",
+      "aliases": [
+        "FL row",
+        "Tuck front lever row"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lats",
+          "rhomboids"
+        ],
+        "secondary": [
+          "biceps",
+          "upper_abs",
+          "lower_abs",
+          "rear_delts"
+        ]
+      },
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Progression drill: bent-arm reps are never hold evidence (IR12).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S31"
+        ]
+      }
+    },
+    {
+      "exercise_key": "push_up",
+      "name": "Push-up",
+      "aliases": [
+        "Pushup",
+        "Push ups",
+        "Floor push-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "upper_chest",
+          "lower_chest",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "front_delts",
+          "upper_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Full range from straight arms, body straight.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Very likely already in the catalogue: B name-checks and reuses the stable id."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "planche_lean",
+      "name": "Planche lean",
+      "aliases": [
+        "Straight-arm planche lean",
+        "Lean planche"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "forearms",
+          "biceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Straight arms, shoulders past the wrists, feet on the floor.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Floor and parallettes are not distinguished; rings (support-scale) are out of scope.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "frog_stand",
+      "name": "Frog stand",
+      "aliases": [
+        "Frog stand hold",
+        "Crow (frog) stand",
+        "Straight-arm frog"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "upper_abs"
+        ],
+        "secondary": [
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head",
+          "forearms",
+          "biceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting/progression drill: never satisfies a planche hold.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "pseudo_planche_push_up",
+      "name": "Pseudo planche push-up",
+      "aliases": [
+        "Planche push-up (lean)",
+        "Pseudo-planche pushup"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "upper_chest",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "forearms",
+          "upper_abs",
+          "biceps"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Hands by the hips, shoulders forward.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Progression drill (IR14): never a hold checkpoint.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "tuck_planche",
+      "name": "Tuck planche",
+      "aliases": [
+        "Tuck planche hold"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "lower_chest",
+          "biceps",
+          "forearms",
+          "upper_abs",
+          "lower_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "advanced_tuck_planche",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Knees tucked, feet off the floor, arms straight.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S01"
+        ]
+      }
+    },
+    {
+      "exercise_key": "advanced_tuck_planche",
+      "name": "Advanced tuck planche",
+      "aliases": [
+        "Adv tuck planche"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "lower_chest",
+          "biceps",
+          "forearms",
+          "upper_abs",
+          "lower_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "straddle_planche",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Hips open, back flat.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "straddle_planche",
+      "name": "Straddle planche",
+      "aliases": [
+        "Straddle planche hold"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "lower_chest",
+          "biceps",
+          "forearms",
+          "upper_abs",
+          "lower_abs",
+          "adductors"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "planche",
+      "alternatives": [
+        "half_lay_planche"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Branch order between straddle and half-lay differs by source: alternative paths.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S01"
+        ]
+      }
+    },
+    {
+      "exercise_key": "half_lay_planche",
+      "name": "Half-lay planche",
+      "aliases": [
+        "Half lay planche"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "lower_chest",
+          "biceps",
+          "forearms",
+          "upper_abs",
+          "lower_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "regression_of": "planche",
+      "alternatives": [
+        "straddle_planche"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "planche",
+      "name": "Full planche",
+      "aliases": [
+        "Planche",
+        "Full planche hold"
+      ],
+      "exercise_type": "duration",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_chest",
+          "lower_chest",
+          "biceps",
+          "forearms",
+          "upper_abs",
+          "lower_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log as a DURATION exercise: one set per hold, duration_s = clean seconds. Never log seconds as reps; duration sets carry no load. Body horizontal and straight, arms straight, feet off the ground. Floor vs parallettes vs rings are not interchangeable; rings are out of scope.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S01",
+          "S17",
+          "S02"
+        ]
+      }
+    },
+    {
+      "exercise_key": "lying_leg_raise",
+      "name": "Lying leg raise",
+      "aliases": [
+        "Bench leg raise",
+        "Flat bench leg raise",
+        "Lying leg raises"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Lying on a bench, holding behind the head.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "bench_tuck_raise",
+      "name": "Bench tuck raise",
+      "aliases": [
+        "Tuck raise (bench)",
+        "Lying tuck raise"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "isolation",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting drill.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "tuck_dragon_flag_negative",
+      "name": "Tuck dragon flag negative",
+      "aliases": [
+        "Dragon flag negative (tuck)",
+        "Tuck negative dragon flag"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Slow lowering from the top, knees tucked.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "advanced_tuck_dragon_flag",
+      "name": "Advanced tuck dragon flag",
+      "aliases": [
+        "Adv tuck dragon flag"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "regression_of": "straddle_dragon_flag",
+      "alternatives": [
+        "half_lay_dragon_flag"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "half_lay_dragon_flag",
+      "name": "Half-lay dragon flag",
+      "aliases": [
+        "Half lay dragon flag",
+        "One-leg dragon flag"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "regression_of": "straddle_dragon_flag",
+      "alternatives": [
+        "advanced_tuck_dragon_flag"
+      ],
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "If one-leg, the extended side is not recorded and asymmetry is not assessed.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "straddle_dragon_flag",
+      "name": "Straddle dragon flag",
+      "aliases": [
+        "Straddle DF"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes",
+          "adductors"
+        ]
+      },
+      "equipment": "flat_bench",
+      "regression_of": "dragon_flag",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "dragon_flag",
+      "name": "Dragon flag",
+      "aliases": [
+        "Full dragon flag",
+        "Dragon flag (full)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "lower_abs",
+          "upper_abs"
+        ],
+        "secondary": [
+          "external_obliques",
+          "lats",
+          "quadriceps",
+          "glutes"
+        ]
+      },
+      "equipment": "flat_bench",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Straight body raised and lowered as one unit with controlled lowering ('clean' is undefined beyond controlled). Neck and shoulder loading is not verifiable.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "wall_hspu_negative",
+      "name": "Wall handstand push-up negative",
+      "aliases": [
+        "Wall HSPU negative",
+        "Wall handstand negative"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_chest",
+          "forearms"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Slow lowering to the head touching the floor.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "wall_handstand_push_up",
+      "name": "Wall handstand push-up",
+      "aliases": [
+        "Wall HSPU",
+        "Wall handstand pushup",
+        "Wall-assisted HSPU"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_chest",
+          "forearms"
+        ]
+      },
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Full range to a locked-out handstand against the wall. Wall-assisted: NEVER the freestanding variation.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    },
+    {
+      "exercise_key": "deficit_wall_handstand_push_up",
+      "name": "Deficit wall handstand push-up",
+      "aliases": [
+        "Deficit HSPU",
+        "Wall HSPU (deficit)"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_chest",
+          "forearms"
+        ]
+      },
+      "equipment": "parallettes",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. Hands elevated for extra range.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting variation here: no source value, not a checkpoint exercise.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "decline_pike_push_up",
+      "name": "Decline pike push-up",
+      "aliases": [
+        "Elevated pike push-up",
+        "Feet-elevated pike push-up"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "upper_chest"
+        ]
+      },
+      "equipment": "box_step",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Supporting variation.",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17"
+        ]
+      }
+    },
+    {
+      "exercise_key": "freestanding_handstand_push_up",
+      "name": "Freestanding handstand push-up",
+      "aliases": [
+        "Freestanding HSPU",
+        "Free HSPU"
+      ],
+      "exercise_type": "bodyweight",
+      "category": "compound",
+      "muscles": {
+        "primary": [
+          "front_delts",
+          "triceps_long_head",
+          "triceps_lateral_head",
+          "triceps_medial_head"
+        ],
+        "secondary": [
+          "upper_traps",
+          "forearms",
+          "upper_abs"
+        ]
+      },
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "logging_convention": "Log reps = completed full-range reps per set. No wall; needs freestanding balance. Depth and balance cannot be verified from reps.",
+      "catalogue": {
+        "status": "seed_new",
+        "basis": "not_in_catalogue_assumed_b_to_name_check",
+        "note": "Not reported present by A1/A2; Claude B name-checks the 144-row catalogue first and reuses an equivalent row's stable id if one exists."
+      },
+      "notes": "Strength records never supply balance (IR08).",
+      "provenance": {
+        "name_basis": "common_term",
+        "muscle_basis": "independent_proposal",
+        "source_ids": [
+          "S17",
+          "S23"
+        ]
+      }
+    }
+  ]
+}

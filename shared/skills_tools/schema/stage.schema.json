@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/stage.schema.json",
+  "title": "SKX skill stage",
+  "description": "A stage is an evidence-bearing capability level. The number of stages per skill is NOT fixed by the schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stage_key",
+    "order",
+    "name",
+    "description",
+    "prerequisites",
+    "skippable_by_higher_evidence",
+    "checkpoints",
+    "advance_when",
+    "exercises"
+  ],
+  "properties": {
+    "stage_key": {
+      "$ref": "checkpoint.schema.json#/$defs/key"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "mandatory"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "stage",
+              "readiness"
+            ]
+          },
+          "stage_key": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "readiness_checkpoint": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "or_checkpoint": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "mandatory": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "stage"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "stage_key"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "readiness"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "readiness_checkpoint"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "skippable_by_higher_evidence": {
+      "description": "false = evidence at a higher stage may not bypass this stage (mandatory-prerequisite mechanism).",
+      "type": "boolean"
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "checkpoint.schema.json"
+      }
+    },
+    "advance_when": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all"
+      ],
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          }
+        },
+        "any_of": {
+          "description": "Alternative progression paths: each inner array is an all-of group; at least one group must be fully satisfied (in addition to `all`).",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "checkpoint.schema.json#/$defs/key"
+            }
+          }
+        },
+        "min_sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "STAGE repeatability (A2 2.3): distinct local dates, inside the currency window, on which at least one qualifying set meets the target VALUE of at least one logged checkpoint of the evaluated group (all, or all + the any_of group tested). sets_required/sets_scope do not apply to this count; unilateral checkpoints count per side (weaker side governs). Attested checkpoints contribute no dates, so the evaluated group must contain a logged per-set checkpoint. Not the same as mastery.min_sessions (complete prescription per date)."
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exercise_key",
+          "role",
+          "evidence_relation",
+          "reinforce_after_skip",
+          "prescription"
+        ],
+        "properties": {
+          "exercise_key": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "role": {
+            "enum": [
+              "main",
+              "support",
+              "foundation",
+              "mobility"
+            ]
+          },
+          "evidence_relation": {
+            "description": "Effect on ASSESSMENT. direct = its logs can satisfy a checkpoint; supporting = never satisfies a checkpoint; progression_drill = technical/strength drill toward the stage movement, never satisfies it; foundation_reinforcement = basic capacity work, recommended even after the stage is bypassed; maintenance = preserves demonstrated ability.",
+            "enum": [
+              "direct",
+              "supporting",
+              "progression_drill",
+              "foundation_reinforcement",
+              "maintenance"
+            ]
+          },
+          "reinforce_after_skip": {
+            "type": "boolean"
+          },
+          "prescription": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sets",
+              "basis"
+            ],
+            "properties": {
+              "sets": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reps": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "hold_s": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "per_side": {
+                "type": "boolean"
+              },
+              "rest_s": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fatigue_note": {
+                "type": "string"
+              },
+              "basis": {
+                "enum": [
+                  "independent_policy"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "proposed",
+                  "approved"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "reps",
+                "hold_s"
+              ]
+            }
+          },
+          "placement_hint": {
+            "enum": [
+              "early_in_session",
+              "late_in_session",
+              "any"
+            ]
+          }
+        }
+      }
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reconciliation_note": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+exercise_id,exercise_name,category,exercise_type_raw,equipment_key,is_custom,weight_increment_kg
+ex_0001,Chest-supported dumbbell row,compound,,dumbbell,0,2.5
+ex_0002,Hammer curl,isolation,,dumbbell,0,2.5
+ex_0003,Barbell bent over rows,compound,,barbell,1,2.5
+ex_0004,Cable pullover,isolation,,cable_machine,1,2.5
+ex_0005,Forearm dumbell curl,isolation,,dumbbell,1,2.5
+ex_0006,Reverse Forearm curl,isolation,,barbell,1,2.5
+ex_0007,Dumbbell lateral raise,,,dumbbell,1,2.5
+ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,1,2.5
+ex_0009,Dumbell shrugs,isolation,,,1,2.5
+ex_0010,Machine row,compound,,seated_row_machine,0,2.5
+ex_0011,Preacher curl,isolation,,ez_bar,0,2.5
+ex_0012,Resistance band curl,isolation,,resistance_bands,0,2.5
+ex_0013,Smith machine squat,compound,,smith_machine,0,2.5
+ex_0014,Kettlebell deadlift,compound,,kettlebell,0,2.5
+ex_0015,Single-arm dumbbell row,compound,,dumbbell,0,2.5
+ex_0016,Walking lunges,compound,,dumbbell,0,2.5
+ex_0017,Pull-ups,compound,,pull_up_bar,0,2.5
+ex_0018,Sumo deadlift,compound,,barbell,0,2.5
+ex_0019,Underhand lat pulldown,compound,,lat_pulldown_machine,0,2.5
+ex_0020,Lat pulldown,compound,,lat_pulldown_machine,0,2.5
+ex_0021,Seated leg curl,isolation,,leg_curl_machine,0,2.5
+ex_0022,Back extension,isolation,,bodyweight,0,2.5
+ex_0023,Skull crushers,isolation,,ez_bar,0,2.5
+ex_0024,Dumbbell shoulder press,compound,,dumbbell,0,2.5
+ex_0025,Close-grip lat pulldown,compound,,lat_pulldown_machine,0,2.5
+ex_0026,Reverse crunches,isolation,,bodyweight,0,2.5
+ex_0027,Hanging leg raise,isolation,,pull_up_bar,0,2.5
+ex_0028,Smith machine bench press,compound,,smith_machine,0,2.5
+ex_0029,Front squat,compound,,barbell,0,2.5
+ex_0030,Chin-ups,compound,,pull_up_bar,0,2.5
+ex_0031,Romanian deadlift,compound,,barbell,0,2.5
+ex_0032,Resistance band row,compound,,resistance_bands,0,2.5
+ex_0033,Pendlay row,compound,,barbell,0,2.5
+ex_0034,Upright row,compound,,barbell,0,2.5
+ex_0035,Pallof press,isolation,,cable_machine,0,2.5
+ex_0036,Bodyweight squat,compound,,bodyweight,0,2.5
+ex_0037,Reverse-grip triceps pushdown,isolation,,cable_machine,0,2.5
+ex_0038,Cable hip abduction,isolation,,cable_machine,0,2.5
+ex_0039,Single-leg dumbbell calf raise,isolation,,dumbbell,0,2.5
+ex_0040,Barbell curl,isolation,,barbell,0,2.5
+ex_0041,Barbell squat,compound,,barbell,0,2.5
+ex_0042,Incline dumbbell curl,isolation,,dumbbell,0,2.5
+ex_0043,Cable curl,isolation,,cable_machine,0,2.5
+ex_0044,Incline dumbbell fly,isolation,,dumbbell,0,2.5
+ex_0045,Straight-arm pulldown,isolation,,cable_machine,0,2.5
+ex_0046,Neutral-grip pull-ups,compound,,pull_up_bar,0,2.5
+ex_0047,Wide-grip seated cable row,compound,,cable_machine,0,2.5
+ex_0048,Seated cable row,compound,,cable_machine,0,2.5
+ex_0049,Cable rope hammer curl,isolation,,cable_machine,0,2.5
+ex_0050,Lateral raise,isolation,,dumbbell,0,2.5
+ex_0051,Barbell row,compound,,barbell,0,2.5
+ex_0052,Dead bug,isolation,,bodyweight,0,2.5
+ex_0053,Plank,isolation,,bodyweight,0,2.5
+ex_0054,Conventional deadlift,compound,,barbell,0,2.5
+ex_0055,Overhead triceps extension,isolation,,dumbbell,0,2.5
+ex_0056,Cable rear delt fly,isolation,,cable_machine,0,2.5
+ex_0057,Resistance band chest press,compound,,resistance_bands,0,2.5
+ex_0058,Side plank,isolation,,bodyweight,0,2.5
+ex_0059,Bulgarian split squat,compound,,dumbbell,0,2.5
+ex_0060,Resistance band lateral raise,isolation,,resistance_bands,0,2.5
+ex_0061,Cable lateral raise,isolation,,cable_machine,0,2.5
+ex_0062,Reverse curl,isolation,,ez_bar,0,2.5
+ex_0063,Cable triceps pushdown,isolation,,cable_machine,0,2.5
+ex_0064,Reverse dumbbell fly,isolation,,dumbbell,0,2.5
+ex_0065,Dumbbell pullover,isolation,,dumbbell,0,2.5
+ex_0066,Reverse lunge,compound,,dumbbell,0,2.5
+ex_0067,Dumbbell Romanian deadlift,compound,,dumbbell,0,2.5
+ex_0068,Bodyweight calf raise,isolation,,bodyweight,0,2.5
+ex_0069,Reverse wrist curl,isolation,,dumbbell,0,2.5
+ex_0070,Lying leg curl,isolation,,leg_curl_machine,0,2.5
+ex_0071,Rack pull,compound,,barbell,0,2.5
+ex_0072,Cable glute kickback,isolation,,cable_machine,0,2.5
+ex_0073,Close-grip bench press,compound,,barbell,0,2.5
+ex_0074,Dumbbell side bend,isolation,,dumbbell,0,2.5
+ex_0075,Standing calf raise,isolation,,calf_raise_machine,0,2.5
+ex_0076,Dumbbell bench press,compound,,dumbbell,0,2.5
+ex_0077,Dumbbell fly,isolation,,dumbbell,0,2.5
+ex_0078,Triceps kickback,isolation,,dumbbell,0,2.5
+ex_0079,Single-arm cable row,compound,,cable_machine,0,2.5
+ex_0080,Cable woodchopper,isolation,,cable_machine,0,2.5
+ex_0081,Lying leg raise,isolation,,bodyweight,0,2.5
+ex_0082,T-bar row,compound,,barbell,0,2.5
+ex_0083,Pike push-ups,compound,,bodyweight,0,2.5
+ex_0084,Face pull,isolation,,cable_machine,0,2.5
+ex_0085,Crunches,isolation,,bodyweight,0,2.5
+ex_0086,Russian twists,isolation,,bodyweight,0,2.5
+ex_0087,Rope triceps pushdown,isolation,,cable_machine,0,2.5
+ex_0088,Machine shoulder press,compound,,shoulder_press_machine,0,2.5
+ex_0089,Cable pull-through,compound,,cable_machine,0,2.5
+ex_0090,Chest dips,compound,,dip_station,0,2.5
+ex_0091,Seated calf raise,isolation,,calf_raise_machine,0,2.5
+ex_0092,Step-ups,compound,,dumbbell,0,2.5
+ex_0093,Overhead press,compound,,barbell,0,2.5
+ex_0094,Leg press calf raise,isolation,,leg_press_machine,0,2.5
+ex_0095,Band pull-apart,isolation,,resistance_bands,0,2.5
+ex_0096,Superman,isolation,,bodyweight,0,2.5
+ex_0097,Decline bench press,compound,,barbell,0,2.5
+ex_0098,Banded lateral walk,isolation,,resistance_bands,0,2.5
+ex_0099,Machine chest press,compound,,chest_press_machine,0,2.5
+ex_0100,Cable front raise,isolation,,cable_machine,0,2.5
+ex_0101,Goblet squat,compound,,dumbbell,0,2.5
+ex_0102,Smith machine incline press,compound,,smith_machine,0,2.5
+ex_0103,Hanging knee raise,isolation,,pull_up_bar,0,2.5
+ex_0104,Nordic hamstring curl,isolation,,bodyweight,0,2.5
+ex_0105,Kettlebell press,compound,,kettlebell,0,2.5
+ex_0106,Push-ups,compound,,bodyweight,0,2.5
+ex_0107,Glute bridge,compound,,bodyweight,0,2.5
+ex_0108,Triceps dips,compound,,dip_station,0,2.5
+ex_0109,High-to-low cable fly,isolation,,cable_machine,0,2.5
+ex_0110,Decline dumbbell press,compound,,dumbbell,0,2.5
+ex_0111,Bench press,compound,,barbell,0,2.5
+ex_0112,Stiff-leg deadlift,compound,,barbell,0,2.5
+ex_0113,Reverse pec deck fly,isolation,,pec_deck_machine,0,2.5
+ex_0114,Incline bench press,compound,,barbell,0,2.5
+ex_0115,Cable crossover,isolation,,cable_machine,0,2.5
+ex_0116,Low-to-high cable fly,isolation,,cable_machine,0,2.5
+ex_0117,Single-leg Romanian deadlift,compound,,dumbbell,0,2.5
+ex_0118,Decline push-ups,compound,,bodyweight,0,2.5
+ex_0119,Cable hip adduction,isolation,,cable_machine,0,2.5
+ex_0120,Barbell hip thrust,compound,,barbell,0,2.5
+ex_0121,Dumbbell curl,isolation,,dumbbell,0,2.5
+ex_0122,Diamond push-ups,compound,,bodyweight,0,2.5
+ex_0123,Cable crunch,isolation,,cable_machine,0,2.5
+ex_0124,Bench dips,compound,,flat_bench,0,2.5
+ex_0125,Barbell wrist curl,isolation,,barbell,0,2.5
+ex_0126,Inverted row,compound,,bodyweight,0,2.5
+ex_0127,Underhand barbell row,compound,,barbell,0,2.5
+ex_0128,Smith machine shoulder press,compound,,smith_machine,0,2.5
+ex_0129,Dumbbell shrug,isolation,,dumbbell,0,2.5
+ex_0130,Barbell shrug,isolation,,barbell,0,2.5
+ex_0131,EZ-bar curl,isolation,,ez_bar,0,2.5
+ex_0132,Cable overhead triceps extension,isolation,,cable_machine,0,2.5
+ex_0133,Dumbbell preacher curl,isolation,,dumbbell,0,2.5
+ex_0134,Farmer's carry,compound,,dumbbell,0,2.5
+ex_0135,Kettlebell swing,compound,,kettlebell,0,2.5
+ex_0136,Dead hang,isolation,,pull_up_bar,0,2.5
+ex_0137,Assisted pull-ups,compound,,assisted_pullup_machine,0,2.5
+ex_0138,Barbell rollout,isolation,,barbell,0,2.5
+ex_0139,Resistance band triceps pushdown,isolation,,resistance_bands,0,2.5
+ex_0140,Front raise,isolation,,dumbbell,0,2.5
+ex_0141,Weighted crunches,isolation,,dumbbell,0,2.5
+ex_0142,Leg extension,isolation,,leg_extension_machine,0,2.5
+ex_0143,Resistance band face pull,isolation,,resistance_bands,0,2.5
+ex_0144,Arnold press,compound,,dumbbell,0,2.5
+ex_0145,Pec deck fly,isolation,,pec_deck_machine,0,2.5
+ex_0146,Sissy squat,isolation,,bodyweight,0,2.5
+ex_0147,Bicycle crunch,isolation,,bodyweight,0,2.5
+ex_0148,Leg press,compound,,leg_press_machine,0,2.5
+ex_0149,Concentration curl,isolation,,dumbbell,0,2.5
+ex_0150,Sumo squat,compound,,dumbbell,0,2.5
+ex_0151,Incline dumbbell press,compound,,dumbbell,0,2.5

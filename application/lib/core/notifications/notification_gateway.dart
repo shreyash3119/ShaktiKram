@@ -28,6 +28,15 @@ String? restChannelId({required bool sound, required bool vibrate}) {
 
 /// The phone's notification system. [LocalNotificationGateway] is the real one; tests and unconfigured runs use
 /// [NoNotificationGateway].
+/// Payload of the notification the owner tapped (set from `onDidReceiveNotificationResponse`, or from the launch
+/// notification at cold start). The app shell reads it once and clears it. Skills milestone payloads are `skills:<key>`.
+/// True when a notification payload belongs to Skills (either a milestone alert `skills:<key>`
+/// or a scheduled practice nudge whose signature uses the `skills_reminders` channel).
+bool isSkillsNotificationPayload(String payload) =>
+    payload.startsWith('skills:') || payload.startsWith('v1|${ReminderChannel.skills.id}|');
+
+final ValueNotifier<String?> tappedNotificationPayload = ValueNotifier<String?>(null);
+
 abstract class NotificationGateway {
   Future<void> init();
 
@@ -45,7 +54,15 @@ abstract class NotificationGateway {
   /// How many reminder alarms the phone holds right now (not counting the rest alert or other live notifications).
   Future<int> scheduledReminderCount();
 
-  Future<void> showNow(String title, String body);
+  /// Shows an immediate notification. When [id] is omitted, uses id 9000 (the test notification).
+  /// One-off skill milestone notifications pass ids in 8000-8999, [channel]: [ReminderChannel.skills], and [payload].
+  Future<void> showNow(
+    String title,
+    String body, {
+    int? id,
+    String? payload,
+    ReminderChannel? channel,
+  });
 
   /// Rings at [at], even if the app is closed or the screen is locked: an alarm kept by Android, not a timer in the app.
   /// Replaces any earlier rest alert. Does nothing when both [sound] and [vibrate] are off.
@@ -78,7 +95,13 @@ class NoNotificationGateway implements NotificationGateway {
   Future<int> scheduledReminderCount() async => 0;
 
   @override
-  Future<void> showNow(String title, String body) async {}
+  Future<void> showNow(
+    String title,
+    String body, {
+    int? id,
+    String? payload,
+    ReminderChannel? channel,
+  }) async {}
 
   @override
   Future<void> scheduleRestEnd(DateTime at, {required String title, required String body, bool sound = true, bool vibrate = true}) async {}
@@ -109,7 +132,16 @@ class LocalNotificationGateway implements NotificationGateway {
     tz.setLocalLocation(await _localLocation());
     await _plugin.initialize(
       const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      onDidReceiveNotificationResponse: (r) {
+        final payload = r.payload;
+        if (payload != null && isSkillsNotificationPayload(payload)) tappedNotificationPayload.value = payload;
+      },
     );
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    final launchPayload = launch?.notificationResponse?.payload;
+    if ((launch?.didNotificationLaunchApp ?? false) && launchPayload != null && isSkillsNotificationPayload(launchPayload)) {
+      tappedNotificationPayload.value = launchPayload;
+    }
     for (final c in ReminderChannel.values) {
       // High importance: sound and a pop-up (heads-up) banner, like other apps.
       await _android?.createNotificationChannel(
@@ -299,9 +331,21 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
-  Future<void> showNow(String title, String body) async {
+  Future<void> showNow(
+    String title,
+    String body, {
+    int? id,
+    String? payload,
+    ReminderChannel? channel,
+  }) async {
     await init();
-    await _plugin.show(9000, title, body, _details(ReminderChannel.test));
+    await _plugin.show(
+      id ?? 9000,
+      title,
+      body,
+      _details(channel ?? ReminderChannel.test),
+      payload: payload,
+    );
   }
 
   @override

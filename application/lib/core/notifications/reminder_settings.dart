@@ -84,6 +84,9 @@ class ReminderSettings {
     this.syncMode = SyncReminderMode.weekly,
     this.syncDays = 1 << 6, // Sunday
     this.syncMinutes = 20 * 60,
+    this.skills = false,
+    this.skillsDays = defaultTrainingDays,
+    this.skillsMinutes = 18 * 60,
   });
 
   /// Monday, Wednesday and Friday. Bit 0 is Monday, bit 6 is Sunday.
@@ -106,8 +109,14 @@ class ReminderSettings {
   final int syncDays;
   final int syncMinutes;
 
+  /// Scheduled practice nudges for active skills (default off until the owner starts a skill).
+  final bool skills;
+  final int skillsDays;
+  final int skillsMinutes;
+
   bool trains(int weekday) => trainingDays & (1 << (weekday - 1)) != 0;
   bool syncOn(int weekday) => syncDays & (1 << (weekday - 1)) != 0;
+  bool skillsOn(int weekday) => skillsDays & (1 << (weekday - 1)) != 0;
 
   ReminderSettings copyWith({
     bool? workout,
@@ -122,6 +131,9 @@ class ReminderSettings {
     SyncReminderMode? syncMode,
     int? syncDays,
     int? syncMinutes,
+    bool? skills,
+    int? skillsDays,
+    int? skillsMinutes,
   }) => ReminderSettings(
     workout: workout ?? this.workout,
     leaveForGym: leaveForGym ?? this.leaveForGym,
@@ -135,9 +147,12 @@ class ReminderSettings {
     syncMode: syncMode ?? this.syncMode,
     syncDays: syncDays ?? this.syncDays,
     syncMinutes: syncMinutes ?? this.syncMinutes,
+    skills: skills ?? this.skills,
+    skillsDays: skillsDays ?? this.skillsDays,
+    skillsMinutes: skillsMinutes ?? this.skillsMinutes,
   );
 
-  bool get anyOn => workout || leaveForGym || supplements || water || reassessment || syncReminder;
+  bool get anyOn => workout || leaveForGym || supplements || water || reassessment || syncReminder || skills;
 }
 
 /// The settings keys double as the toggle names used on the Notifications page.
@@ -154,6 +169,9 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
   static const kSyncMode = 'rem_sync_mode';
   static const kSyncDays = 'rem_sync_days';
   static const kSyncTime = 'rem_sync_min';
+  static const kSkillsOn = 'rem_skills';
+  static const kSkillsDays = 'rem_skills_days';
+  static const kSkillsTime = 'rem_skills_min';
 
   @override
   ReminderSettings build() {
@@ -172,6 +190,9 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
       syncMode: SyncReminderMode.values[(s.getInt(kSyncMode) ?? d.syncMode.index).clamp(0, 2)],
       syncDays: s.getInt(kSyncDays) ?? d.syncDays,
       syncMinutes: s.getInt(kSyncTime) ?? d.syncMinutes,
+      skills: s.getBool(kSkillsOn) ?? d.skills,
+      skillsDays: s.getInt(kSkillsDays) ?? d.skillsDays,
+      skillsMinutes: s.getInt(kSkillsTime) ?? d.skillsMinutes,
     );
   }
 
@@ -235,6 +256,21 @@ class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
   void setSyncMinutes(int v) {
     state = state.copyWith(syncMinutes: v);
     _store.setInt(kSyncTime, v);
+  }
+
+  void setSkills(bool v) {
+    state = state.copyWith(skills: v);
+    _store.setBool(kSkillsOn, v);
+  }
+
+  void setSkillsDays(int mask) {
+    state = state.copyWith(skillsDays: mask);
+    _store.setInt(kSkillsDays, mask);
+  }
+
+  void setSkillsMinutes(int v) {
+    state = state.copyWith(skillsMinutes: v);
+    _store.setInt(kSkillsTime, v);
   }
 }
 

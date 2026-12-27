@@ -326,7 +326,7 @@ void main() {
 
       expect(find.text('Schedule · this week'), findsNothing);
       expect(find.text('No split active'), findsOneWidget);
-      expect(find.text('Activate one to plan your week.'), findsOneWidget);
+      expect(find.text('Activate one to plan your weeks.'), findsOneWidget);
       expect(find.text('THIS WEEK'), findsOneWidget);
 
       final monday = mondayOf(todayDate());

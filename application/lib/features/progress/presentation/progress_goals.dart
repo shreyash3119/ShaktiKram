@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../training/presentation/training_format.dart';
 import '../data/progress_local.dart';
 import '../data/progress_math.dart';
@@ -105,6 +107,10 @@ class GoalTrajectoryCard extends ConsumerWidget {
               padding: EdgeInsets.only(top: 4),
               child: MutedText('The shaded cone is a pace 30% slower to 30% faster than your last week.', size: 12),
             ),
+          const IntelligenceObservationsCard(
+            screen: IntelligenceScreen.progressGoals,
+            title: 'Body context',
+          ),
         ],
       ),
     );

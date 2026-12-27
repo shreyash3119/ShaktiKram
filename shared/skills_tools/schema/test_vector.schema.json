@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/test_vector.schema.json",
+  "title": "SKX skills JSON test vector file",
+  "description": "Contract convention: { function, cases: [ { name, input, expect } ] }. `skill_key`, `kb_file`, `vector_status` are file-level metadata added by Claude C (the engine needs to know which kb to pass) and are flagged for Claude A. `expect` is a SUBSET check. Arrays of objects keyed by stage_key / checkpoint_key / set_id are matched by key (proposed matcher, see RULES.md 12). C1.1: kb_file is repo-relative; mergeRecommendations vectors have null skill_key/kb_file; synthetic=true marks synthetic KB fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "function",
+    "skill_key",
+    "kb_file",
+    "vector_status",
+    "cases"
+  ],
+  "properties": {
+    "function": {
+      "enum": [
+        "assessSkill",
+        "assessSkill+extension_v1",
+        "recommend+context_v1",
+        "mergeRecommendations"
+      ]
+    },
+    "skill_key": {
+      "oneOf": [
+        {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kb_file": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Repo-relative path of the skill JSON. Exercises are read from <dir of skills/>/../exercises.json. null for mergeRecommendations."
+    },
+    "vector_status": {
+      "enum": [
+        "contract_exact",
+        "approved_extension",
+        "approved_context",
+        "synthetic_metric_contract",
+        "merge_spec"
+      ]
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "input",
+          "expect"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "input": {
+            "type": "object"
+          },
+          "expect": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "true = fixtures use a synthetic test KB, never shipped in application/assets."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

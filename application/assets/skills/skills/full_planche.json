@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "skill_key": "full_planche",
+  "name": "Full planche",
+  "aliases": [
+    "planche"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "Straight-arm support with the body horizontal and the feet off the ground, built from push-up, lean, tuck, advanced tuck and intermediate stages. Holds are logged as duration exercises.",
+  "target_definition": {
+    "text": "Hold a straight, horizontal body on straight arms with the feet off the ground (FIG lists planche and straddle planche as 2 s holds).",
+    "not_interchangeable": [
+      "planche on rings (support scale)",
+      "planche push-up",
+      "pseudo-planche push-up",
+      "one-arm planche"
+    ],
+    "out_of_scope": [
+      "rings planche",
+      "planche push-up",
+      "weighted planche"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "push_up_foundation",
+      "order": 1,
+      "name": "Push-up and wrist foundation",
+      "description": "Push-ups on the floor with wrist preparation.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_push_up_10",
+          "label": "Push-up 10 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 10,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "S17 lists the push-up base without a retrieved number; push-up reps DO satisfy the push-up stage directly (IR14). Proposed; needs owner review."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "pl_push_up_10"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "push_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              8,
+              15
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17"
+      ]
+    },
+    {
+      "stage_key": "planche_lean",
+      "order": 2,
+      "name": "Planche lean and frog stand",
+      "description": "Straight-arm lean with feet on the floor; frog stand and pseudo-planche push-ups as drills.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "push_up_foundation",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "pl_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_lean_30s_x2",
+          "label": "Planche lean 30 s (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "planche_lean",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 30,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": "10/20/30 s ladder; move on at 30 s",
+                "note": "vendor, single set"
+              }
+            ],
+            "rationale": "Single vendor value; two sets is proposed repeatability policy. Guide summary only (quality C)."
+          }
+        },
+        {
+          "checkpoint_key": "pl_wrist_readiness_confirmed",
+          "label": "Wrist readiness self-confirmed",
+          "scope": "readiness",
+          "role": "mobility_readiness",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My wrists feel ready for planche-lean loading and nothing hurts when I lean over my hands.",
+            "valid_days": null
+          },
+          "safety_note": "Stop if a wrist, elbow or shoulder hurts. This is not medical clearance.",
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S19"
+            ],
+            "rationale": "General wrist-loading literature only; advisory, strength never clears it."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "pl_lean_30s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "planche_lean",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              30
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "frog_stand",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "pseudo_planche_push_up",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "support_hold",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23",
+        "S19"
+      ],
+      "reconciliation_note": "Push-ups, dips and pseudo-planche push-ups never satisfy a hold (IR14)."
+    },
+    {
+      "stage_key": "tuck_planche",
+      "order": 3,
+      "name": "Tuck planche",
+      "description": "Knees tucked, feet off the floor, straight arms.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "planche_lean",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "pl_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_tuck_10s_x2",
+          "label": "Tuck planche 10 s (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "tuck_planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 10,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "rationale": "No source value for this step (the ladder ends at the 30 s lean). Mirrors the lower bound of the advanced-tuck range; needs owner review."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "pl_tuck_10s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "tuck_planche",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              5,
+              10
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S01"
+      ]
+    },
+    {
+      "stage_key": "advanced_tuck_planche",
+      "order": 4,
+      "name": "Advanced tuck planche",
+      "description": "Hips open, back flat, knees tucked.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "tuck_planche",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "pl_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_adv_tuck_10s_x2",
+          "label": "Advanced tuck planche 10 s (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "advanced_tuck_planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 10,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": "15",
+                "note": "vendor move-on"
+              },
+              {
+                "source_id": "S17",
+                "value": "10-15 (quick plans) to 60 s (strict gymnastics)",
+                "note": "reported by the vendor, unverified (C04)"
+              }
+            ],
+            "rationale": "C04: the 60 s vs 10-15 s disagreement is unresolved; lower edge with two sets."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "pl_adv_tuck_10s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "advanced_tuck_planche",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              5,
+              10
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S02"
+      ],
+      "reconciliation_note": "Dumbbell/band/cable assist exercises never satisfy a checkpoint (IR15; S02 is a rings sample)."
+    },
+    {
+      "stage_key": "intermediate_planche",
+      "order": 5,
+      "name": "Straddle or half-lay planche (alternative paths)",
+      "description": "Any one of straddle or half-lay completes the stage.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "advanced_tuck_planche",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "pl_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_straddle_8s_x2",
+          "label": "Straddle planche 8 s (2 sets, path A)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "straddle_planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 8,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "rationale": "No source value. FIG lists straddle planche as a 2 s hold (S01); proposed shorter hold for a longer lever."
+          }
+        },
+        {
+          "checkpoint_key": "pl_half_lay_8s_x2",
+          "label": "Half-lay planche 8 s (2 sets, path B)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "half_lay_planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 8,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "No source value."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [],
+        "any_of": [
+          [
+            "pl_straddle_8s_x2"
+          ],
+          [
+            "pl_half_lay_8s_x2"
+          ]
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "straddle_planche",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              4,
+              8
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "half_lay_planche",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              4,
+              8
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S01",
+        "S17"
+      ]
+    },
+    {
+      "stage_key": "full_planche",
+      "order": 6,
+      "name": "Full planche",
+      "description": "Body horizontal and straight, feet off the ground, straight arms.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "intermediate_planche",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "pl_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "pl_full_3s",
+          "label": "Full planche 3 s (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 3,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S01"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 3,
+                "note": "L1 first-valid"
+              },
+              {
+                "source_id": "S01",
+                "value": 2,
+                "note": "valid execution, judged"
+              }
+            ],
+            "rationale": "First demonstration, below proficiency."
+          }
+        },
+        {
+          "checkpoint_key": "pl_full_6s_x2",
+          "label": "Full planche 6 s (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 6,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 6,
+                "note": "L2 repeatable, single set"
+              }
+            ],
+            "rationale": "One vendor; two sets is proposed policy."
+          }
+        },
+        {
+          "checkpoint_key": "pl_full_8s_x3_session",
+          "label": "Full planche 8 s x 3 sets in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "planche",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 8,
+          "unit": "s",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 10,
+                "note": "L3 move-on - NOT used as mastery"
+              }
+            ],
+            "rationale": "No source defines mastery (G02). Proposed: a full 3-set prescription in one session on 3 dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "pl_full_form_confirmed",
+          "label": "Planche line self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My planche has a horizontal, straight body line with straight arms and my feet off the ground.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S01"
+            ],
+            "rationale": "Body line and straight arms are not visible in seconds."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "pl_full_3s",
+          "pl_full_6s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "planche",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 4,
+            "hold_s": [
+              3,
+              8
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S01",
+        "S17"
+      ]
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "full_planche",
+      "checkpoints": [
+        "pl_full_3s"
+      ],
+      "note": "Logged hold only; line unconfirmed unless pl_full_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "full_planche",
+      "checkpoints": [
+        "pl_full_6s_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "full_planche",
+    "checkpoints": [
+      "pl_full_8s_x3_session",
+      "pl_full_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 holds of 8 s in ONE session on at least 3 distinct local dates, with the body line self-confirmed. The vendor's 10 s move-on is not a mastery standard. All values proposed (O2).",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "planche",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "hold_s": [
+        3,
+        6
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [
+    {
+      "checkpoint_key": "pl_wrist_readiness_confirmed",
+      "advisory_text": "Wrist readiness for planche loading is not confirmed. This is advisory, not clearance either way: stop if a wrist, elbow or shoulder hurts, and consider professional advice for persistent pain.",
+      "mandatory": false,
+      "evidence_basis": "S19 general wrist-loading literature; no planche readiness standard."
+    }
+  ],
+  "dependencies": [],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "equipment",
+      "needed": "parallettes",
+      "handling": "Approved additive key (O5). Floor and parallettes planche are not distinguished; no pilot exercise requires it.",
+      "status": "not_needed_by_pilot"
+    },
+    {
+      "kind": "equipment",
+      "needed": "rings",
+      "handling": "Approved additive key (O5). Rings planche is out of scope.",
+      "status": "not_needed_by_pilot"
+    }
+  ],
+  "limitations": [
+    "Only one source gives planche stage values (S17, quality C); the 60 s vs 10-15 s advanced-tuck disagreement (C04) is unresolved; the only peer-reviewed study is a rings sample (S02).",
+    "Floor, parallettes and rings are not interchangeable; only floor/parallettes are assumed and are not distinguished.",
+    "Body line and straight arms are self_report only; push-ups, dips, pseudo-planche push-ups and assist exercises never satisfy a hold (IR14, IR15).",
+    "Tuck, intermediate and mastery values have no source (independent proposals); all thresholds are proposed (O2).",
+    "No unilateral variant exists; weighted planche is not trackable (duration exercises carry no load).",
+    "Serratus anterior and scapular protractors have no muscle key; nearest keys are not equivalents."
+  ],
+  "source_ids": [
+    "S01",
+    "S02",
+    "S17",
+    "S19",
+    "S23"
+  ]
+}

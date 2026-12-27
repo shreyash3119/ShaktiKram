@@ -14,6 +14,44 @@ class AppConfig {
   /// works and the Reports screen says the service is not set up. Never put a key or token here.
   static const reportApiUrl = String.fromEnvironment('REPORT_API_URL');
 
+  /// Opt-in transport capability for additive IT-09 columns (`type_confirmed_at`,
+  /// `occurred_at`, `tz_offset_minutes`). Defaults strictly to `false` so
+  /// unverified backends always use [ServerCapabilities.legacy].
+  static const enableIt09AdditiveSync =
+      bool.fromEnvironment('SKX_SYNC_IT09_ADDITIVE');
+
+  /// Exact origin (`scheme://host[:port]`) of the backend verified to have
+  /// applied `20261224000100_intelligence_additive_columns.sql`. Additive sync
+  /// is enabled ONLY when [enableIt09AdditiveSync] is true AND the active
+  /// Supabase URL matches this origin.
+  static const it09AdditiveVerifiedUrl =
+      String.fromEnvironment('SKX_SYNC_IT09_ADDITIVE_URL');
+
+  static String? _originOf(String raw) {
+    final uri = Uri.tryParse(raw.trim());
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return null;
+    final defaultPort = scheme == 'https' ? 443 : 80;
+    final port = uri.hasPort ? uri.port : defaultPort;
+    return '$scheme://${uri.host.toLowerCase()}:$port';
+  }
+
+  /// Returns `true` only when additive sync is explicitly opted in AND
+  /// [activeSupabaseUrl] matches [verifiedUrl] (defaults to
+  /// [it09AdditiveVerifiedUrl]). Any mismatch or blank value fails closed to
+  /// `false` ([ServerCapabilities.legacy]).
+  static bool allowsIt09AdditiveSyncFor(
+    String activeSupabaseUrl, {
+    bool enabled = enableIt09AdditiveSync,
+    String verifiedUrl = it09AdditiveVerifiedUrl,
+  }) {
+    if (!enabled) return false;
+    final activeOrigin = _originOf(activeSupabaseUrl);
+    final verifiedOrigin = _originOf(verifiedUrl);
+    return activeOrigin != null && activeOrigin == verifiedOrigin;
+  }
+
   /// Null when the configuration is usable, otherwise a message for the owner.
   static String? get problem =>
       checkConfig(url: supabaseUrl, publishableKey: supabasePublishableKey);

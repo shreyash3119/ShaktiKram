@@ -1,0 +1,28 @@
+{
+  "schema_version": "skx_ml_parity_v1.0",
+  "model_id": "real_data",
+  "generated_by": "python_reference",
+  "generated_at_utc": "2026-12-23T10:32:02.058673+00:00",
+  "deidentified": true,
+  "known_limitations": [
+    "All 151/151 legacy exercises lack explicit exercise_type confirmation.",
+    "profile_versions.sex and waist_cm are absent in real records.",
+    "real_profile_versions.csv records two DOB years: pv_01 (effective 2026-09-01, 172.0 cm) = age 22 at 2026-12-09 (active for 2026-11-10 & 2026-11-17 weight logs); pv_02 (effective 2026-12-09T09:59:13Z, 174.0 cm) = age 21 at 2026-12-09. Neither modified.",
+    "Only 2 daily_checkins (thin history, no occurred_at).",
+    "Zero injuries, planned_breaks, break_events, or muscle_targets in real DB.",
+    "Native exercise_muscles requires semantic review (D-F06 conditional)."
+  ],
+  "files": {
+    "expected_phase_d_app_validation_summary.json": "881d4c44fcdff04635b8052575b21dccdcbd2281583bac3bcfdc2bf01a50fcd3",
+    "export_manifest.json": "e1de2e5f65917c4638f3362e8657afdfc9c1a0c8e22ddef3069c9705b4c3d32f",
+    "real_body_measurements.csv": "17bbd4aca89370f424b34f0f471136e58c947e5181e8884234b4214c9507272c",
+    "real_daily_checkins.csv": "b3a758be73f838a65e251143e9a8b18c0513a77ef1042b83b9b9b7f394d983a2",
+    "real_exercise_muscles.csv": "ac3d75c9e3c39decc2455443f9e806c681231796f49b4aba46f9ae41b76dcb30",
+    "real_exercises.csv": "94f9038e379348a772e2104c55e7f444efd387672a516841843f41a89d3f66df",
+    "real_muscle_assessment_items.csv": "5da78c90a55c60a6a938e6007b95aafe1310f4e020a91902c8c368d983636e22",
+    "real_pain_entries.csv": "35a3a831d9629a23bae78d409b00cf3afd93d12196590d0b9ff4cb6224d24adc",
+    "real_profile_versions.csv": "3a4db344d1824512d0f576af473272259d184fcfd0d39e25e99bb54e7a2ba5a9",
+    "real_schedule_entries.csv": "6e5f9fe315f8663594493a183f329a25259eb0c850370305cd35357059caf3f8",
+    "real_workouts_sets.csv": "c899caee0899f74718cd7c9f6b5f8a7a7f1b52a03119ebe96b40735ade1536eb"
+  }
+}

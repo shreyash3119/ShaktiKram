@@ -27,6 +27,7 @@ enum ReminderChannel {
   water('water_reminders', 'Water', 'Hydration reminders through the day'),
   progress('progress_reminders', 'Progress check-in', 'Periodic progress check-in'),
   sync('sync_reminders', 'Sync reminder', 'Reminds you to sync when changes are waiting'),
+  skills('skills_reminders', 'Skills', 'Practice nudges and milestones for started skills'),
   test('test_notifications', 'Test', 'Test notification from Settings');
 
   const ReminderChannel(this.id, this.label, this.description);
@@ -169,6 +170,22 @@ List<PlannedReminder> planReminders({
             repeat: ReminderRepeat.weekly,
           ));
         }
+    }
+  }
+
+  // Skills practice nudges use reserved ids 7000-7999 (default off until a skill is started).
+  if (settings.skills) {
+    for (var weekday = 1; weekday <= 7; weekday++) {
+      if (!settings.skillsOn(weekday)) continue;
+      final name = weekdayNames[weekday - 1];
+      out.add(PlannedReminder(
+        id: 7000 + weekday,
+        channel: ReminderChannel.skills,
+        title: 'Skill practice',
+        body: '$name is a skill practice day. Log your skill work inside your normal workout.',
+        at: nextWeekly(weekday, settings.skillsMinutes),
+        repeat: ReminderRepeat.weekly,
+      ));
     }
   }
   return out;

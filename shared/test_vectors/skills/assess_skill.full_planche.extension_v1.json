@@ -1,0 +1,781 @@
+{
+  "function": "assessSkill+extension_v1",
+  "skill_key": "full_planche",
+  "kb_file": "application/assets/skills/skills/full_planche.json",
+  "vector_status": "approved_extension",
+  "cases": [
+    {
+      "name": "pl_01_no_history",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "none",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": null
+      }
+    },
+    {
+      "name": "pl_02_beginner_push_ups_complete_the_foundation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "push_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "push_up_foundation",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "push_up_foundation",
+        "highest_historical_engaged_stage_key": "push_up_foundation"
+      }
+    },
+    {
+      "name": "pl_03_push_ups_pseudo_planche_and_frog_stand_never_verify_a_hold",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "push_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 30,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "pseudo_planche_push_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "y1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 15,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "frog_stand",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "z1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 40,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "push_up_foundation",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "push_up_foundation",
+        "highest_historical_engaged_stage_key": "push_up_foundation"
+      }
+    },
+    {
+      "name": "pl_04_tuck_planche_complete_places_at_the_advanced_tuck",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "tuck_planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "t1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 11,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "t2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "t3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 10,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "tuck_planche",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "tuck_planche",
+        "highest_historical_engaged_stage_key": "tuck_planche"
+      }
+    },
+    {
+      "name": "pl_05_straddle_path_completes_the_intermediate_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "straddle_planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "s1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "s2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "intermediate_planche",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "intermediate_planche",
+        "highest_historical_engaged_stage_key": "intermediate_planche"
+      }
+    },
+    {
+      "name": "pl_06_first_achievement_is_not_proficiency",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-06",
+                "sets": [
+                  {
+                    "set_id": "m1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 4,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_planche",
+        "milestones": {
+          "first_achievement": {
+            "state": "current",
+            "first_achieved_on": "2026-12-06",
+            "technique_confirmed": false
+          },
+          "proficiency": {
+            "state": "not_reached"
+          },
+          "mastery": {
+            "state": "not_reached"
+          }
+        }
+      }
+    },
+    {
+      "name": "pl_07_mastery_three_dates_full_prescription_and_line_confirmed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "pa1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pa2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pa3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "pb1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pb2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pb3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "pc1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pc2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pc3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [
+          {
+            "checkpoint_key": "pl_full_form_confirmed",
+            "confirmed_on": "2026-12-08"
+          }
+        ],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_planche",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_planche",
+        "highest_historical_engaged_stage_key": "full_planche",
+        "milestones": {
+          "mastery": {
+            "state": "current",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "pl_08_mastery_blocked_without_line_confirmation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "pa1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pa2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pa3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "pb1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pb2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pb3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "pc1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pc2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "pc3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_planche",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_planche",
+        "highest_historical_engaged_stage_key": "full_planche",
+        "milestones": {
+          "mastery": {
+            "state": "not_reached",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": false
+          }
+        }
+      }
+    },
+    {
+      "name": "pl_09_stale_history_reentry_one_stage_lower",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 7,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "stale_reentry",
+        "historical_exceeds_current": true,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_planche",
+        "highest_historical_engaged_stage_key": "full_planche"
+      }
+    },
+    {
+      "name": "pl_10_invalid_and_incomplete_records_are_ignored",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "planche",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-11",
+                "sets": [
+                  {
+                    "set_id": "g1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 4,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i1",
+                    "set_type": "warmup",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 9,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i2",
+                    "set_type": "working",
+                    "completed": false,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 8,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 0,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_planche",
+        "ignored_evidence": [
+          {
+            "set_id": "i1",
+            "reason_code": "NOT_WORKING"
+          },
+          {
+            "set_id": "i2",
+            "reason_code": "NOT_COMPLETED"
+          },
+          {
+            "set_id": "i3",
+            "reason_code": "INVALID_VALUE"
+          },
+          {
+            "set_id": "i4",
+            "reason_code": "INVALID_VALUE"
+          }
+        ]
+      }
+    }
+  ]
+}

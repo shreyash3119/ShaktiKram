@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "status": "owner_approved_pending_migration",
+  "source": "Owner decision O5 (approved) via A1 Q7",
+  "note": "Additive equipment keys for Skills. Not applied to the repository by this package: Claude B adds them to equipment.json/seed and Claude A adds one line to the app's equipment grouping. Until then the validator merges these with the repository list.",
+  "equipment": [
+    {
+      "key": "parallettes",
+      "label": "Parallettes"
+    },
+    {
+      "key": "rings",
+      "label": "Rings"
+    },
+    {
+      "key": "wall",
+      "label": "Wall"
+    },
+    {
+      "key": "box_step",
+      "label": "Box / step"
+    },
+    {
+      "key": "suspension_trainer",
+      "label": "Suspension trainer"
+    }
+  ]
+}

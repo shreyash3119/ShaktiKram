@@ -111,10 +111,16 @@ class NavRow extends StatelessWidget {
               child: Icon(Icons.info_outline, color: p.link, size: 22),
             ),
             const SizedBox(width: 14),
-            Text(title, style: TextStyle(color: p.text, fontSize: 19)),
+            Expanded(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: p.text, fontSize: 19),
+              ),
+            ),
             if (summary != null) ...[
               const SizedBox(width: 10),
-              Expanded(
+              Flexible(
                 child: Text(
                   summary!,
                   textAlign: TextAlign.end,
@@ -122,8 +128,7 @@ class NavRow extends StatelessWidget {
                   style: TextStyle(color: p.muted, fontSize: 15),
                 ),
               ),
-            ] else
-              const Spacer(),
+            ],
           ],
         ),
       ),

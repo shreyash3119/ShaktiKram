@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/exercise_vocabulary.schema.json",
+  "title": "SKX skill-side exercise vocabulary (kb/exercises.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kb_version",
+    "exercises"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kb_version": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    }
+  },
+  "$defs": {
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exercise_key",
+        "name",
+        "aliases",
+        "exercise_type",
+        "category",
+        "muscles",
+        "equipment",
+        "laterality",
+        "logging_convention",
+        "provenance",
+        "catalogue"
+      ],
+      "properties": {
+        "exercise_key": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exercise_type": {
+          "enum": [
+            "weighted",
+            "bodyweight",
+            "weighted_bodyweight",
+            "assisted",
+            "duration"
+          ]
+        },
+        "category": {
+          "enum": [
+            "compound",
+            "isolation"
+          ]
+        },
+        "muscles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "primary",
+            "secondary"
+          ],
+          "properties": {
+            "primary": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "secondary": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "equipment": {
+          "type": "string"
+        },
+        "variant_of": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "regression_of": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "progression_of": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          }
+        },
+        "laterality": {
+          "enum": [
+            "bilateral",
+            "unilateral_unsided",
+            "unilateral_side_variant",
+            "unilateral_supporting"
+          ],
+          "description": "unilateral_unsided = parent of side variants (evidence from it can never verify a side); unilateral_side_variant = *_left/*_right; unilateral_supporting = unilateral drill never used for checkpoints, so no side variants are defined."
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "side_of": {
+          "description": "For *_left/*_right keys: the unsided parent exercise.",
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "sides": {
+          "description": "For an unsided unilateral parent: its two side-specific keys.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "left",
+            "right"
+          ],
+          "properties": {
+            "left": {
+              "$ref": "checkpoint.schema.json#/$defs/key"
+            },
+            "right": {
+              "$ref": "checkpoint.schema.json#/$defs/key"
+            }
+          }
+        },
+        "logging_convention": {
+          "description": "How the owner is expected to log it so the evidence is readable (never encode seconds as reps).",
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name_basis",
+            "muscle_basis"
+          ],
+          "properties": {
+            "name_basis": {
+              "enum": [
+                "common_term",
+                "independent"
+              ]
+            },
+            "muscle_basis": {
+              "enum": [
+                "independent_proposal"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "catalogue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "basis"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "existing_reuse",
+                "seed_new"
+              ]
+            },
+            "basis": {
+              "enum": [
+                "a1_verified",
+                "not_in_catalogue_assumed_b_to_name_check"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "laterality": {
+                "const": "unilateral_side_variant"
+              }
+            },
+            "required": [
+              "laterality"
+            ]
+          },
+          "then": {
+            "required": [
+              "side",
+              "side_of"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "laterality": {
+                "const": "unilateral_unsided"
+              }
+            },
+            "required": [
+              "laterality"
+            ]
+          },
+          "then": {
+            "required": [
+              "sides"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "handstand_push_up",
+  "kb_file": "application/assets/skills/skills/handstand_push_up.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_handstand_push_up_01_replace_wall_variation_with_the_freestanding_variation",
+      "input": {
+        "assessment": {
+          "skill_key": "handstand_push_up",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "freestanding_hspu",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "pike_push_up",
+              "to": "freestanding_hspu",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "pike_push_up",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_pike_8_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_negative",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_wall_neg_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_overhead_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_hspu",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_wall_hspu_5",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "freestanding_hspu",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_free_1",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_3x3_session",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "wall_handstand_push_up",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "w1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 6,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "w2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Push day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "wall_handstand_push_up"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "wall_handstand_push_up"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "15c42de00a6c0e65",
+            "skill_key": "handstand_push_up",
+            "kind": "replace",
+            "exercise_key": "freestanding_handstand_push_up",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "wall_handstand_push_up"
+          },
+          {
+            "id": "f120a74e5e1978cb",
+            "skill_key": "handstand_push_up",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "5c048fb037b09df8",
+            "skill_key": "handstand_push_up",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_push_up",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_handstand_push_up_02_mastered_continue_has_no_next_checkpoint",
+      "input": {
+        "assessment": {
+          "skill_key": "handstand_push_up",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "freestanding_hspu",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "pike_push_up",
+              "to": "freestanding_hspu",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "pike_push_up",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_pike_8_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_negative",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_wall_neg_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_overhead_readiness_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "wall_hspu",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_wall_hspu_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "freestanding_hspu",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "hp_free_1",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_3_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_3x3_session",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "hp_free_form_confirmed",
+                  "status": "attested",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": true
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "freestanding_handstand_push_up",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-11-10",
+                  "sets": [
+                    {
+                      "set_id": "ha1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "ha2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "ha3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-11-24",
+                  "sets": [
+                    {
+                      "set_id": "hb1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "hb2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "hb3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sC",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "hc1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "hc2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "hc3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [
+            {
+              "checkpoint_key": "hp_free_form_confirmed",
+              "confirmed_on": "2026-12-08"
+            }
+          ],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Push day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "freestanding_handstand_push_up"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "freestanding_handstand_push_up"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "f120a74e5e1978cb",
+            "skill_key": "handstand_push_up",
+            "kind": "add",
+            "exercise_key": "wrist_prep",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "5c048fb037b09df8",
+            "skill_key": "handstand_push_up",
+            "kind": "note",
+            "exercise_key": "freestanding_handstand_push_up",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "6121021d61cf099b",
+            "skill_key": "handstand_push_up",
+            "kind": "continue",
+            "exercise_key": "freestanding_handstand_push_up",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Push day",
+            "next_checkpoint_key": null
+          }
+        ]
+      }
+    }
+  ]
+}

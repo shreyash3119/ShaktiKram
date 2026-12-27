@@ -27,6 +27,7 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
   late final TextEditingController _dob = TextEditingController(text: widget.current?.dateOfBirth ?? '');
   late final TextEditingController _height = TextEditingController(text: _num(widget.current?.heightCm));
   late String? _level = widget.current?.level;
+  late String? _sex = widget.current?.sex;
   String? _error;
   bool _busy = false;
 
@@ -71,6 +72,8 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
             dateOfBirth: _dob.text.trim().isEmpty ? null : _dob.text.trim(),
             heightCm: h,
             level: _level,
+            sex: _sex,
+            clearSex: _sex == null && widget.current?.sex != null,
           );
       if (mounted) Navigator.of(context).pop();
     } on ArgumentError catch (e) {
@@ -131,6 +134,32 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
                     selected: _level == l,
                     onSelected: (_) => setState(() => _level = l),
                   ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Sex (optional)', style: TextStyle(color: p.muted, fontSize: 14)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('profile-sex-M'),
+                  label: const Text('Male'),
+                  selected: _sex == 'M',
+                  onSelected: (_) => setState(() => _sex = 'M'),
+                ),
+                ChoiceChip(
+                  key: const Key('profile-sex-F'),
+                  label: const Text('Female'),
+                  selected: _sex == 'F',
+                  onSelected: (_) => setState(() => _sex = 'F'),
+                ),
+                ChoiceChip(
+                  key: const Key('profile-sex-none'),
+                  label: const Text('Not set'),
+                  selected: _sex == null,
+                  onSelected: (_) => setState(() => _sex = null),
+                ),
               ],
             ),
             if (_error != null) ...[

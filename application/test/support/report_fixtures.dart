@@ -280,14 +280,20 @@ class FakeReportingGateway implements ReportingGateway {
     return result ?? summaryJson();
   }
 
+  final List<Map<String, dynamic>?> capturedSnapshots = [];
+
   @override
   Future<DownloadedFile> downloadReport({
     required Map<String, String> query,
     required ReportFormat format,
     required String directory,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
   }) async {
-    events.add('report:${format.wire}:${query['period']}');
+    capturedSnapshots.add(intelligenceSnapshot);
+    events.add(
+      'report:${format.wire}:${query['period']}${intelligenceSnapshot != null ? ':post' : ':get'}',
+    );
     final e = error;
     if (e != null) throw e;
     return _write(directory, 'report.${format.wire}');

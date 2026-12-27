@@ -20,6 +20,7 @@ class Exercise {
     this.isCustom = true,
     this.removedOn,
     this.exerciseType = ExerciseType.weighted,
+    this.typeConfirmedAt,
   });
 
   final String id;
@@ -28,6 +29,10 @@ class Exercise {
 
   /// How the exercise is logged (weighted, bodyweight, ...). Older exercises have no value and are weighted.
   final ExerciseType exerciseType;
+
+  /// When the owner explicitly confirmed [exerciseType]. Null means legacy/unconfirmed.
+  final DateTime? typeConfirmedAt;
+  bool get isTypeConfirmed => typeConfirmedAt != null;
   final String? equipmentId;
   final String? notes;
   final bool isCustom;
@@ -46,6 +51,7 @@ class Exercise {
     isCustom: r['is_custom'] != false,
     removedOn: r['removed_on'] as String?,
     exerciseType: ExerciseType.fromWire(r['exercise_type'] as String?),
+    typeConfirmedAt: _time(r['type_confirmed_at']),
   );
 }
 

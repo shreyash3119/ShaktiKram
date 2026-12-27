@@ -144,9 +144,12 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
   /// The next draft row takes the keyboard focus (the keyboard was open when the set was confirmed).
   bool _refocusReps = false;
 
+  late final LiveWorkoutService _liveService;
+
   @override
   void initState() {
     super.initState();
+    _liveService = ref.read(liveWorkoutServiceProvider);
     WidgetsBinding.instance.addObserver(this);
     // The ongoing workout notification hands its quick actions to this screen while it is open (see WorkoutNotificationRunner).
     if (!_historical) WorkoutScreenRegistry.current = this;
@@ -257,7 +260,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
 
   // ---- Saved workout state (rest, pause, open exercise, typed values) ----
 
-  LiveWorkoutService get _live => ref.read(liveWorkoutServiceProvider);
+  LiveWorkoutService get _live => _liveService;
 
   /// A failed save of screen state never interrupts the workout (the logged sets are saved separately).
   void _persistSafe(Future<void> save) => unawaited(save.catchError((Object _) {}));

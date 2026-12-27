@@ -8,6 +8,9 @@ import 'package:shaktikram/features/lifestyle/data/lifestyle_readiness.dart';
 import 'support/fakes.dart';
 
 Future<Harness> _open(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final h = Harness.ready();
   await tester.pumpWidget(
     ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()),
@@ -27,7 +30,10 @@ Future<void> _tapVisible(WidgetTester tester, Finder target) async {
 }
 
 Future<void> _pill(WidgetTester tester, String label) async {
-  await tester.tap(find.byKey(Key('tab-$label')));
+  final tab = find.byKey(Key('tab-$label'));
+  await tester.ensureVisible(tab);
+  await tester.pumpAndSettle();
+  await tester.tap(tab);
   await tester.pumpAndSettle();
 }
 
@@ -135,8 +141,7 @@ void main() {
     await _pill(tester, 'Supplements');
     await _tapVisible(tester, find.byKey(const Key('add-supplement')));
     await tester.enterText(find.byKey(const Key('supplement-name')), 'Creatine');
-    await tester.tap(find.byKey(const Key('supplement-save')));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const Key('supplement-save')));
     expect((await h.local.list('supplements')).single['name'], 'Creatine');
     expect(await h.local.list('supplement_phases'), hasLength(1));
 

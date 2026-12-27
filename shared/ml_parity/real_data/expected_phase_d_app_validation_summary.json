@@ -1,0 +1,168 @@
+{
+  "schema_version": "phase_d_app_real_validation_v1.0",
+  "validated_at_utc": "2026-12-22T18:21:17.396102+00:00",
+  "as_of_date": "2026-12-09",
+  "export_manifest_sha256": "e1de2e5f65917c4638f3362e8657afdfc9c1a0c8e22ddef3069c9705b4c3d32f",
+  "source_db_label": "reconciled.db (2026-12-10, read-only extract, de-identified)",
+  "export_row_counts": {
+    "real_workouts_sets.csv": 225,
+    "real_exercises.csv": 151,
+    "real_exercise_muscles.csv": 437,
+    "real_muscle_assessment_items.csv": 29,
+    "real_body_measurements.csv": 2,
+    "real_profile_versions.csv": 2,
+    "real_schedule_entries.csv": 35,
+    "real_pain_entries.csv": 1,
+    "real_daily_checkins.csv": 2
+  },
+  "schedule_rest_days_count": 1,
+  "model1_real_validation": {
+    "status": "PASS_WITH_DOCUMENTED_LIMITATIONS",
+    "formulas_run": [
+      "epley",
+      "brzycki"
+    ],
+    "input_sets_total": 225,
+    "distinct_sessions": 12,
+    "distinct_session_dates": 12,
+    "multi_session_same_date_real_examples": 0,
+    "legacy_exercise_type_missing_sets": 225,
+    "zero_weight_bodyweight_sets_detected": 20,
+    "zero_weight_exercises": [
+      {
+        "name": "Chest dips",
+        "equipment": "dip_station"
+      },
+      {
+        "name": "Hanging knee raise",
+        "equipment": "pull_up_bar"
+      },
+      {
+        "name": "Pull-ups",
+        "equipment": "pull_up_bar"
+      }
+    ],
+    "body_mass_rows_ingested": 2,
+    "epley_set_features_rows": 205,
+    "brzycki_set_features_rows": 205,
+    "warmup_sets_in_output": 6,
+    "working_sets_in_output": 199,
+    "e1rm_computed_rows": 199,
+    "e1rm_eligible_rows": 199,
+    "e1rm_low_conf_gt10_rows": 121,
+    "sets_above_10_reps": 131,
+    "session_feature_rows": 69,
+    "trend_rows": 69,
+    "trend_eligible_rows": 0,
+    "relative_strength_session_rows": 69,
+    "lineage_disposition_counts": {
+      "excluded_INVALID_WEIGHT_OR_REPS": 20,
+      "retained": 205
+    },
+    "adapter_fix_applied": "sequential_set_order_for_separate_warmup_working_numbering"
+  },
+  "model3_real_validation": {
+    "status": "PASS_WITH_DOCUMENTED_GAPS",
+    "exact_catalogue_matches_all_exercises": "20/151",
+    "exact_catalogue_matches_used_exercises": "2/32",
+    "exact_catalogue_matched_workout_sets": "13/225",
+    "app_native_exercise_muscles_exercises_mapped": "151/151",
+    "app_native_exercise_muscles_roles": {
+      "primary": 154,
+      "secondary": 283
+    },
+    "weekly_stimulus_rows": 48,
+    "history_summary_rows": 12,
+    "rule_evaluation_rows": 12,
+    "primary_rule_counts": {
+      "R2_DATA_SUFFICIENCY": 12
+    },
+    "evidence_tier_counts": {
+      "OBSERVED": 12
+    },
+    "recommendation_eligible_counts": {
+      "False": 12
+    },
+    "prohibited_claim_check_all_pass": true,
+    "ratings_ingested_groups": 6,
+    "user_targets_present": false,
+    "injury_and_break_events_present": false,
+    "direct_indirect_separated": true,
+    "lineage_rows": 225
+  },
+  "model4_real_validation": {
+    "status": "PASS_WITH_MISSING_APP_FIELDS",
+    "records_ingested": 2,
+    "measurement_feature_rows": 2,
+    "bmi_computed_count": 2,
+    "bmi_values": [
+      26.37,
+      24.68
+    ],
+    "whtr_computed_count": 0,
+    "bf_estimation_block_reasons": [
+      "ELIGIBLE",
+      "ELIGIBLE"
+    ],
+    "abstention_reasons": [
+      "BF_UNAVAILABLE|FM_FFM_UNAVAILABLE_NO_BF",
+      "BF_UNAVAILABLE|FM_FFM_UNAVAILABLE_NO_BF"
+    ],
+    "trend_rows": 2,
+    "sex_code_available_in_app": false,
+    "waist_cm_available_in_app": false,
+    "height_cm_versions_found": [
+      "172.0",
+      "174.0"
+    ],
+    "rfm_recal_params_verified": {
+      "artifact_sha256_match": true,
+      "intercept": 2.9251833063596955,
+      "slope": 0.8734811786805023,
+      "conformal_90_half_width_pp": 5.66511082102776
+    },
+    "weight_kg_values": [
+      "78.0",
+      "73.0"
+    ]
+  },
+  "model2_questionnaire_compat": {
+    "model2_phase_d_status": "already_formally_closed_not_reopened",
+    "real_daily_checkins_count": 2,
+    "real_checkin_fields": [
+      "energy",
+      "sleep_quality",
+      "soreness",
+      "fatigue",
+      "motivation",
+      "stress",
+      "pain_flag"
+    ],
+    "scale_in_app": "1..5 integer (energy/sleep_quality/motivation higher=better; soreness/fatigue/stress higher=worse)",
+    "readiness_field_present_in_app": false,
+    "checkin_occurred_at_present_in_app": false,
+    "compatible_crosswalk_to_soccermon_or_pmdata": false,
+    "phase_f_notes": [
+      "No unsupported crosswalk between app 1-5 check-ins, SoccerMon (readiness 1-10, fatigue 1-5), and PMData (0-10/0-5).",
+      "Preserve M2-PMD-003, D-E14, S0 abstention, inactive S1/S2, disabled S3.",
+      "Reconcile last_sleep_duration vs last_sleep_duration_h and SoccerMon_day_fatigue evidence_class='secondary' during Phase F."
+    ]
+  },
+  "cross_model_consistency": {
+    "m1_m3_total_sets_equal": true,
+    "m1_m3_warmup_match": true,
+    "m1_m3_working_match": true,
+    "m1_m4_body_mass_count_match": true,
+    "deterministic_reproducibility": true
+  },
+  "unavailable_real_data_scenarios": [
+    "injuries (0)",
+    "injury_updates (0)",
+    "planned_breaks (0)",
+    "break_events (0)",
+    "exercise_restrictions (0)",
+    "waist_measurements (0)",
+    "sex_field (absent in profile_versions)",
+    "muscle_targets_in_personal_targets (absent)"
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "status": "proposed",
+  "notes": [
+    "Each metric is evaluated on QUALIFYING sets only: set_type working, completed true, valid value fields for the exercise type (RULES 3.1). Warm-up, incomplete, null, zero or out-of-range values never qualify and are never read as zero.",
+    "Duration and repetition metrics are never interchanged: best_hold_s reads only duration_s of duration exercises; rep metrics read only reps.",
+    "Duration exercises carry NO load (A2 2.2): best_added_kg, relative_added_load, best_assistance_kg and e1rm are not allowed on them and validate_kb FAILS any such checkpoint. weight_kg on a duration set is never read. Weighted holds are not trackable in v1: model them as hold-time checkpoints on the unweighted variant, or as self_report.",
+    "min_hold_s is NOT a load qualifier any more; it remains only for the counting metrics sessions_count and weekly_frequency on duration exercises.",
+    "Weighted, assisted and unassisted variations are distinguished by exercise_key/type, never by conversion.",
+    "Qualifier-filtered sets are skipped for that checkpoint only (they still count for other checkpoints).",
+    "e1rm: Epley confirmed by A2 2.1 (rounded to 2 decimals, compared with the 0.005 vector tolerance); allowed only for exercise type weighted; no shipped skill uses it."
+  ],
+  "metrics": {
+    "best_reps": {
+      "exercise_types": [
+        "bodyweight",
+        "weighted_bodyweight",
+        "weighted"
+      ],
+      "unit": "reps",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "set.reps integer >= 1; load ignored (use a separate exercise key for weighted/assisted variants)",
+      "kind": "per_set",
+      "qualifiers": [],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "reps null/0/non-integer => set ignored (INVALID_VALUE)",
+      "evidence_selection": "n best qualifying sets ordered by value desc, local_date asc, set_id asc; best_value = first",
+      "repeatability": "n-th best must satisfy the operator; sets_scope window or session"
+    },
+    "best_hold_s": {
+      "exercise_types": [
+        "duration"
+      ],
+      "unit": "s",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "set.duration_s integer 1..86400",
+      "kind": "per_set",
+      "qualifiers": [],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "duration_s null/0/out of range => set ignored (INVALID_VALUE); reps are never read",
+      "evidence_selection": "n best qualifying sets ordered by value desc, local_date asc, set_id asc; best_value = first",
+      "repeatability": "n-th best must satisfy the operator; sets_scope window or session"
+    },
+    "best_added_kg": {
+      "exercise_types": [
+        "weighted_bodyweight"
+      ],
+      "unit": "kg",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "set.weight_kg finite > 0 (added load)",
+      "kind": "per_set",
+      "qualifiers": [
+        "min_reps"
+      ],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "weight_kg null or 0 = no added load -> set ignored for this metric (NO_ADDED_LOAD), never evidence of inability; reps must be valid; min_reps unmet -> QUALIFIER_NOT_MET. NOT allowed on duration exercises (A2 2.2): duration sets carry no weight and a stray stored weight is never read as load.",
+      "evidence_selection": "n best qualifying sets ordered by value desc, local_date asc, set_id asc; best_value = first",
+      "repeatability": "n-th best load must satisfy the operator at the stated min_reps/min_hold_s"
+    },
+    "best_assistance_kg": {
+      "exercise_types": [
+        "assisted"
+      ],
+      "unit": "kg",
+      "direction": "lower_is_better",
+      "operators": [
+        "<=",
+        "<"
+      ],
+      "value_source": "set.weight_kg finite >= 0 recorded as assistance (lower is better)",
+      "kind": "per_set",
+      "qualifiers": [
+        "min_reps"
+      ],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "weight_kg null = NOT RECORDED => set ignored (NO_ASSISTANCE_RECORDED), never read as 0 assistance; a recorded 0 is valid; reps must be valid; min_reps unmet => ignored",
+      "evidence_selection": "n LOWEST qualifying sets ordered by value asc, local_date asc, set_id asc; best_value = lowest",
+      "repeatability": "n-th lowest assistance must satisfy the operator at the stated min_reps"
+    },
+    "total_reps_in_session": {
+      "exercise_types": [
+        "bodyweight",
+        "weighted_bodyweight",
+        "weighted"
+      ],
+      "unit": "reps",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "sum of qualifying set reps for the exercise within one session",
+      "kind": "per_session",
+      "qualifiers": [],
+      "sets_required": "exactly_1",
+      "window": "optional",
+      "missing_handling": "invalid sets contribute nothing",
+      "evidence_selection": "best single session (total desc, local_date asc, session_id asc); evidence = that session's qualifying sets (value desc, set_id asc)",
+      "repeatability": "none (single best session); sets_scope must be window"
+    },
+    "sessions_count": {
+      "exercise_types": [
+        "weighted",
+        "bodyweight",
+        "weighted_bodyweight",
+        "assisted",
+        "duration"
+      ],
+      "unit": "sessions",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "count of distinct local_dates with >= 1 qualifying set (min_reps/min_hold_s applied if present)",
+      "kind": "per_window",
+      "qualifiers": [
+        "min_reps",
+        "min_hold_s"
+      ],
+      "sets_required": "exactly_1",
+      "window": "optional",
+      "missing_handling": "invalid sets contribute nothing",
+      "evidence_selection": "evidence = best set of each counted date (value desc, set_id asc), ordered by date ascending",
+      "repeatability": "counts distinct local_dates, never session ids; sets_scope must be window"
+    },
+    "weekly_frequency": {
+      "exercise_types": [
+        "weighted",
+        "bodyweight",
+        "weighted_bodyweight",
+        "assisted",
+        "duration"
+      ],
+      "unit": "per_week",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "distinct qualifying local_dates in the trailing within_days divided by (within_days / 7)",
+      "kind": "per_window",
+      "qualifiers": [
+        "min_reps",
+        "min_hold_s"
+      ],
+      "sets_required": "exactly_1",
+      "window": "required",
+      "missing_handling": "invalid sets contribute nothing; within_days is mandatory",
+      "evidence_selection": "evidence = best set of each counted date, ordered by date ascending",
+      "repeatability": "a rate, not a streak; sets_scope must be window"
+    },
+    "relative_added_load": {
+      "exercise_types": [
+        "weighted_bodyweight"
+      ],
+      "unit": "ratio",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "set.weight_kg / bodyweight_kg, bodyweight = latest VALID bodyweight_series entry with local_date <= the set's local_date",
+      "kind": "per_set",
+      "qualifiers": [
+        "min_reps"
+      ],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "no usable bodyweight on/before the set date -> set ignored (NO_BODYWEIGHT); weight_kg null/0 -> NO_ADDED_LOAD; undated bodyweight_kg is used only when bodyweight_series is EMPTY and only as an entry dated as_of; never for an earlier set; all sets unusable -> checkpoint unverified. NOT allowed on duration exercises (A2 2.2).",
+      "evidence_selection": "n best qualifying sets ordered by value desc, local_date asc, set_id asc; best_value = first",
+      "repeatability": "n-th best ratio must satisfy the operator at the stated min_reps/min_hold_s"
+    },
+    "e1rm": {
+      "exercise_types": [
+        "weighted"
+      ],
+      "unit": "kg",
+      "direction": "higher_is_better",
+      "operators": [
+        ">=",
+        ">"
+      ],
+      "value_source": "Epley (SKX training_metrics e1rm): weight_kg x (1 + reps/30), rounded to 2 decimals; a completed WORKING set with weight_kg > 0 and integer reps 1..12; reps = 1 gives weight_kg itself; reps above 12 give NO estimate (set ignored, NO_ESTIMATE), never a capped value",
+      "kind": "per_set",
+      "qualifiers": [],
+      "sets_required": "any",
+      "window": "optional",
+      "missing_handling": "weight null/0 or non-integer reps -> ignored (INVALID_VALUE); reps > 12 -> NO_ESTIMATE; weighted exercise type only",
+      "evidence_selection": "n best qualifying sets ordered by value desc, local_date asc, set_id asc; best_value = first",
+      "repeatability": "n-th best estimate must satisfy the operator; weighted exercise type only in v1"
+    }
+  }
+}

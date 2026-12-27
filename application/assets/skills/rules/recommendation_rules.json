@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "kb_version": "0.4.0-pilot",
+  "status": "proposed",
+  "context": [
+    {
+      "field": "split_days",
+      "type": "object[]",
+      "purpose": "[{day_id, label, position, template_id, is_rest, exercise_keys_in_order, template_use_count}]. exercise_keys_in_order holds the MAPPED KB exercise keys exactly as logged (a left-leg row stays *_left; unsided rows stay the parent key). Day order is by position; rest days have is_rest true.",
+      "required": true
+    },
+    {
+      "field": "split_exercise_keys",
+      "type": "string[]",
+      "purpose": "Derived union of every non-rest day's exercise_keys_in_order (must equal the union of split_days).",
+      "required": true
+    },
+    {
+      "field": "equipment_available",
+      "type": "string[]|null",
+      "purpose": "Equipment keys currently available. Per O9 the adapter derives it as ALL equipment except items with an unavailable status event; null/absent = all available.",
+      "required": false
+    },
+    {
+      "field": "restricted_exercise_keys",
+      "type": "string[]",
+      "purpose": "Keys of exercises with an active restriction (never recommended; present ones may be flagged for removal).",
+      "required": false
+    },
+    {
+      "field": "active_skill_keys",
+      "type": "string[]",
+      "purpose": "Other active skills (informational; cross-skill work is done by mergeRecommendations).",
+      "required": false
+    },
+    {
+      "field": "protected_exercise_keys",
+      "type": "string[]",
+      "purpose": "Exercises that other active skills need at their current estimated stage (main/support/foundation). A replace/remove of one is downgraded to a note.",
+      "required": false
+    }
+  ],
+  "merge": {
+    "max_actionable_cards": 3,
+    "dismissal_days": 30,
+    "status": "proposed",
+    "note": "O7 approved the limit of three; dismissal_days is a proposed policy (A2 3). Deferred items are kept, never discarded."
+  },
+  "rules": [
+    {
+      "rule_id": "RR01",
+      "category": "progress_or_modify",
+      "kind": "replace",
+      "condition": "SPLIT_HAS_COMPLETED_STAGE_MAIN_NOT_CURRENT",
+      "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+      "priority": 10,
+      "text_template": "You have met the {stage_name} targets. Consider replacing {old_exercise} with {exercise} in your split.",
+      "never": [
+        "auto_apply"
+      ]
+    },
+    {
+      "rule_id": "RR02",
+      "category": "add",
+      "kind": "add",
+      "condition": "STAGE_MAIN_ABSENT_FROM_SPLIT",
+      "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+      "priority": 20,
+      "text_template": "Add {exercise} ({prescription}) to practise {stage_name}; logging it in a normal workout is what updates your progress.",
+      "never": [
+        "auto_apply",
+        "exercise_with_active_restriction",
+        "exercise_needing_unavailable_equipment",
+        "separate_skill_session"
+      ]
+    },
+    {
+      "rule_id": "RR03",
+      "category": "foundation_reinforcement",
+      "kind": "add",
+      "condition": "BYPASSED_STAGE_FOUNDATION_ABSENT",
+      "reason_code": "FOUNDATION_AFTER_SKIP",
+      "priority": 30,
+      "max_per_skill": 2,
+      "text_template": "You were placed past {stage_name} from other evidence; its foundation work is still unverified. Consider adding {exercise}.",
+      "never": [
+        "reset_to_stage_1"
+      ]
+    },
+    {
+      "rule_id": "RR04",
+      "category": "foundation_reinforcement",
+      "kind": "add",
+      "condition": "MOBILITY_EXERCISE_FOR_UNCONFIRMED_READINESS",
+      "reason_code": "MOBILITY_FOR_UNCONFIRMED_READINESS",
+      "priority": 35,
+      "max_per_skill": 1,
+      "text_template": "Your readiness for {stage_name} is not confirmed. {exercise} is a gentle preparation option."
+    },
+    {
+      "rule_id": "RR05",
+      "category": "establish_missing_evidence",
+      "kind": "note",
+      "condition": "SIDE_EVIDENCE_MISSING",
+      "reason_code": "ESTABLISH_EVIDENCE_SIDE_MISSING",
+      "priority": 40,
+      "text_template": "{checkpoint_label}: only one leg (or unsided logs) is recorded. Log the other leg in a normal workout using the separate left/right exercises, or confirm it in the app; it stays unverified until then."
+    },
+    {
+      "rule_id": "RR06",
+      "category": "establish_missing_evidence",
+      "kind": "note",
+      "condition": "READINESS_UNCONFIRMED_AT_STAGE",
+      "reason_code": "READINESS_UNCONFIRMED",
+      "priority": 45,
+      "text_template": "{advisory_text}"
+    },
+    {
+      "rule_id": "RR07",
+      "category": "establish_missing_evidence",
+      "kind": "note",
+      "condition": "TECHNIQUE_UNCONFIRMED_AFTER_FIRST_ACHIEVEMENT",
+      "reason_code": "TECHNIQUE_UNCONFIRMED",
+      "priority": 50,
+      "text_template": "You have logged the skill. Mastery also needs your own confirmation of form: {attestation_prompt}"
+    },
+    {
+      "rule_id": "RR08",
+      "category": "maintenance",
+      "kind": "add",
+      "condition": "MAINTENANCE_LAPSED_ABSENT",
+      "reason_code": "MAINTAIN_ACHIEVED_SKILL",
+      "priority": 60,
+      "max_per_skill": 1,
+      "text_template": "You reached {milestone_name} but have not logged {exercise} for over {days} days. Consider a small maintenance dose: {prescription}."
+    },
+    {
+      "rule_id": "RR09",
+      "category": "progress_or_modify",
+      "kind": "note",
+      "condition": "REENTRY_AFTER_LAYOFF",
+      "reason_code": "REENTRY_AFTER_LAYOFF",
+      "priority": 70,
+      "text_template": "Your recent logs are older than the evidence window, so your practice level is an estimate one stage below your best. Ease back in and stop if a movement hurts. This is not verified current ability."
+    },
+    {
+      "rule_id": "RR10",
+      "category": "reposition",
+      "kind": "modify",
+      "condition": "STAGE_MAIN_TOO_LATE_IN_DAY",
+      "reason_code": "REPOSITION_EARLIER_IN_SESSION",
+      "priority": 80,
+      "text_template": "Skill work is more reliable early in a session. Consider moving {exercise} earlier on {day_label}.",
+      "never": [
+        "auto_apply"
+      ]
+    },
+    {
+      "rule_id": "RR11",
+      "category": "continue",
+      "kind": "continue",
+      "condition": "STAGE_MAIN_COVERED_IN_SPLIT",
+      "reason_code": "ALREADY_IN_SPLIT",
+      "priority": 90,
+      "text_template": "Keep going: {exercise}, in {day_label}. Next: {next_checkpoint_label}. (Informational; changes nothing.)",
+      "never": [
+        "approval_action",
+        "auto_apply"
+      ]
+    },
+    {
+      "rule_id": "RR12",
+      "category": "remove",
+      "kind": "remove",
+      "condition": "RESTRICTED_STAGE_EXERCISE_IN_SPLIT",
+      "reason_code": "RESTRICTED_EXERCISE_IN_SPLIT",
+      "priority": 5,
+      "text_template": "{exercise} has an active restriction and is in your split. Consider removing it or choosing an alternative; the skill will not push it.",
+      "never": [
+        "auto_apply"
+      ]
+    },
+    {
+      "rule_id": "RR13",
+      "category": "progress_or_modify",
+      "kind": "modify",
+      "condition": "STAGE_MAIN_UNSIDED_ROW_IN_SPLIT",
+      "reason_code": "USE_SIDE_SPECIFIC_EXERCISES",
+      "priority": 12,
+      "text_template": "Your split uses one unsided {exercise} row, so a single leg cannot be verified. Consider using the separate left and right exercises instead.",
+      "never": [
+        "auto_apply"
+      ]
+    },
+    {
+      "rule_id": "RR14",
+      "category": "add",
+      "kind": "add",
+      "condition": "STAGE_MAIN_ONE_SIDE_IN_SPLIT",
+      "reason_code": "ADD_MISSING_SIDE",
+      "priority": 22,
+      "text_template": "Only one leg of {exercise} is in your split. Add the other leg so both can be tracked.",
+      "never": [
+        "auto_apply",
+        "interpret_one_side_as_both"
+      ]
+    },
+    {
+      "rule_id": "RR15",
+      "category": "progress_or_modify",
+      "kind": "note",
+      "condition": "PROTECTED_EXERCISE_TARGET",
+      "reason_code": "PROTECTED_BY_OTHER_SKILL",
+      "priority": 55,
+      "text_template": "{exercise} is needed by another active skill, so this skill will not replace or remove it."
+    }
+  ]
+}

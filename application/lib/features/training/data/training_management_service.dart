@@ -133,21 +133,28 @@ class TrainingManagementService {
     required List<String> primaryMuscleIds,
     List<String> secondaryMuscleIds = const [],
     ExerciseType exerciseType = ExerciseType.weighted,
+    bool confirmExerciseType = false,
+    bool allowTypeConfirmedAtPayload = false,
   }) async {
     final clean = await _checkExercise(
       name: name,
       category: category,
       primary: primaryMuscleIds,
     );
-    final exercise = PendingChange.upsert('exercises', {
+    final payload = <String, dynamic>{
       'name': clean,
       'is_custom': true,
       // Left out for the default (weighted), so an exercise is sent exactly as before unless it is another type.
       if (exerciseType != ExerciseType.weighted) 'exercise_type': exerciseType.wire,
+      // Persisted locally in records.data; SyncEngine gates outbound transport
+      // via ServerCapabilities so unmigrated servers never reject unknown keys.
+      if (confirmExerciseType)
+        'type_confirmed_at': _clock().toUtc().toIso8601String(),
       if (category != null) 'category': category,
       if (equipmentId != null) 'equipment_id': equipmentId,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-    });
+    };
+    final exercise = PendingChange.upsert('exercises', payload);
     await writer.apply([
       exercise,
       ..._muscleRows(exercise.id, primaryMuscleIds, secondaryMuscleIds),
@@ -157,9 +164,18 @@ class TrainingManagementService {
 
   /// Changes only how an exercise is logged. Past sets are not rewritten: a bodyweight exercise that was logged at 0 kg keeps
   /// those sets, which now count by their reps.
-  Future<void> setExerciseType(String exerciseId, ExerciseType type) async {
+  Future<void> setExerciseType(
+    String exerciseId,
+    ExerciseType type, {
+    bool confirmExerciseType = false,
+    bool allowTypeConfirmedAtPayload = false,
+  }) async {
     await writer.apply([
-      PendingChange.upsert('exercises', {'exercise_type': type.wire}, id: exerciseId),
+      PendingChange.upsert('exercises', {
+        'exercise_type': type.wire,
+        if (confirmExerciseType)
+          'type_confirmed_at': _clock().toUtc().toIso8601String(),
+      }, id: exerciseId),
     ]);
   }
 
@@ -173,6 +189,8 @@ class TrainingManagementService {
     required List<String> primaryMuscleIds,
     List<String> secondaryMuscleIds = const [],
     ExerciseType? exerciseType,
+    bool confirmExerciseType = false,
+    bool allowTypeConfirmedAtPayload = false,
   }) async {
     final clean = await _checkExercise(
       name: name,
@@ -188,6 +206,8 @@ class TrainingManagementService {
         'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
         // null = not changed, so editing a name never sends the type.
         if (exerciseType != null) 'exercise_type': exerciseType.wire,
+        if (confirmExerciseType)
+          'type_confirmed_at': _clock().toUtc().toIso8601String(),
       }, id: exerciseId),
     ];
     final wanted = {

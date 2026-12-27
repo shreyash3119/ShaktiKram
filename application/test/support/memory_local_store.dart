@@ -35,6 +35,12 @@ class MemoryLocalStore implements LocalStore {
       _records[_key(entity, id)]?.data;
 
   @override
+  Future<Map<String, dynamic>?> serverCopy(String entity, String id) async {
+    final s = _records[_key(entity, id)]?.serverData;
+    return s == null ? null : Map<String, dynamic>.from(s);
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> list(
     String entity, {
     String? localDate,
@@ -263,13 +269,16 @@ class MemoryLocalStore implements LocalStore {
         continue;
       }
       final dirty = existing?.dirty ?? false;
+      final mergedData =
+          dirty && existing != null
+              ? existing.data
+              : existing != null
+              ? mergePulledLocalOnlyFields(row.entity, row.record, existing.data)
+              : Map<String, dynamic>.from(row.record);
       _records[_key(row.entity, id)] = _Rec(
         serverRev: row.rev,
         serverData: Map<String, dynamic>.from(row.record),
-        data:
-            dirty && existing != null
-                ? existing.data
-                : Map<String, dynamic>.from(row.record),
+        data: mergedData,
         dirty: dirty,
       );
     }
@@ -396,6 +405,9 @@ class MemoryLocalStore implements LocalStore {
   }
 
   Future<OutboxOp> _replace(OutboxOp orig, {Map<String, dynamic>? payload, DateTime? now, String? newOpId}) async {
+    final id = orig.recordId;
+    final prevRec = id == null ? null : _records[_key(orig.entity, id)];
+    final prevData = prevRec == null ? null : Map<String, dynamic>.from(prevRec.data);
     final stored = await saveLocal(
       OutboxOp(
         opId: newOpId ?? newUuidV4(),
@@ -408,7 +420,6 @@ class MemoryLocalStore implements LocalStore {
         replacesOpId: orig.opId,
       ),
     );
-    final id = orig.recordId;
     if (id != null) {
       final later = _outbox
           .where((o) =>
@@ -418,10 +429,17 @@ class MemoryLocalStore implements LocalStore {
               o.seq! > orig.seq! &&
               o.seq! < stored.seq!)
           .toList();
+      if (later.isNotEmpty && payload == null && prevData != null) {
+        // Keep newer pending edits intact in the local row instead of
+        // reverting them to the older refused operation's payload.
+        _records[_key(orig.entity, id)]?.data = prevData;
+      }
       for (final o in later) {
         final i = _outbox.indexWhere((x) => x.opId == o.opId);
         _outbox[i] = o.copyWith(seq: ++_seq);
       }
+      // The SQLite store reads the outbox in sequence order after resequencing.
+      _outbox.sort((a, b) => a.seq!.compareTo(b.seq!));
     }
     return stored;
   }

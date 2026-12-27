@@ -1,0 +1,1897 @@
+{
+  "function": "assessSkill",
+  "skill_key": "strict_bar_muscle_up",
+  "kb_file": "application/assets/skills/skills/strict_bar_muscle_up.json",
+  "vector_status": "contract_exact",
+  "cases": [
+    {
+      "name": "mu_01_no_history",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "hang_foundation",
+        "confidence": "low",
+        "stage_skips": [],
+        "stages": [
+          {
+            "stage_key": "hang_foundation",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_dead_hang_30s",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          },
+          {
+            "stage_key": "negative_pull_up",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_pull_up",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "explosive_and_dip",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "transition_assisted",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_02_beginner_dead_hang_stage_complete",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dead_hang",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 35,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "negative_pull_up",
+        "confidence": "medium",
+        "stage_skips": [],
+        "stages": [
+          {
+            "stage_key": "hang_foundation",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_dead_hang_30s",
+                "status": "met",
+                "best_value": 35,
+                "achieved_on": "2026-12-05",
+                "evidence": [
+                  {
+                    "session_id": "s1",
+                    "set_id": "x1"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stage_key": "negative_pull_up",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_pull_up",
+            "status": "not_started",
+            "checkpoints": []
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_03_intermediate_pull_up_strength_places_at_the_explosive_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 9,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 8,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "p3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 8,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "explosive_and_dip",
+        "confidence": "high",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "explosive_and_dip",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "p1"
+              },
+              {
+                "session_id": "sA",
+                "set_id": "p2"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "hang_foundation",
+            "status": "unverified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_dead_hang_30s",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          },
+          {
+            "stage_key": "negative_pull_up",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_pull_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "met",
+                "best_value": 9,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "p1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "p2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stage_key": "explosive_and_dip",
+            "status": "not_started",
+            "checkpoints": []
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_04_strong_pull_ups_do_not_verify_dips_explosive_pulling_or_the_muscle_up",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 15,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 14,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "weighted_pull_up",
+            "type": "weighted_bodyweight",
+            "sessions": [
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-04",
+                "sets": [
+                  {
+                    "set_id": "w1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": 30.0,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "explosive_and_dip",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "explosive_and_dip",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "p1"
+              },
+              {
+                "session_id": "sA",
+                "set_id": "p2"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_pull_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "met",
+                "best_value": 15,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "p1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "p2"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_weighted_pull_up_rel_30",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          },
+          {
+            "stage_key": "explosive_and_dip",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_c2b_5_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_straight_bar_dip_10_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          },
+          {
+            "stage_key": "transition_assisted",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_negative_mu_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_jumping_mu_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          },
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_05_other_muscle_up_variations_never_satisfy_the_strict_checkpoints",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "kipping_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "k1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "k2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "k3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "ring_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "r1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "jumping_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-06",
+                "sets": [
+                  {
+                    "set_id": "j1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 4,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "j2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_muscle_up",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_muscle_up",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sB",
+                "set_id": "j1"
+              },
+              {
+                "session_id": "sB",
+                "set_id": "j2"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "transition_assisted",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_negative_mu_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_jumping_mu_3_x2",
+                "status": "met",
+                "best_value": 4,
+                "achieved_on": "2026-12-06",
+                "evidence": [
+                  {
+                    "session_id": "sB",
+                    "set_id": "j1"
+                  },
+                  {
+                    "session_id": "sB",
+                    "set_id": "j2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_06_parallel_bar_dips_are_indirect_and_never_satisfy_the_straight_bar_dip",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "chest_to_bar_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "parallel_bar_dip",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "d1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "d2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 11,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "explosive_and_dip",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "explosive_and_dip",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "c1"
+              },
+              {
+                "session_id": "sA",
+                "set_id": "c2"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "explosive_and_dip",
+            "status": "partially_verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_c2b_5_x2",
+                "status": "met",
+                "best_value": 6,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "c1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "c2"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_straight_bar_dip_10_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_parallel_dip_10_x2",
+                "status": "met",
+                "best_value": 12,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "d1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "d2"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_07_assisted_pull_ups_never_satisfy_the_strict_pull_up",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "band_assisted_pull_up",
+            "type": "assisted",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 10,
+                    "weight_kg": 20.0,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 10,
+                    "weight_kg": 20.0,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "hang_foundation",
+        "confidence": "low",
+        "stage_skips": [],
+        "stages": [
+          {
+            "stage_key": "hang_foundation",
+            "status": "not_started",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_pull_up",
+            "status": "not_started",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_08_first_achievement_is_not_proficiency_or_mastery",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-06",
+                "sets": [
+                  {
+                    "set_id": "m1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 1,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_muscle_up",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_muscle_up",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "m1"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "partially_verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "met",
+                "best_value": 1,
+                "achieved_on": "2026-12-06",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "m1"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "not_met",
+                "best_value": 1,
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "m1"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_3x3_session",
+                "status": "not_met"
+              },
+              {
+                "checkpoint_key": "mu_strict_form_confirmed",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_09_proficiency_without_session_scoped_mastery",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "x2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "x3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [
+          {
+            "checkpoint_key": "mu_strict_form_confirmed",
+            "confirmed_on": "2026-12-09"
+          }
+        ],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_muscle_up",
+        "confidence": "high",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_muscle_up",
+            "reason": "implied_by_higher_stage"
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "met",
+                "best_value": 3,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "x1"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "met",
+                "best_value": 3,
+                "achieved_on": "2026-12-02",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "x1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "x2"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_3x3_session",
+                "status": "not_met",
+                "best_value": 3,
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "x1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "x2"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_form_confirmed",
+                "status": "attested",
+                "achieved_on": "2026-12-09",
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_10_mastery_three_dates_full_prescription_and_strictness_confirmed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [
+          {
+            "checkpoint_key": "mu_strict_form_confirmed",
+            "confirmed_on": "2026-12-08"
+          }
+        ],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_muscle_up",
+        "confidence": "high",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_muscle_up",
+            "reason": "implied_by_higher_stage"
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "met",
+                "best_value": 3,
+                "achieved_on": "2026-11-10",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "a1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "a2"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_3x3_session",
+                "status": "met",
+                "best_value": 3,
+                "achieved_on": "2026-11-10",
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "a1"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "a2"
+                  },
+                  {
+                    "session_id": "sA",
+                    "set_id": "a3"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "mu_strict_form_confirmed",
+                "status": "attested",
+                "achieved_on": "2026-12-08",
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": true
+      }
+    },
+    {
+      "name": "mu_11_mastery_blocked_without_strictness_confirmation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "c3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_muscle_up",
+        "confidence": "high",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_muscle_up",
+            "reason": "implied_by_higher_stage"
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_3x3_session",
+                "status": "met",
+                "best_value": 3,
+                "achieved_on": "2026-11-10"
+              },
+              {
+                "checkpoint_key": "mu_strict_form_confirmed",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_12_stale_history_reentry_one_stage_lower",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "transition_assisted",
+        "confidence": "low",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "transition_assisted",
+            "reason": "implied_by_historical_stage"
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "hang_foundation",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "negative_pull_up",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_pull_up",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "explosive_and_dip",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "transition_assisted",
+            "status": "unverified",
+            "checkpoints": []
+          },
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "unverified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              },
+              {
+                "checkpoint_key": "mu_strict_3_x2",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_13_regression_after_break_current_pull_ups_decide_placement",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "strict_bar_muscle_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sNew",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 9,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 8,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "explosive_and_dip",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "explosive_and_dip",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sNew",
+                "set_id": "p1"
+              },
+              {
+                "session_id": "sNew",
+                "set_id": "p2"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_pull_up",
+            "status": "verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "met",
+                "best_value": 9,
+                "achieved_on": "2026-12-05",
+                "evidence": [
+                  {
+                    "session_id": "sNew",
+                    "set_id": "p1"
+                  },
+                  {
+                    "session_id": "sNew",
+                    "set_id": "p2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stage_key": "strict_muscle_up",
+            "status": "unverified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_strict_1",
+                "status": "unverified",
+                "best_value": null,
+                "achieved_on": null,
+                "evidence": []
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_14_invalid_and_incomplete_records_are_ignored",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "w1",
+                    "set_type": "warmup",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i2",
+                    "set_type": "working",
+                    "completed": false,
+                    "reps": 10,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 0,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "v1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 9,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_pull_up",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_pull_up",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "v1"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_pull_up",
+            "status": "partially_verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "not_met",
+                "best_value": 9,
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "v1"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    },
+    {
+      "name": "mu_15_deleted_supporting_sets_are_recomputed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 9,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "skill_key": "strict_bar_muscle_up",
+        "kb_version": "0.4.0-pilot",
+        "estimated_stage_key": "strict_pull_up",
+        "confidence": "medium",
+        "stage_skips": [
+          {
+            "from": "hang_foundation",
+            "to": "strict_pull_up",
+            "reason": "implied_by_higher_stage",
+            "evidence_ids": [
+              {
+                "session_id": "sA",
+                "set_id": "p1"
+              }
+            ]
+          }
+        ],
+        "stages": [
+          {
+            "stage_key": "strict_pull_up",
+            "status": "partially_verified",
+            "checkpoints": [
+              {
+                "checkpoint_key": "mu_pull_up_8_x2",
+                "status": "not_met",
+                "best_value": 9,
+                "evidence": [
+                  {
+                    "session_id": "sA",
+                    "set_id": "p1"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "mastered": false
+      }
+    }
+  ]
+}

@@ -13,6 +13,15 @@ void main() {
     expect(equipmentGroupOf('ez_bar'), EquipmentGroup.freeWeights);
     expect(equipmentGroupOf('resistance_bands'), EquipmentGroup.accessories);
     expect(equipmentGroupOf('pull_up_bar'), EquipmentGroup.bodyweight);
+    for (final key in const [
+      'parallettes',
+      'rings',
+      'wall',
+      'box_step',
+      'suspension_trainer',
+    ]) {
+      expect(equipmentGroupOf(key), EquipmentGroup.bodyweight, reason: key);
+    }
     expect(equipmentGroupOf('treadmill'), EquipmentGroup.cardio);
     expect(equipmentGroupOf('my_custom_thing'), EquipmentGroup.accessories);
   });

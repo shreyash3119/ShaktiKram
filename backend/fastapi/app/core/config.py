@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     SUPABASE_PUBLISHABLE_KEY: str = ""
     # Folder holding shared/vocabulary. Empty means the repository's own shared folder.
     SHARED_DIR: str = ""
+    # Folder holding frozen IT-02 v1.1 JSON assets. Empty means <repo>/application/assets/intelligence/.
+    SKX_INTELLIGENCE_ASSETS_DIR: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,0 +1,705 @@
+{
+  "schema_version": 1,
+  "skill_key": "dragon_flag",
+  "name": "Dragon flag",
+  "aliases": [
+    "DF"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "Straight-body raise and lowering from a bench with the hands behind the head, built from leg raise, negative, tuck, half-lay and straddle stages. Logged as reps.",
+  "target_definition": {
+    "text": "Lying on a bench holding behind the head, raise and lower a straight body as one unit with controlled lowering.",
+    "not_interchangeable": [
+      "hanging leg raise",
+      "ab-wheel rollout",
+      "L-sit",
+      "front lever"
+    ],
+    "out_of_scope": [
+      "weighted dragon flag",
+      "dragon flag hold"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "leg_raise_foundation",
+      "order": 1,
+      "name": "Lying leg raise and tuck raise",
+      "description": "Bench leg raises and tuck raises with a stable shoulder setup.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "df_leg_raise_5",
+          "label": "Lying leg raise 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "lying_leg_raise",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "each step moves on at 5 clean reps (L3)"
+              }
+            ],
+            "rationale": "The vendor's 5-clean-rep rule is applied to this step; 'clean' is undefined beyond controlled."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "df_leg_raise_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "lying_leg_raise",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "bench_tuck_raise",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "hollow_body_hold",
+          "role": "foundation",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17"
+      ]
+    },
+    {
+      "stage_key": "tuck_negative",
+      "order": 2,
+      "name": "Tuck dragon flag negative",
+      "description": "Slow lowering with tucked knees.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "leg_raise_foundation",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "df_neck_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "df_tuck_neg_5",
+          "label": "Tuck dragon flag negative 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "tuck_dragon_flag_negative",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S23"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "each step moves on at 5 clean reps (L3)"
+              }
+            ],
+            "rationale": "As above."
+          }
+        },
+        {
+          "checkpoint_key": "df_neck_shoulder_readiness_confirmed",
+          "label": "Neck and shoulder setup self-confirmed",
+          "scope": "readiness",
+          "role": "mobility_readiness",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My shoulder setup on the bench feels stable and I feel no neck or shoulder pain when I hold the bench behind my head.",
+            "valid_days": null
+          },
+          "safety_note": "Stop if the neck or shoulders hurt. This is not medical clearance.",
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "Bench loading of the neck and shoulders is not verifiable from reps (IR19); advisory, strength never clears it."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "df_tuck_neg_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "tuck_dragon_flag_negative",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "fatigue_note": "Bench setups load the neck and shoulders; progress gradually and stop if they hurt.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23"
+      ]
+    },
+    {
+      "stage_key": "advanced_tuck_or_half_lay",
+      "order": 3,
+      "name": "Advanced tuck or half-lay (alternative paths)",
+      "description": "Either variation completes the stage.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "tuck_negative",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "df_neck_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "df_adv_tuck_5",
+          "label": "Advanced tuck dragon flag 5 reps (path A)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "advanced_tuck_dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S23"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "each step moves on at 5 clean reps (L3)"
+              }
+            ],
+            "rationale": "Vendor rule applied."
+          }
+        },
+        {
+          "checkpoint_key": "df_half_lay_5",
+          "label": "Half-lay dragon flag 5 reps (path B)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "half_lay_dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S23"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "each step moves on at 5 clean reps (L3)"
+              }
+            ],
+            "rationale": "Vendor rule applied; one-leg side not recorded."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [],
+        "any_of": [
+          [
+            "df_adv_tuck_5"
+          ],
+          [
+            "df_half_lay_5"
+          ]
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "advanced_tuck_dragon_flag",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "half_lay_dragon_flag",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23"
+      ]
+    },
+    {
+      "stage_key": "straddle_dragon_flag",
+      "order": 4,
+      "name": "Straddle dragon flag",
+      "description": "Straddled legs, controlled raise and lowering.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "advanced_tuck_or_half_lay",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "df_neck_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "df_straddle_5",
+          "label": "Straddle dragon flag 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "straddle_dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "each step moves on at 5 clean reps (L3)"
+              }
+            ],
+            "rationale": "Vendor rule applied."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "df_straddle_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "straddle_dragon_flag",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17"
+      ]
+    },
+    {
+      "stage_key": "full_dragon_flag",
+      "order": 5,
+      "name": "Full dragon flag",
+      "description": "Straight body raised and lowered as one unit.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "straddle_dragon_flag",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "df_neck_shoulder_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "df_full_1",
+          "label": "Full dragon flag 1 rep (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 1,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 1,
+                "note": "L1 first-valid"
+              }
+            ],
+            "rationale": "Definitional first demonstration."
+          }
+        },
+        {
+          "checkpoint_key": "df_full_3_x2",
+          "label": "Full dragon flag 3 reps (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 3,
+                "note": "L2 repeatable, single set"
+              }
+            ],
+            "rationale": "One vendor; two sets is proposed policy."
+          }
+        },
+        {
+          "checkpoint_key": "df_full_3x3_session",
+          "label": "Full dragon flag 3 sets of 3 in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "dragon_flag",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "L3 move-on - NOT used as mastery"
+              }
+            ],
+            "rationale": "No source or peer-reviewed standard (DF02). Proposed: 3 sets of 3 in one session on 3 dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "df_full_form_confirmed",
+          "label": "Dragon flag control self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My dragon flags keep a straight body and I lower under control, without piking at the hips.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "'Clean' means straight body and controlled lowering; not observable from reps."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "df_full_1",
+          "df_full_3_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "dragon_flag",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              1,
+              3
+            ],
+            "fatigue_note": "Bench setups load the neck and shoulders; progress gradually and stop if they hurt.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17"
+      ]
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "full_dragon_flag",
+      "checkpoints": [
+        "df_full_1"
+      ],
+      "note": "Logged reps only; control unconfirmed unless df_full_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "full_dragon_flag",
+      "checkpoints": [
+        "df_full_3_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "full_dragon_flag",
+    "checkpoints": [
+      "df_full_3x3_session",
+      "df_full_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 sets of 3 full dragon flags in ONE session on at least 3 distinct local dates, with control self-confirmed. The vendor's 5-rep move-on is not a mastery standard. All values proposed (O2).",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "dragon_flag",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "reps": [
+        1,
+        3
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [
+    {
+      "checkpoint_key": "df_neck_shoulder_readiness_confirmed",
+      "advisory_text": "Neck and shoulder setup for bench dragon-flag work is not confirmed. This is advisory, not clearance either way: stop if the neck or shoulders hurt, and consider professional advice for persistent pain.",
+      "mandatory": false,
+      "evidence_basis": "S17 notes a neck/shoulder setup; no readiness standard or dragon-flag study exists (DF02)."
+    }
+  ],
+  "dependencies": [],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "muscle",
+      "needed": "hip_flexors",
+      "handling": "Main raising mover has no muscle key; lower_abs/upper_abs are the nearest keys, not exact equivalents.",
+      "status": "substituted_informational"
+    }
+  ],
+  "limitations": [
+    "No peer-reviewed dragon-flag strength, mobility or safety study exists (DF02); every number is a single vendor convention (S17) or an independent proposal.",
+    "'Clean' is undefined beyond controlled lowering; control, body line and neck/shoulder loading are self_report only.",
+    "Hollow holds, hanging leg raises, ab-wheel work and planks never satisfy a stage (IR20).",
+    "If a half-lay variant is performed one-leg, the extended side is not recorded and asymmetry is not assessed.",
+    "All thresholds, windows, set counts, mastery criteria and prescriptions are proposed (O2)."
+  ],
+  "source_ids": [
+    "S17",
+    "S23"
+  ]
+}

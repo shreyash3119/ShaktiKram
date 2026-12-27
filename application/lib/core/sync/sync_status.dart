@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/session_controller.dart';
 import '../backend/backend_gateway.dart';
+import '../config/app_config.dart';
+import '../config/server_settings.dart' show startedSupabaseUrlProvider;
 import '../db/local_store.dart';
+import 'server_capabilities.dart';
 import 'sync_engine.dart';
 
 /// What the small sync indicator shows (decision F4).
@@ -88,11 +91,24 @@ final dataRevisionProvider = NotifierProvider<DataRevisionNotifier, int>(
   DataRevisionNotifier.new,
 );
 
+/// Transport schema capability gate for outbound sync payloads.
+/// Defaults strictly to [ServerCapabilities.legacy] unless the build opts in
+/// via `--dart-define=SKX_SYNC_IT09_ADDITIVE=true` AND the active startup
+/// Supabase URL matches `--dart-define=SKX_SYNC_IT09_ADDITIVE_URL=<origin>`.
+/// Switching to an unverified server automatically falls back to legacy.
+final serverCapabilitiesProvider = Provider<ServerCapabilities>((ref) {
+  final activeUrl = ref.watch(startedSupabaseUrlProvider);
+  return AppConfig.allowsIt09AdditiveSyncFor(activeUrl)
+      ? ServerCapabilities.intelligenceAdditiveV1
+      : ServerCapabilities.legacy;
+});
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   return SyncEngine(
     store: ref.read(localStoreProvider),
     gateway: ref.read(backendGatewayProvider),
     deviceId: () => ref.read(sessionControllerProvider).deviceId,
+    capabilities: ref.watch(serverCapabilitiesProvider),
   );
 });
 

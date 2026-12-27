@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "skill_key": "synth_metrics",
+  "name": "SYNTHETIC metric-contract skill",
+  "kb_version": "0.3.0-synthetic",
+  "status": "synthetic_test",
+  "category": "calisthenics",
+  "summary": "SYNTHETIC skill used only to test the metric contract. Not a real skill; thresholds are not standards.",
+  "target_definition": {
+    "text": "Synthetic.",
+    "not_interchangeable": [],
+    "out_of_scope": [
+      "everything"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "s1_assisted",
+      "order": 1,
+      "name": "Synthetic s1_assisted",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_assistance_le20_at5",
+          "label": "SYNTHETIC: assistance <= 20 kg at >= 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_assisted_pull_up",
+          "metric": "best_assistance_kg",
+          "op": "<=",
+          "value": 20,
+          "unit": "kg",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "min_reps": 5,
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_assistance_le20_x2_at5",
+          "label": "SYNTHETIC: assistance <= 20 kg at >= 5 reps, 2 sets",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_assisted_pull_up",
+          "metric": "best_assistance_kg",
+          "op": "<=",
+          "value": 20,
+          "unit": "kg",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "min_reps": 5,
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "sm_assistance_le20_at5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_assisted_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    },
+    {
+      "stage_key": "s2_load",
+      "order": 2,
+      "name": "Synthetic s2_load",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "s1_assisted",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_added_ge10_at5",
+          "label": "SYNTHETIC: added load >= 10 kg at >= 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_weighted_pull_up",
+          "metric": "best_added_kg",
+          "op": ">=",
+          "value": 10,
+          "unit": "kg",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "min_reps": 5,
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_relative_ge010_at3",
+          "label": "SYNTHETIC: added load >= 10% bodyweight at >= 3 reps",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_weighted_pull_up",
+          "metric": "relative_added_load",
+          "op": ">=",
+          "value": 0.1,
+          "unit": "ratio",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "min_reps": 3,
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "sm_added_ge10_at5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_weighted_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    },
+    {
+      "stage_key": "s3_volume",
+      "order": 3,
+      "name": "Synthetic s3_volume",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "s2_load",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_session_total_ge30",
+          "label": "SYNTHETIC: 30 total reps in one session",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "total_reps_in_session",
+          "op": ">=",
+          "value": 30,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_sessions_count_ge4",
+          "label": "SYNTHETIC: at least 4 dates with >= 5 reps in 28 days",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "sessions_count",
+          "op": ">=",
+          "value": 4,
+          "unit": "sessions",
+          "sets_required": 1,
+          "within_days": 28,
+          "sets_scope": "window",
+          "min_reps": 5,
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_weekly_ge2",
+          "label": "SYNTHETIC: at least 2 training dates per week over 28 days",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "weekly_frequency",
+          "op": ">=",
+          "value": 2,
+          "unit": "per_week",
+          "sets_required": 1,
+          "within_days": 28,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_e1rm_ge100",
+          "label": "SYNTHETIC: estimated 1RM >= 100 kg",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_back_squat",
+          "metric": "e1rm",
+          "op": ">=",
+          "value": 100,
+          "unit": "kg",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_hang_session_x2",
+          "label": "SYNTHETIC: 2 hangs of >= 20 s in one session",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "synth_hang",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 20,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_reps_gt8",
+          "label": "SYNTHETIC: best set strictly above 8 reps",
+          "scope": "optional",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "best_reps",
+          "op": ">",
+          "value": 8,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "sm_session_total_ge30"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    },
+    {
+      "stage_key": "s4_repeat_dates",
+      "order": 4,
+      "name": "Synthetic s4_repeat_dates",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "s3_volume",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_rep_ge5",
+          "label": "SYNTHETIC: 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "sm_rep_ge5"
+        ],
+        "min_sessions": 3
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    },
+    {
+      "stage_key": "s5_repeat_unilateral",
+      "order": 5,
+      "name": "Synthetic s5_repeat_unilateral",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "s4_repeat_dates",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_uni_ge5",
+          "label": "SYNTHETIC: 5 reps per side",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_uni_squat",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "side_requirement": {
+            "mode": "all_sides",
+            "sides": [
+              {
+                "side": "left",
+                "exercise_key": "synth_uni_squat_left"
+              },
+              {
+                "side": "right",
+                "exercise_key": "synth_uni_squat_right"
+              }
+            ]
+          },
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "sm_uni_ge5"
+        ],
+        "min_sessions": 3
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_uni_squat",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "per_side": true,
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    },
+    {
+      "stage_key": "s6_repeat_any_of",
+      "order": 6,
+      "name": "Synthetic s6_repeat_any_of",
+      "description": "SYNTHETIC stage for metric-contract fixtures.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "s5_repeat_unilateral",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "sm_alt_a_pull_ge10",
+          "label": "SYNTHETIC: 10 reps (path A)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_pull_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 10,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        },
+        {
+          "checkpoint_key": "sm_alt_b_hang_ge30",
+          "label": "SYNTHETIC: 30 s hang (path B)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "synth_hang",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 30,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [],
+            "rationale": "SYNTHETIC test checkpoint; not a progression standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [],
+        "any_of": [
+          [
+            "sm_alt_a_pull_ge10"
+          ],
+          [
+            "sm_alt_b_hang_ge30"
+          ]
+        ],
+        "min_sessions": 2
+      },
+      "exercises": [
+        {
+          "exercise_key": "synth_pull_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "synth_hang",
+          "role": "support",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              20
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ]
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "s3_volume",
+      "checkpoints": [
+        "sm_session_total_ge30"
+      ]
+    },
+    "proficiency": {
+      "stage_key": "s3_volume",
+      "checkpoints": [
+        "sm_sessions_count_ge4"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "s3_volume",
+    "checkpoints": [
+      "sm_hang_session_x2"
+    ],
+    "min_sessions": 2,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "SYNTHETIC.",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "synth_pull_up",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "reps": [
+        3,
+        5
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [],
+  "dependencies": [],
+  "missing_vocabulary": [],
+  "limitations": [
+    "SYNTHETIC: never shipped, never activated."
+  ],
+  "source_ids": []
+}

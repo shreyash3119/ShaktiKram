@@ -487,8 +487,8 @@ void main() {
     await store.saveLocal(
       _create('a', payload: {'id': 'a', 'measurement_type': 'weight', 'value': 78.0, 'occurred_at': 't1'}),
     );
-    // The create is refused, then a partial edit arrives: it must not go out alone.
-    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'rejected', errorCode: 'validation_failed');
+    // The create is refused with a retryable error, then a partial edit arrives: it must not go out alone.
+    gateway.onApply = (op) => OpResult(opId: op.opId, result: 'rejected', errorCode: 'internal_error');
     await engine.syncOnce();
     await store.saveLocal(_edit('a', 'op-a2', 79.0));
     // The replacement of the refused create carries the whole row, including the edit made after it.
@@ -589,6 +589,87 @@ void _dependencyTests() {
   });
 
   group('dependency order', () {
+    const schedule = '00000000-0000-4000-8000-0000000000c1';
+    const oldSet = '00000000-0000-4000-8000-0000000000d1';
+    const liveSet = '00000000-0000-4000-8000-0000000000d2';
+    const slot = {'session_exercise_id': eid, 'set_number': 1};
+
+    test('offline workout sends each foreign key after its parent exists', () async {
+      await store.saveLocalAll([
+        op('plan', 'schedule_entries', schedule, {'local_date': '2026-12-01'}),
+        op('start', 'workout_sessions', sid, {'schedule_entry_id': schedule, 'status': 'in_progress'}),
+        op('exercise', 'session_exercises', eid, {'session_id': sid}),
+        op('old', 'sets', oldSet, slot),
+        OutboxOp(opId: 'delete', entity: 'sets', action: 'delete', recordId: oldSet, clientUpdatedAt: DateTime.utc(2026)),
+        op('live', 'sets', liveSet, slot),
+        op('finish', 'workout_sessions', sid, {'status': 'completed'}),
+        op('link', 'schedule_entries', schedule, {'session_id': sid, 'status': 'completed'}),
+      ]);
+      // The server committed the plan, but the phone missed its answer.
+      gateway.onApply = (o) => throw const BackendError.unreachable();
+      expect((await engine.syncOnce()).outcome, SyncOutcome.offline);
+      final firstAttempt = gateway.sentBatches.single.single.toWire();
+      gateway.sentBatches.clear();
+      var rev = 1;
+      gateway.onApply = (o) => o.opId == 'plan'
+          ? OpResult(opId: o.opId, result: 'duplicate', originalResult: 'applied', rev: 1)
+          : OpResult(opId: o.opId, result: 'applied', rev: ++rev);
+      expect((await engine.syncOnce()).pushed, 8);
+      expect(gateway.sentBatches.map((b) => b.map((o) => o.opId)), [
+        ['plan'], ['start'], ['finish', 'link'], ['exercise'], ['old'], ['delete', 'live'],
+      ]);
+      final sent = {for (final o in gateway.sentBatches.expand((b) => b)) o.opId: o};
+      expect(sent['plan']!.toWire(), firstAttempt);
+      expect(sent['plan']!.payload, {'id': schedule, 'local_date': '2026-12-01'});
+      expect(sent['start']!.payload['schedule_entry_id'], schedule);
+      expect(sent['link']!.baseRev, 1);
+      expect(sent['link']!.payload, {'id': schedule, 'session_id': sid, 'status': 'completed'});
+      expect(sent['finish']!.baseRev, 2);
+      expect(sent['delete']!.baseRev, 6);
+      expect((await store.list('sets')).map((r) => r['id']), [liveSet]);
+      expect(await store.issueCount(), 0);
+      expect((await engine.syncOnce()).pushed, 0);
+      expect(rev, 8);
+    });
+
+    test('replacement of a deleted set releases its number before a live set reuses it', () async {
+      await store.saveLocal(op('old', 'sets', oldSet, slot));
+      gateway.onApply = (o) => OpResult(opId: o.opId, result: 'rejected', errorCode: 'internal_error');
+      await engine.syncOnce();
+      await store.saveLocalAll([
+        OutboxOp(opId: 'delete', entity: 'sets', action: 'delete', recordId: oldSet, clientUpdatedAt: DateTime.utc(2026)),
+        op('live', 'sets', liveSet, slot),
+      ]);
+      await store.resubmitIssue('old', newOpId: 'retry');
+      gateway.sentBatches.clear();
+      gateway.onApply = (o) => OpResult(opId: o.opId, result: 'applied', rev: 3);
+      expect((await engine.syncOnce()).pushed, 3);
+      expect(gateway.sentBatches.expand((b) => b).map((o) => o.opId), ['retry', 'delete', 'live']);
+      expect((await store.list('sets')).map((r) => r['id']), [liveSet]);
+      expect(await store.issueCount(), 0);
+    });
+
+    test('replacement create keeps its planned status and later edit keeps its revision', () async {
+      await store.saveLocal(op('plan', 'schedule_entries', schedule, {'status': 'planned'}));
+      gateway.onApply = (o) => OpResult(opId: o.opId, result: 'rejected', errorCode: 'internal_error');
+      await engine.syncOnce();
+      await store.saveLocalAll([
+        op('start', 'workout_sessions', sid, {'schedule_entry_id': schedule}),
+        op('link', 'schedule_entries', schedule, {'status': 'completed', 'session_id': sid, 'notes': 'latest'}),
+      ]);
+      await store.resubmitIssue('plan', newOpId: 'retry');
+      gateway.sentBatches.clear();
+      gateway.onApply = (o) => OpResult(opId: o.opId, result: 'applied', rev: 7);
+      expect((await engine.syncOnce()).pushed, 3);
+      final sent = gateway.sentBatches.expand((b) => b).toList();
+      expect(sent.map((o) => o.opId), ['retry', 'start', 'link']);
+      expect(sent.first.replacesOpId, 'plan');
+      expect(sent.first.payload, {'id': schedule, 'status': 'planned', 'notes': 'latest'});
+      expect(sent.last.baseRev, 7);
+      expect((await store.get('schedule_entries', schedule))!['status'], 'completed');
+      expect(await store.issueCount(), 0);
+    });
+
     test('a child goes out in the pass after its parent, not with it', () async {
       await store.saveLocal(op('op-s', 'workout_sessions', sid, {}));
       await store.saveLocal(op('op-e', 'session_exercises', eid, {'session_id': sid}));

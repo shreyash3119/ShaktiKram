@@ -1,0 +1,746 @@
+{
+  "function": "assessSkill+extension_v1",
+  "skill_key": "dragon_flag",
+  "kb_file": "application/assets/skills/skills/dragon_flag.json",
+  "vector_status": "approved_extension",
+  "cases": [
+    {
+      "name": "df_01_no_history",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "none",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": null
+      }
+    },
+    {
+      "name": "df_02_beginner_leg_raises_complete_the_foundation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "lying_leg_raise",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "x1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "leg_raise_foundation",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "leg_raise_foundation",
+        "highest_historical_engaged_stage_key": "leg_raise_foundation"
+      }
+    },
+    {
+      "name": "df_03_tuck_negative_complete_places_at_the_advanced_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "tuck_dragon_flag_negative",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "n1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "n2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "n3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "tuck_negative",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "tuck_negative",
+        "highest_historical_engaged_stage_key": "tuck_negative"
+      }
+    },
+    {
+      "name": "df_04_shared_hanging_leg_raises_and_hollow_holds_never_verify_a_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "hanging_leg_raise",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "h1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 20,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "hollow_body_hold",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "h2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 60,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "none",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": null
+      }
+    },
+    {
+      "name": "df_05_half_lay_path_completes_the_alternative_stage",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "half_lay_dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "h1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "h2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "advanced_tuck_or_half_lay",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "advanced_tuck_or_half_lay",
+        "highest_historical_engaged_stage_key": "advanced_tuck_or_half_lay"
+      }
+    },
+    {
+      "name": "df_06_first_achievement_is_not_proficiency",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-06",
+                "sets": [
+                  {
+                    "set_id": "m1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 1,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_dragon_flag"
+      }
+    },
+    {
+      "name": "df_07_mastery_three_dates_full_prescription_and_control_confirmed",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "da1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "da2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "da3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "db1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "db2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "db3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "dc1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "dc2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "dc3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [
+          {
+            "checkpoint_key": "df_full_form_confirmed",
+            "confirmed_on": "2026-12-08"
+          }
+        ],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_dragon_flag",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_dragon_flag",
+        "highest_historical_engaged_stage_key": "full_dragon_flag",
+        "milestones": {
+          "mastery": {
+            "state": "current",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "df_08_mastery_blocked_without_control_confirmation",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-11-10",
+                "sets": [
+                  {
+                    "set_id": "da1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "da2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "da3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-11-24",
+                "sets": [
+                  {
+                    "set_id": "db1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "db2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "db3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sC",
+                "local_date": "2026-12-08",
+                "sets": [
+                  {
+                    "set_id": "dc1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "dc2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "dc3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": "full_dragon_flag",
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_dragon_flag",
+        "highest_historical_engaged_stage_key": "full_dragon_flag",
+        "milestones": {
+          "mastery": {
+            "state": "not_reached",
+            "dates_current": 3,
+            "dates_required": 3,
+            "technique_confirmed": false
+          }
+        }
+      }
+    },
+    {
+      "name": "df_09_stale_history_reentry_one_stage_lower",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sOld",
+                "local_date": "2026-03-10",
+                "sets": [
+                  {
+                    "set_id": "o1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "o3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "stale_reentry",
+        "historical_exceeds_current": true,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": "full_dragon_flag",
+        "highest_historical_engaged_stage_key": "full_dragon_flag"
+      }
+    },
+    {
+      "name": "df_10_invalid_and_incomplete_records_are_ignored",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "dragon_flag",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-11",
+                "sets": [
+                  {
+                    "set_id": "w1",
+                    "set_type": "warmup",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i2",
+                    "set_type": "working",
+                    "completed": false,
+                    "reps": 3,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 0,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "i4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "v1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 2,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "placement_basis": "current_evidence",
+        "historical_exceeds_current": false,
+        "highest_verified_stage_key": null,
+        "highest_attested_stage_key": null,
+        "highest_historical_stage_key": null,
+        "highest_historical_engaged_stage_key": "full_dragon_flag",
+        "ignored_evidence": [
+          {
+            "set_id": "w1",
+            "reason_code": "NOT_WORKING"
+          },
+          {
+            "set_id": "i2",
+            "reason_code": "NOT_COMPLETED"
+          },
+          {
+            "set_id": "i3",
+            "reason_code": "INVALID_VALUE"
+          },
+          {
+            "set_id": "i4",
+            "reason_code": "INVALID_VALUE"
+          }
+        ]
+      }
+    }
+  ]
+}

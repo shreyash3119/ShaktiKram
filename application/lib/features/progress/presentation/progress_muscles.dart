@@ -6,6 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../../training/presentation/exercise_sheet.dart' show muscleBundleProvider;
@@ -72,6 +75,20 @@ class _ProgressMusclesState extends ConsumerState<ProgressMuscles> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('MUSCLE EXPOSURE · 4 WEEKS', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+              if (ref.watch(
+                intelligenceDirectOutputAllowedProvider((
+                  modelId: 'm3',
+                  outputId: 'm01_direct_m02_indirect_exposure',
+                )),
+              ))
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Map shading uses legacy blended heuristic (display only; separate M01/M02 counts appear below).',
+                    key: const Key('m3-legacy-map-note'),
+                    style: TextStyle(color: p.muted, fontSize: 11),
+                  ),
+                ),
               const SizedBox(height: 10),
               PillTabs(labels: const ['Front', 'Back'], index: _back ? 1 : 0, container: true, onChanged: (i) => setState(() => _back = i == 1)),
               const SizedBox(height: 12),
@@ -103,6 +120,10 @@ class _ProgressMusclesState extends ConsumerState<ProgressMuscles> {
               Text('${goals.length} of ${rows.length} groups are goals. Tap a muscle for its detail.', style: TextStyle(color: p.muted, fontSize: 12)),
             ],
           ),
+        ),
+        const IntelligenceObservationsCard(
+          screen: IntelligenceScreen.progressMuscles,
+          title: 'M3 muscle context',
         ),
         const SizedBox(height: AppTheme.gap),
         AppCard(

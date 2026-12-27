@@ -5,6 +5,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../progress/data/progress_models.dart';
 import '../../progress/data/progress_providers.dart';
 import '../data/exercise_type.dart';
@@ -143,6 +145,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
   late String? _equipment = widget.exercise?.equipmentId;
   late ExerciseType _type =
       widget.exercise?.exerciseType ?? ExerciseType.weighted;
+  late bool _confirmType = widget.exercise?.isTypeConfirmed ?? false;
   final Set<String> _primary = {};
   final Set<String> _secondary = {};
   String? _error;
@@ -190,6 +193,15 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           _type.help,
           style: TextStyle(color: p.muted, fontSize: 12, height: 1.35),
         ),
+        const SizedBox(height: 6),
+        FilterChip(
+          key: const Key('exercise-type-confirm'),
+          label: Text(
+            _confirmType ? 'Type confirmed' : 'Confirm type (legacy/unconfirmed)',
+          ),
+          selected: _confirmType,
+          onSelected: (v) => setState(() => _confirmType = v),
+        ),
       ],
     );
   }
@@ -211,6 +223,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           primaryMuscleIds: _primary.toList(),
           secondaryMuscleIds: _secondary.toList(),
           exerciseType: _type,
+          confirmExerciseType: _confirmType,
         );
       } else {
         await service.updateExercise(
@@ -223,6 +236,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
           secondaryMuscleIds: _secondary.toList(),
           // Only sent when it was changed, so renaming never touches the type.
           exerciseType: _type == (e.exerciseType) ? null : _type,
+          confirmExerciseType: _confirmType && !e.isTypeConfirmed,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -875,6 +889,11 @@ class _ExerciseDetailPage extends ConsumerWidget {
                       'Past workouts keep it either way. Nothing is deleted.',
                       align: TextAlign.center,
                     ),
+                  ),
+                  IntelligenceObservationsCard(
+                    screen: IntelligenceScreen.training,
+                    title: 'Strength & muscle context',
+                    exerciseId: exerciseId,
                   ),
                 ],
               ),

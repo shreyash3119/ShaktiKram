@@ -1,0 +1,79 @@
+{
+  "schema_version": "d_f06_native_mapping_audit_v1.0",
+  "generated_at_utc": "2026-12-23T10:32:02.058673+00:00",
+  "overall_status": "CONDITIONAL_STRUCTURAL_PASS_SEMANTIC_REVIEW_REQUIRED",
+  "note": "Structural completeness (151/151 mapped) does NOT establish physiological validity of primary/secondary -> direct/indirect equivalence.",
+  "checks": {
+    "1_primary_coverage": {
+      "status": "PASS",
+      "non_custom_total": 144,
+      "non_custom_missing_primary": 0,
+      "custom_total": 7,
+      "custom_missing_primary": 0
+    },
+    "2_taxonomy_and_groups": {
+      "status": "PASS_WITH_TAXONOMY_MAPPING_NOTE",
+      "vocab_muscles": 29,
+      "unknown_muscles": [],
+      "dart_body_map_groups": 13,
+      "coarse_vocab_groups": 6,
+      "no_body_map_shape": [
+        "adductors"
+      ]
+    },
+    "3_role_semantics": {
+      "status": "SEMANTIC_REVIEW_REQUIRED",
+      "role_counts": {
+        "primary": 154,
+        "secondary": 283
+      },
+      "indirect_rows": 0,
+      "abductors_links": 2,
+      "abductors_body_map_group": "glutes",
+      "abductors_vocab_group": "legs"
+    },
+    "4_duplicate_conflicting_roles": {
+      "status": "PASS",
+      "exact_duplicates": 0,
+      "role_conflicts": 0
+    },
+    "5_subhead_group_consistency": {
+      "status": "PASS",
+      "mapped_muscles_with_subheads": 28,
+      "missing_subheads": [],
+      "extra_subheads": []
+    },
+    "6_custom_exercises": {
+      "status": "REVIEW_PROVENANCE",
+      "count": 7,
+      "names": [
+        "Barbell bent over rows",
+        "Cable pullover",
+        "Forearm dumbell curl",
+        "Reverse Forearm curl",
+        "Dumbbell lateral raise",
+        "Machine Hamstring curl",
+        "Dumbell shrugs"
+      ]
+    },
+    "7_adductors_exposure_only": {
+      "status": "PASS_PER_OD06",
+      "exercise_links": 11,
+      "working_sets": 8,
+      "rule": "exposure_only_no_body_map_shape"
+    },
+    "8_real_workout_coverage": {
+      "status": "PASS_STRUCTURAL",
+      "working_sets_total": 219,
+      "native_mapped_working_sets": 219,
+      "native_unmapped_working_sets": 0,
+      "external_catalogue_exact_match_sets": "13/225"
+    },
+    "9_target_4w_to_weekly": {
+      "status": "PASS_CONTRACT",
+      "formula": "weekly_target = stored_4w_target / 4.0",
+      "sample_12_to_weekly": 3.0,
+      "live_muscle_targets_present": false
+    }
+  }
+}

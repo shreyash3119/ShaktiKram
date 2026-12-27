@@ -101,11 +101,13 @@ abstract class ReportingGateway {
   /// `GET /api/v1/reports/summary`. Returns the JSON object.
   Future<Map<String, dynamic>> summary(Map<String, String> query);
 
-  /// `GET /api/v1/reports/export`. Saves the file in [directory] and returns it.
+  /// `GET /api/v1/reports/export` (default) or additive `POST /api/v1/reports/export`
+  /// when [intelligenceSnapshot] is provided. Saves the file in [directory] and returns it.
   Future<DownloadedFile> downloadReport({
     required Map<String, String> query,
     required ReportFormat format,
     required String directory,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
   });
 
@@ -142,6 +144,7 @@ class NotConfiguredReportingGateway implements ReportingGateway {
     required Map<String, String> query,
     required ReportFormat format,
     required String directory,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
   }) => Future.error(_error);
 
@@ -362,16 +365,52 @@ class HttpReportingGateway implements ReportingGateway {
     required Map<String, String> query,
     required ReportFormat format,
     required String directory,
+    Map<String, dynamic>? intelligenceSnapshot,
     DownloadProgress? onProgress,
-  }) => _guard(
-    () => _download(
-      _uri(['reports', 'export'], {...query, 'format': format.wire}),
+  }) => _guard(() {
+    if (intelligenceSnapshot == null) {
+      return _download(
+        _uri(['reports', 'export'], {...query, 'format': format.wire}),
+        exportTimeout,
+        directory,
+        'fitness-report.${format.wire}',
+        onProgress,
+      );
+    }
+    final payload = <String, dynamic>{
+      for (final e in query.entries)
+        if (e.key == 'sections')
+          'sections': e.value
+              .split(',')
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty)
+              .toList()
+        else if (e.key == 'compare')
+          'compare': e.value == 'true'
+        else if (e.key == 'year' ||
+            e.key == 'month' ||
+            e.key == 'quarter' ||
+            e.key == 'half')
+          e.key: int.tryParse(e.value) ?? e.value
+        else
+          e.key: e.value,
+      'format': format.wire,
+      'intelligence_snapshot': intelligenceSnapshot,
+    };
+    return _downloadWithRequest(
+      () async {
+        final req = http.Request('POST', _uri(['reports', 'export']));
+        req.headers['Content-Type'] = 'application/json';
+        req.body = jsonEncode(payload);
+        return req;
+      },
       exportTimeout,
       directory,
       'fitness-report.${format.wire}',
       onProgress,
-    ),
-  );
+      isIntelligencePost: true,
+    );
+  });
 
   @override
   Future<DownloadedFile> downloadBackup({
@@ -399,12 +438,35 @@ class HttpReportingGateway implements ReportingGateway {
     String directory,
     String fallbackName,
     DownloadProgress? onProgress,
-  ) async {
-    final streamed = await _send(_get(uri), timeout);
+  ) => _downloadWithRequest(
+    _get(uri),
+    timeout,
+    directory,
+    fallbackName,
+    onProgress,
+  );
+
+  Future<DownloadedFile> _downloadWithRequest(
+    Future<http.BaseRequest> Function() build,
+    Duration timeout,
+    String directory,
+    String fallbackName,
+    DownloadProgress? onProgress, {
+    bool isIntelligencePost = false,
+  }) async {
+    final streamed = await _send(build, timeout);
     if (streamed.statusCode != 200) {
       final body = await http.Response.fromStream(
         streamed,
       ).timeout(idleTimeout);
+      if (isIntelligencePost &&
+          (streamed.statusCode == 404 || streamed.statusCode == 405)) {
+        throw ReportError(
+          ReportErrorKind.serviceUnavailable,
+          'This reporting service does not support Intelligence snapshot exports yet.',
+          statusCode: streamed.statusCode,
+        );
+      }
       throw ReportError.fromResponse(
         streamed.statusCode,
         utf8.decode(body.bodyBytes, allowMalformed: true),

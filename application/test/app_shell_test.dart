@@ -35,7 +35,8 @@ Finder _navLabel(String label) => find.byKey(Key('nav-$label'));
 Map<String, String> _subtitles() => {
   'Home': dateLine(DateTime.now()),
   'Training': 'Splits, exercises and workouts',
-  'Progress': 'Calculated by the server. Not medical advice.',
+  'Skills': 'Stages, checkpoints & workout-based progress',
+  'Progress': 'Worked out on this phone from your logs',
   'Lifestyle': 'Recovery, nutrition & daily habits',
   'Reports': 'Configure, generate, and manage data exports',
   'Settings': 'Profile, sync and data',
@@ -49,7 +50,7 @@ Future<void> _tapPill(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('opens on Home and shows the six sections', (tester) async {
+  testWidgets('opens on Home and shows the seven sections', (tester) async {
     await _pumpApp(tester);
 
     expect(find.text(_subtitles()['Home']!), findsOneWidget);
@@ -57,6 +58,7 @@ void main() {
     for (final label in [
       'Home',
       'Training',
+      'Skills',
       'Progress',
       'Lifestyle',
       'Reports',
@@ -75,6 +77,7 @@ void main() {
 
     for (final label in [
       'Training',
+      'Skills',
       'Progress',
       'Lifestyle',
       'Reports',
@@ -92,9 +95,19 @@ void main() {
     }
   });
 
-  testWidgets('the Home header shows the sync status', (tester) async {
+  testWidgets('the Home header shows notifications/sync and Settings shows sync status', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Up to date'), findsOneWidget);
+    expect(find.byKey(const Key('home-bell')), findsOneWidget);
+    expect(find.byKey(const Key('home-refresh')), findsOneWidget);
+    await tester.tap(_navLabel('Settings'));
+    await tester.pumpAndSettle();
+    final upToDate = find.text('Up to date');
+    await tester.scrollUntilVisible(
+      upToDate,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(upToDate, findsOneWidget);
   });
 
   testWidgets('the sync indicator shows the waiting count', (tester) async {
@@ -108,7 +121,15 @@ void main() {
       ],
     );
 
-    expect(find.text('3 waiting'), findsOneWidget);
+    await tester.tap(_navLabel('Settings'));
+    await tester.pumpAndSettle();
+    final waiting = find.text('3 waiting');
+    await tester.scrollUntilVisible(
+      waiting,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(waiting, findsOneWidget);
   });
 
   testWidgets(
@@ -128,13 +149,14 @@ void main() {
     await tester.tap(_navLabel('Training'));
     await tester.pumpAndSettle();
 
-    // Quick actions is further down the Overview than the first screenful, so scroll to it.
+    // Training Overview starts with Today and This week cards (Quick actions was removed in the Training update).
+    final thisWeek = find.text('This week');
     await tester.scrollUntilVisible(
-      find.text('Quick actions'),
+      thisWeek,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Quick actions'), findsOneWidget);
+    expect(thisWeek, findsOneWidget);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
     await tester.pumpAndSettle();
     await _tapPill(tester, 'Splits');
@@ -182,11 +204,14 @@ void main() {
     await tester.tap(_navLabel('Reports'));
     await tester.pumpAndSettle();
 
-    // No reporting service is set up in tests.
-    expect(
-      find.textContaining('This build has no REPORT_API_URL', skipOffstage: false),
-      findsWidgets,
+    // No reporting service is set up in tests; scroll Reports' lazy list to the export readiness note.
+    final noReportUrl = find.textContaining('This build has no REPORT_API_URL');
+    await tester.scrollUntilVisible(
+      noReportUrl,
+      300,
+      scrollable: find.byType(Scrollable).last,
     );
+    expect(noReportUrl, findsWidgets);
 
     expect(
       find.text('Performance overview', skipOffstage: false),

@@ -44,6 +44,30 @@ Map<String, dynamic> overlayDelete(Map<String, dynamic> current, DateTime now) {
   return {...current, 'deleted_at': now.toUtc().toIso8601String()};
 }
 
+/// Additive IT-09 keys stored locally before unmigrated servers add those columns.
+const localOnlyAdditiveKeys = <String, List<String>>{
+  'exercises': <String>['type_confirmed_at'],
+  'daily_checkins': <String>['occurred_at', 'tz_offset_minutes'],
+};
+
+/// Merges a clean pulled [serverRow] with [localData], preserving valid local-only
+/// additive IT-09 values ONLY when the server row is not deleted and omits the key.
+/// Server values (including explicit `null`) and deletions always win.
+Map<String, dynamic> mergePulledLocalOnlyFields(
+  String entity,
+  Map<String, dynamic> serverRow,
+  Map<String, dynamic> localData,
+) {
+  final merged = Map<String, dynamic>.from(serverRow);
+  if (isDeleted(serverRow)) return merged;
+  for (final k in localOnlyAdditiveKeys[entity] ?? const <String>[]) {
+    if (!serverRow.containsKey(k) && localData[k] != null) {
+      merged[k] = localData[k];
+    }
+  }
+  return merged;
+}
+
 bool isDeleted(Map<String, dynamic> record) => record['deleted_at'] != null;
 
 String? localDateOf(Map<String, dynamic> record) {
@@ -242,11 +266,20 @@ PendingSplit splitPendingOps(
   }
   final ready = <OutboxOp>[];
   final waiting = <OutboxOp>[];
+  // Finish the linked schedule entry before sending that session's exercises.
+  final sessionsAwaitingBacklink = {
+    for (final o in live)
+      if (o.entity == 'schedule_entries' && o.action == 'upsert' &&
+          o.payload['session_id'] is String)
+        o.payload['session_id'] as String,
+  };
   for (final o in live) {
     final dependsOnQueued = refsOf(o).any(
       (r) => r != o.recordId && !onServer(r) && (queuedRecords[r] ?? 0) > 0,
     );
-    (dependsOnQueued ? waiting : ready).add(o);
+    final waitsForBacklink = o.entity == 'session_exercises' &&
+        sessionsAwaitingBacklink.contains(o.payload['session_id']);
+    (dependsOnQueued || waitsForBacklink ? waiting : ready).add(o);
   }
   // A change never goes ahead of an earlier change to the same record: if the earlier one waits, this one waits with
   // it. Otherwise a later edit could reach the server before the create it belongs to and be inserted as a new row
@@ -263,27 +296,51 @@ PendingSplit splitPendingOps(
       waitingKeys.add(key);
     }
   }
+  // A delete never goes out ahead of an earlier pending change to the same record (otherwise it can arrive before the
+  // create it deletes, or let a later same-number set bypass stuckDeletes below).
+  for (final d in List.of(ready)) {
+    if (d.action != 'delete' || d.recordId == null) continue;
+    final hasEarlier = pending.any(
+      (o) =>
+          o.opId != d.opId &&
+          o.entity == d.entity &&
+          o.recordId == d.recordId &&
+          (o.seq ?? 0) < (d.seq ?? 0) &&
+          !reasons.containsKey(o.opId),
+    );
+    if (hasEarlier) {
+      ready.remove(d);
+      waiting.add(d);
+    }
+  }
   // A new set must not go ahead of the delete of an older set that has the same number: the delete of that record can
   // wait for one of its own earlier changes, and the server allows only one live set per number. [setKeys] holds the
   // number key of the sets that have a delete queued.
   if (setKeys.isNotEmpty) {
-    final stuckDeletes = <String, int>{};
+    final deletesByKey = <String, List<OutboxOp>>{};
     for (final d in pending) {
       if (d.entity != 'sets' || d.action != 'delete' || d.recordId == null) {
         continue;
       }
-      if (ready.any((r) => r.opId == d.opId)) continue;
       final k = setKeys[d.recordId!];
-      if (k != null) stuckDeletes[k] = d.seq ?? 0;
+      if (k != null) (deletesByKey[k] ??= []).add(d);
     }
-    if (stuckDeletes.isNotEmpty) {
-      for (final o in List.of(ready)) {
-        if (o.entity != 'sets' || o.action == 'delete') continue;
-        final k = setNumberKey(o.payload);
-        final dSeq = k == null ? null : stuckDeletes[k];
-        if (dSeq != null && dSeq < (o.seq ?? 0)) {
+    for (final o in List.of(ready)) {
+      if (o.entity != 'sets' || o.action == 'delete') continue;
+      final deletes = deletesByKey[setNumberKey(o.payload)];
+      if (deletes == null) continue;
+      for (final d in deletes) {
+        if (d.recordId == o.recordId) break;
+        // A retry can move the delete behind the live set in sequence order.
+        if (reasons.containsKey(d.opId)) {
+          ready.remove(o);
+          reasons[o.opId] = 'The previous set with this number is held back.';
+          break;
+        }
+        if (!ready.contains(d) || (d.seq ?? 0) > (o.seq ?? 0)) {
           ready.remove(o);
           waiting.add(o);
+          break;
         }
       }
     }

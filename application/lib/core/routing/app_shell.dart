@@ -15,7 +15,7 @@ class _NavItem {
   final Color accent;
 }
 
-/// Floating pill-shaped bottom bar with the six sections. The selected section grows into a coloured pill that shows
+/// Floating pill-shaped bottom bar with the seven sections. The selected section grows into a coloured pill that shows
 /// its icon and name; the others stay as muted icons. The order must match the branch order in app_router.dart.
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({
@@ -30,6 +30,8 @@ class AppBottomBar extends StatelessWidget {
   static const _items = <_NavItem>[
     _NavItem('Home', Icons.home_rounded, Color(0xFF4C8DFF)),
     _NavItem('Training', Icons.fitness_center, Color(0xFFB57BFF)),
+    // Skills uses a warm orange: none of the six existing branch accents is free, and every branch keeps its own.
+    _NavItem('Skills', Icons.workspace_premium_rounded, Color(0xFFFB923C)),
     _NavItem('Progress', Icons.show_chart_rounded, Color(0xFF34D399)),
     _NavItem('Lifestyle', Icons.monitor_heart_rounded, Color(0xFFFF6B81)),
     _NavItem('Reports', Icons.align_horizontal_left_rounded, Color(0xFFFBBF24)),
@@ -37,6 +39,8 @@ class AppBottomBar extends StatelessWidget {
   ];
 
   static const _inactiveWidth = 44.0;
+  static const _minInactiveWidth = 32.0;
+  static const _minPillWidth = 92.0;
   static const _pillHeight = 54.0;
 
   @override
@@ -55,8 +59,11 @@ class AppBottomBar extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, c) {
-            // The selected pill takes whatever the five compact icons leave.
-            final activeWidth = c.maxWidth - _inactiveWidth * (_items.length - 1);
+            // The selected pill takes whatever the compact icons leave. On narrow screens the icons shrink (never below
+            // _minInactiveWidth) so the pill keeps room for its label.
+            final others = _items.length - 1;
+            final inactive = ((c.maxWidth - _minPillWidth) / others).clamp(_minInactiveWidth, _inactiveWidth).toDouble();
+            final activeWidth = c.maxWidth - inactive * others;
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -64,7 +71,7 @@ class AppBottomBar extends StatelessWidget {
                   _NavButton(
                     item: _items[i],
                     selected: i == currentIndex,
-                    width: i == currentIndex ? activeWidth : _inactiveWidth,
+                    width: i == currentIndex ? activeWidth : inactive,
                     onTap: () => onSelected(i),
                   ),
               ],
@@ -146,7 +153,7 @@ class _NavButton extends StatelessWidget {
   }
 }
 
-/// The six sections around the bottom bar. It also owns two gestures:
+/// The seven sections around the bottom bar. It also owns two gestures:
 ///
 /// * a horizontal swipe slides between the sub-tabs of the section being shown, or, when the section has none (Home,
 ///   Settings), between the main sections. The current page slides out while the next slides in beside it, both
@@ -196,7 +203,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
   }
 
   // One recognizer decides where a swipe goes, so it can never do both: the visible section's sub-tabs when it has
-  // some (Training, Progress, Lifestyle, Reports), otherwise the main sections (Home, Settings).
+  // some (Training, Progress, Lifestyle, Reports), otherwise the main sections (Home, Skills, Settings).
   double get _width => MediaQuery.sizeOf(context).width;
 
   void _onDragStart(DragStartDetails d) {

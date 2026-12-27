@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/inference_rules.schema.json",
+  "title": "Historical performance evaluation and inference rules (catalogue)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kb_version",
+    "status",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kb_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "name",
+          "evidence_class",
+          "statement",
+          "effect",
+          "research_refs",
+          "reconciliation_note"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^SR[0-9]{2}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "evidence_class": {
+            "enum": [
+              "direct",
+              "indirect_estimate",
+              "deny_no_inference",
+              "unknown",
+              "self_reported_unverified",
+              "policy",
+              "data_validity"
+            ]
+          },
+          "statement": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "research_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reconciliation_note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

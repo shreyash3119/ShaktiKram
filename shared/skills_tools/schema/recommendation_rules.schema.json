@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/recommendation_rules.schema.json",
+  "title": "Generic declarative recommendation rules",
+  "description": "Rules reference a CLOSED set of named conditions. The engine implements each condition by name (see RULES.md section 9). The engine only proposes; it never edits a split, template or session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kb_version",
+    "status",
+    "context",
+    "rules",
+    "merge"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kb_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "category",
+          "kind",
+          "condition",
+          "reason_code",
+          "priority",
+          "text_template"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^RR[0-9]{2}$"
+          },
+          "category": {
+            "enum": [
+              "continue",
+              "progress_or_modify",
+              "add",
+              "replace",
+              "remove",
+              "reposition",
+              "foundation_reinforcement",
+              "maintenance",
+              "establish_missing_evidence"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "add",
+              "modify",
+              "replace",
+              "remove",
+              "note",
+              "continue"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]+$"
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]+$"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_per_skill": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text_template": {
+            "type": "string"
+          },
+          "never": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "context": {
+      "description": "Declarative `context` requirements for recommend() (A1-confirmed fields).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "type",
+          "purpose",
+          "required"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_actionable_cards",
+        "dismissal_days",
+        "status"
+      ],
+      "properties": {
+        "max_actionable_cards": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "approved"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "dismissal_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

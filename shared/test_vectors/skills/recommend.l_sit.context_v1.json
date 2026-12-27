@@ -1,0 +1,1917 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "l_sit",
+  "kb_file": "application/assets/skills/skills/l_sit.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_l_sit_01_continue_already_in_split_with_foundation_after_skip",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_l_sit",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "full_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "b1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "l_sit"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "99413ae9731f4cec",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "bf95b05f0e6f5bc1",
+            "skill_key": "l_sit",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_02_add_stage_main_exercise_when_absent",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "tuck_l_sit",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "tuck_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "partially_verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "not_met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "tuck_l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "s1",
+                  "local_date": "2026-12-12",
+                  "sets": [
+                    {
+                      "set_id": "x1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 25,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [],
+          "split_exercise_keys": [],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "c133d7a0ac8c6cd3",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "tuck_l_sit",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20
+          },
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_03_replace_completed_stage_exercise",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "single_leg_l_sit",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "single_leg_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sOld",
+                  "local_date": "2026-05-12",
+                  "sets": [
+                    {
+                      "set_id": "o1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "tuck_l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sNew",
+                  "local_date": "2026-12-05",
+                  "sets": [
+                    {
+                      "set_id": "t1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "t2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 22,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "tuck_l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "tuck_l_sit"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "ad711341ab276927",
+            "skill_key": "l_sit",
+            "kind": "replace",
+            "exercise_key": "single_leg_l_sit",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "tuck_l_sit"
+          },
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_04_maintenance_when_lapsed",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_l_sit",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "full_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sM",
+                  "local_date": "2026-10-15",
+                  "sets": [
+                    {
+                      "set_id": "m1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "m2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "support_hold",
+                "hollow_body_hold",
+                "pike_compression_lift"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "support_hold",
+            "hollow_body_hold",
+            "pike_compression_lift"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "99413ae9731f4cec",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "d309c0ab0bcea192",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "l_sit",
+            "reason_code": "MAINTAIN_ACHIEVED_SKILL",
+            "priority": 60
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_05_restricted_exercise_never_recommended",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_l_sit",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "full_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "b1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "l_sit"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [
+            "support_hold"
+          ],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "e5874aee0881ef94",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "pike_compression_lift",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "99413ae9731f4cec",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "bf95b05f0e6f5bc1",
+            "skill_key": "l_sit",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_06_restricted_exercise_in_split_gets_remove_card",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_l_sit",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "full_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "b1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "l_sit",
+                "hanging_leg_raise"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "l_sit",
+            "hanging_leg_raise"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [
+            "hanging_leg_raise"
+          ],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "e67593f233df9e24",
+            "skill_key": "l_sit",
+            "kind": "remove",
+            "exercise_key": "hanging_leg_raise",
+            "reason_code": "RESTRICTED_EXERCISE_IN_SPLIT",
+            "priority": 5
+          },
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "99413ae9731f4cec",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "bf95b05f0e6f5bc1",
+            "skill_key": "l_sit",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_07_protected_exercise_replace_becomes_note_and_main_is_added",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "single_leg_l_sit",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "single_leg_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sOld",
+                  "local_date": "2026-05-12",
+                  "sets": [
+                    {
+                      "set_id": "o1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "o3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "tuck_l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sNew",
+                  "local_date": "2026-12-05",
+                  "sets": [
+                    {
+                      "set_id": "t1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 20,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "t2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 22,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "tuck_l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "tuck_l_sit"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": [
+            "tuck_l_sit"
+          ]
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "a26a20bb468378c3",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "single_leg_l_sit",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20
+          },
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "4059bbb9748729b4",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "tuck_l_sit",
+            "reason_code": "PROTECTED_BY_OTHER_SKILL",
+            "priority": 55
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_08_unavailable_equipment_excludes_exercise",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "full_l_sit",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "full_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 16,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 18,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-09",
+                  "sets": [
+                    {
+                      "set_id": "b1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 10,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Core day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "l_sit"
+          ],
+          "equipment_available": [
+            "bodyweight",
+            "pull_up_bar"
+          ],
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "e5874aee0881ef94",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "pike_compression_lift",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "99413ae9731f4cec",
+            "skill_key": "l_sit",
+            "kind": "note",
+            "exercise_key": "l_sit",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "bf95b05f0e6f5bc1",
+            "skill_key": "l_sit",
+            "kind": "continue",
+            "exercise_key": "l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Core day",
+            "next_checkpoint_key": "ls_full_hold_20s_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_l_sit_09_continue_names_day_and_next_checkpoint",
+      "input": {
+        "assessment": {
+          "skill_key": "l_sit",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "tuck_l_sit",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "foot_supported",
+              "to": "tuck_l_sit",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "foot_supported",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_foot_supported_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_support_hold_30s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "tuck_l_sit",
+              "status": "partially_verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_tuck_hold_20s",
+                  "status": "not_met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "single_leg_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_single_leg_hold_20s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "full_l_sit",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ls_full_hold_5s",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_15s_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_hold_20s_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ls_full_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "tuck_l_sit",
+              "type": "duration",
+              "sessions": [
+                {
+                  "session_id": "s1",
+                  "local_date": "2026-12-12",
+                  "sets": [
+                    {
+                      "set_id": "x1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": null,
+                      "weight_kg": null,
+                      "duration_s": 25,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Pull day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "_other",
+                "tuck_l_sit"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "tuck_l_sit"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "1afbf828ceeb51c6",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "support_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "8d81b6d78e7f978b",
+            "skill_key": "l_sit",
+            "kind": "add",
+            "exercise_key": "hollow_body_hold",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "73f82c79a8cb3760",
+            "skill_key": "l_sit",
+            "kind": "continue",
+            "exercise_key": "tuck_l_sit",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "day_label": "Pull day",
+            "next_checkpoint_key": "ls_tuck_hold_20s"
+          }
+        ]
+      }
+    }
+  ]
+}

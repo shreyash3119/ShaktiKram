@@ -14,6 +14,9 @@ import '../../../core/widgets/section_widgets.dart';
 import '../../../core/widgets/tab_slider.dart';
 import '../../training/presentation/training_dialogs.dart' show ModalCard;
 import '../data/lifestyle_models.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../data/lifestyle_readiness.dart';
 import '../data/lifestyle_providers.dart';
 import '../data/lifestyle_service.dart';
@@ -96,8 +99,37 @@ class _LifestyleScreenState extends ConsumerState<LifestyleScreen> {
   List<Widget> _content(int tab) {
     switch (tab) {
       case 1:
+        final allowM2Wellness = ref.watch(
+          intelligenceDirectOutputAllowedProvider((
+            modelId: 'm2',
+            outputId: 'checkin_descriptive_summary',
+          )),
+        );
+        final latestCheckin =
+            ref.watch(recentCheckinsProvider).valueOrNull?.firstOrNull;
         return [
-          _ReadinessCard(key: _checkinKey, expand: _expandCheckin),
+          if (allowM2Wellness) ...[
+            DescriptiveWellnessCard(
+              localDate: latestCheckin?.localDate,
+              energy: latestCheckin?.energy,
+              sleepQuality: latestCheckin?.sleepQuality,
+              motivation: latestCheckin?.motivation,
+              soreness: latestCheckin?.soreness,
+              fatigue: latestCheckin?.fatigue,
+              stress: latestCheckin?.stress,
+            ),
+            const SizedBox(height: AppTheme.gap),
+            _ReadinessCard(
+              key: _checkinKey,
+              expand: _expandCheckin,
+              descriptiveOnly: true,
+            ),
+          ] else
+            _ReadinessCard(key: _checkinKey, expand: _expandCheckin),
+          const IntelligenceObservationsCard(
+            screen: IntelligenceScreen.lifestyle,
+            title: 'M2 wellness context',
+          ),
           const _WatchlistCard(),
           const _InjuryRestrictionRows(),
           const _SleepReadOnly(),

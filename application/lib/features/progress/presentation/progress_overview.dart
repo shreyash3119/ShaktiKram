@@ -5,6 +5,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/editor_sheet.dart';
+import '../../intelligence/data/intelligence_composer_providers.dart';
+import '../../intelligence/data/intelligence_providers.dart';
+import '../../intelligence/engine/m1_strength/m1_formulas.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../data/progress_local.dart';
 import '../data/progress_math.dart';
 import '../data/progress_providers.dart';
@@ -54,6 +59,10 @@ class ProgressOverview extends ConsumerWidget {
       MuscleBalanceCard(onOpen: () => onOpenTab(3)),
       const SizedBox(height: AppTheme.gap),
       GoalPaceCard(onOpen: () => onOpenTab(4)),
+      const IntelligenceObservationsCard(
+        screen: IntelligenceScreen.progressOverview,
+        title: 'Intelligence overview',
+      ),
     ],
   );
 }
@@ -65,17 +74,22 @@ class StrengthChangeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.pal;
-    final change = ref.watch(strengthChangeProvider).valueOrNull;
-    final names = ref.watch(exerciseNamesProvider);
-    final rolling = ref.watch(rollingMedianProvider).valueOrNull ?? const <double?>[];
+    final allowM1Trend = ref.watch(
+      intelligenceDirectOutputAllowedProvider((
+        modelId: 'm1',
+        outputId: 'f11_theil_sen_trend',
+      )),
+    );
     final tracked = ref.watch(trackedLiftsProvider).valueOrNull ?? const <String>[];
-    final median = change?.median;
+    final names = ref.watch(exerciseNamesProvider);
 
     Widget header() => Row(
       children: [
         Expanded(
           child: Text(
-            'STRENGTH CHANGE · 30 DAYS',
+            allowM1Trend
+                ? 'STRENGTH TREND · 90 DAYS (M1)'
+                : 'STRENGTH CHANGE · 30 DAYS',
             style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8),
           ),
         ),
@@ -86,6 +100,59 @@ class StrengthChangeCard extends ConsumerWidget {
         ),
       ],
     );
+
+    if (allowM1Trend) {
+      final focusId = tracked.isEmpty ? null : tracked.first;
+      final now = DateTime.now().toUtc();
+      final anchor = DateTime.utc(now.year, now.month, now.day, 23, 59, 59);
+      final results = focusId == null
+          ? null
+          : ref.watch(
+              intelligenceM1ResultsProvider((
+                exerciseId: focusId,
+                formula: E1rmFormula.epley,
+                asOfUtc: anchor,
+              )),
+            ).valueOrNull;
+      final trend = results
+          ?.where((r) => r.outputId == 'f11_theil_sen_trend')
+          .firstOrNull;
+      final slope = trend?.value is num ? (trend!.value as num).toDouble() : null;
+      return AppCard(
+        key: const Key('strength-change'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            header(),
+            if (trend == null || slope == null)
+              const MutedText(
+                'Insufficient eligible history for a 90-day Theil–Sen trend (needs 4+ sessions spanning 21+ days).',
+              )
+            else ...[
+              Row(
+                children: [
+                  Text(
+                    '${signed(slope, digits: 2)}% / mo',
+                    key: const Key('strength-median'),
+                    style: TextStyle(color: slope >= 0 ? p.green : p.amber, fontSize: 28, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(width: 10),
+                  PillBadge(trend.availabilityStatus.wire, p.muted),
+                ],
+              ),
+              Text(
+                '${names[focusId] ?? 'Tracked lift'} · Epley display formula',
+                style: TextStyle(color: p.muted, fontSize: 13),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    final change = ref.watch(strengthChangeProvider).valueOrNull;
+    final rolling = ref.watch(rollingMedianProvider).valueOrNull ?? const <double?>[];
+    final median = change?.median;
 
     if (median == null) {
       return AppCard(

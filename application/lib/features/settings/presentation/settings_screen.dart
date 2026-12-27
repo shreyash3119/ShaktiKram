@@ -95,7 +95,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SyncCard(),
         Center(
-          child: Text('Personal Fitness Manager v1.0.0', style: TextStyle(color: p.muted, fontSize: 15)),
+          child: Text('Personal Fitness Manager v1.1.0', style: TextStyle(color: p.muted, fontSize: 15)),
         ),
       ],
     );

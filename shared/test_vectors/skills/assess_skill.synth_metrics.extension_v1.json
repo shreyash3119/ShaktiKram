@@ -1,0 +1,1134 @@
+{
+  "function": "assessSkill+extension_v1",
+  "skill_key": "synth_metrics",
+  "kb_file": "shared/test_vectors/skills/synthetic_kb/skills/synth_metrics.json",
+  "vector_status": "approved_extension",
+  "synthetic": true,
+  "cases": [
+    {
+      "name": "synth_01_assistance_is_lower_is_better_with_min_reps",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_assisted_pull_up",
+            "type": "assisted",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": 30,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 20,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": 15,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 8,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "a5",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 18,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s1_assisted",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_assistance_le20_at5",
+                "ignored_sets": [
+                  {
+                    "set_id": "a3",
+                    "reason_code": "QUALIFIER_NOT_MET"
+                  },
+                  {
+                    "set_id": "a4",
+                    "reason_code": "NO_ASSISTANCE_RECORDED"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_05_added_load_counts_only_at_the_stated_reps",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_weighted_pull_up",
+            "type": "weighted_bodyweight",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 3,
+                    "weight_kg": 15,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 8,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b3",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": 10,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b4",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "b5",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 0,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s2_load",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_added_ge10_at5",
+                "ignored_sets": [
+                  {
+                    "set_id": "b1",
+                    "reason_code": "QUALIFIER_NOT_MET"
+                  },
+                  {
+                    "set_id": "b4",
+                    "reason_code": "NO_ADDED_LOAD"
+                  },
+                  {
+                    "set_id": "b5",
+                    "reason_code": "NO_ADDED_LOAD"
+                  }
+                ]
+              },
+              {
+                "checkpoint_key": "sm_relative_ge010_at3",
+                "ignored_sets": [
+                  {
+                    "set_id": "b1",
+                    "reason_code": "NO_BODYWEIGHT"
+                  },
+                  {
+                    "set_id": "b2",
+                    "reason_code": "NO_BODYWEIGHT"
+                  },
+                  {
+                    "set_id": "b3",
+                    "reason_code": "NO_BODYWEIGHT"
+                  },
+                  {
+                    "set_id": "b4",
+                    "reason_code": "NO_ADDED_LOAD"
+                  },
+                  {
+                    "set_id": "b5",
+                    "reason_code": "NO_ADDED_LOAD"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_09_missing_historical_bodyweight_leaves_relative_load_unverified",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [
+          {
+            "local_date": "2026-11-01",
+            "kg": 76
+          }
+        ],
+        "history": [
+          {
+            "exercise_key": "synth_weighted_pull_up",
+            "type": "weighted_bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-10-10",
+                "sets": [
+                  {
+                    "set_id": "r1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 8.4,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s2_load",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_relative_ge010_at3",
+                "ignored_sets": [
+                  {
+                    "set_id": "r1",
+                    "reason_code": "NO_BODYWEIGHT"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_10_undated_bodyweight_only_applies_on_the_as_of_date",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_weighted_pull_up",
+            "type": "weighted_bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-20",
+                "sets": [
+                  {
+                    "set_id": "r1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 8,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sB",
+                "local_date": "2026-12-19",
+                "sets": [
+                  {
+                    "set_id": "r2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 9,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s2_load",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_relative_ge010_at3",
+                "ignored_sets": [
+                  {
+                    "set_id": "r2",
+                    "reason_code": "NO_BODYWEIGHT"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_20_duration_and_repetition_values_are_never_interchanged",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_hang",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "h1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 30,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "p1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 40,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "synth_weighted_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "g1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 12,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "ignored_evidence": [
+          {
+            "set_id": "g1",
+            "reason_code": "TYPE_MISMATCH"
+          },
+          {
+            "set_id": "h1",
+            "reason_code": "INVALID_VALUE"
+          },
+          {
+            "set_id": "p1",
+            "reason_code": "INVALID_VALUE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_26_e1rm_reps_13_gives_no_estimate_not_a_capped_value",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_back_squat",
+            "type": "weighted",
+            "sessions": [
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "k1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 13,
+                    "weight_kg": 90,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s3_volume",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_e1rm_ge100",
+                "ignored_sets": [
+                  {
+                    "set_id": "k1",
+                    "reason_code": "NO_ESTIMATE"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_30_a_series_entry_after_the_set_date_does_not_fall_back_to_the_undated_value",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 60,
+        "bodyweight_series": [
+          {
+            "local_date": "2026-12-18",
+            "kg": 80
+          }
+        ],
+        "history": [
+          {
+            "exercise_key": "synth_weighted_pull_up",
+            "type": "weighted_bodyweight",
+            "sessions": [
+              {
+                "session_id": "sA",
+                "local_date": "2026-12-15",
+                "sets": [
+                  {
+                    "set_id": "r1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": 8.4,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s2_load",
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_relative_ge010_at3",
+                "ignored_sets": [
+                  {
+                    "set_id": "r1",
+                    "reason_code": "NO_BODYWEIGHT"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "synth_31_stage_repeatability_counts_distinct_dates_not_sets",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s0",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "p0_0",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p0_1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 7,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  },
+                  {
+                    "set_id": "p0_2",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 8,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "p1_0",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s4_repeat_dates",
+            "dates_current": 2,
+            "dates_required": 3
+          }
+        ],
+        "highest_verified_stage_key": null
+      }
+    },
+    {
+      "name": "synth_32_stage_repeatability_complete_on_three_dates",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "s0",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "p0_0",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "s1",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "p1_0",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 7,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "s2",
+                "local_date": "2026-12-10",
+                "sets": [
+                  {
+                    "set_id": "p2_0",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s4_repeat_dates",
+            "dates_current": 3,
+            "dates_required": 3
+          }
+        ],
+        "highest_verified_stage_key": "s4_repeat_dates"
+      }
+    },
+    {
+      "name": "synth_33_two_sessions_on_one_day_count_as_one_stage_date",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sa",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "a1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sb",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "b1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sc",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "c1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s4_repeat_dates",
+            "dates_current": 2,
+            "dates_required": 3
+          }
+        ],
+        "highest_verified_stage_key": null
+      }
+    },
+    {
+      "name": "synth_34_unilateral_stage_repeatability_the_lower_side_governs",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_uni_squat_left",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sa",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "l_sa",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sb",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "l_sb",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sc",
+                "local_date": "2026-12-10",
+                "sets": [
+                  {
+                    "set_id": "l_sc",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "synth_uni_squat_right",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sa",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "r_sa",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sb",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "r_sb",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 7,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s5_repeat_unilateral",
+            "dates_current": 2,
+            "dates_required": 3
+          }
+        ],
+        "highest_verified_stage_key": null
+      }
+    },
+    {
+      "name": "synth_35_unsided_sets_never_count_towards_stage_dates",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_uni_squat",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "sa",
+                "local_date": "2026-12-01",
+                "sets": [
+                  {
+                    "set_id": "u_sa",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sb",
+                "local_date": "2026-12-05",
+                "sets": [
+                  {
+                    "set_id": "u_sb",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 6,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "sc",
+                "local_date": "2026-12-10",
+                "sets": [
+                  {
+                    "set_id": "u_sc",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 5,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s5_repeat_unilateral",
+            "dates_current": 0,
+            "dates_required": 3,
+            "checkpoints": [
+              {
+                "checkpoint_key": "sm_uni_ge5",
+                "evidence_gap": "side_unknown"
+              }
+            ]
+          }
+        ],
+        "highest_verified_stage_key": null
+      }
+    },
+    {
+      "name": "synth_36_alternative_group_completes_the_stage_with_enough_dates",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "pa",
+                "local_date": "2026-12-03",
+                "sets": [
+                  {
+                    "set_id": "pa1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "synth_hang",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "ha",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "ha1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 35,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              },
+              {
+                "session_id": "hb",
+                "local_date": "2026-12-09",
+                "sets": [
+                  {
+                    "set_id": "hb1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 31,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s6_repeat_any_of",
+            "dates_current": 2,
+            "dates_required": 2
+          }
+        ],
+        "highest_verified_stage_key": "s6_repeat_any_of"
+      }
+    },
+    {
+      "name": "synth_37_alternative_groups_met_but_dates_short_leave_the_stage_partial",
+      "input": {
+        "as_of": "2026-12-20",
+        "bodyweight_kg": 74.5,
+        "bodyweight_series": [],
+        "history": [
+          {
+            "exercise_key": "synth_pull_up",
+            "type": "bodyweight",
+            "sessions": [
+              {
+                "session_id": "pa",
+                "local_date": "2026-12-03",
+                "sets": [
+                  {
+                    "set_id": "pa1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": 12,
+                    "weight_kg": null,
+                    "duration_s": null,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "exercise_key": "synth_hang",
+            "type": "duration",
+            "sessions": [
+              {
+                "session_id": "ha",
+                "local_date": "2026-12-02",
+                "sets": [
+                  {
+                    "set_id": "ha1",
+                    "set_type": "working",
+                    "completed": true,
+                    "reps": null,
+                    "weight_kg": null,
+                    "duration_s": 35,
+                    "rpe": null,
+                    "rir": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "attestations": [],
+        "overrides": []
+      },
+      "expect": {
+        "stages": [
+          {
+            "stage_key": "s6_repeat_any_of",
+            "dates_current": 1,
+            "dates_required": 2
+          }
+        ],
+        "highest_verified_stage_key": null
+      }
+    }
+  ]
+}

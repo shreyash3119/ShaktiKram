@@ -1,0 +1,664 @@
+{
+  "schema_version": 1,
+  "skill_key": "handstand_push_up",
+  "name": "Handstand push-up",
+  "aliases": [
+    "HSPU"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "Push-ups from a handstand, wall-assisted and freestanding logged as separate exercises. Freestanding HSPU also needs freestanding balance, tracked in its own skill.",
+  "target_definition": {
+    "text": "From a handstand, lower the head toward the floor and press back to full lockout.",
+    "not_interchangeable": [
+      "wall-assisted HSPU",
+      "pike push-up",
+      "deficit HSPU",
+      "tiger bend",
+      "one-arm HSPU"
+    ],
+    "out_of_scope": [
+      "tiger bend",
+      "one-arm handstand push-up",
+      "parallettes deficit freestanding"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "pike_push_up",
+      "order": 1,
+      "name": "Pike push-up strength and wrist preparation",
+      "description": "Pike push-ups with wrist and shoulder preparation. Source rep counts for the early steps were not captured.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hp_pike_8_x2",
+          "label": "Pike push-up 8 reps (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "pike_push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 8,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S08"
+            ],
+            "rationale": "HP01: rep counts for pike, wall negative and wall steps were not captured and S08 is not an HSPU study. Proposed; needs owner review."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hp_pike_8_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "pike_push_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              10
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "decline_pike_push_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S08"
+      ]
+    },
+    {
+      "stage_key": "wall_negative",
+      "order": 2,
+      "name": "Wall handstand push-up negatives",
+      "description": "Slow lowering against the wall.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "pike_push_up",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "hp_overhead_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hp_wall_neg_3_x2",
+          "label": "Wall HSPU negative 3 reps (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "wall_hspu_negative",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "S23"
+            ],
+            "rationale": "No source value (HP01). Proposed."
+          }
+        },
+        {
+          "checkpoint_key": "hp_overhead_readiness_confirmed",
+          "label": "Overhead and wrist readiness self-confirmed",
+          "scope": "readiness",
+          "role": "mobility_readiness",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My shoulders and wrists feel ready for inverted pressing and nothing hurts when I press overhead.",
+            "valid_days": null
+          },
+          "safety_note": "Stop if a shoulder, wrist or neck hurts. This is not medical clearance.",
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S19",
+              "S08"
+            ],
+            "rationale": "General loading literature and shoulder activity data only; advisory, strength never clears it."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hp_wall_neg_3_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "wall_hspu_negative",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "chest_to_wall_handstand_hold",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              15,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23"
+      ]
+    },
+    {
+      "stage_key": "wall_hspu",
+      "order": 3,
+      "name": "Wall handstand push-up",
+      "description": "Full-range push-ups against the wall. Wall-assisted is NOT the freestanding variation.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "wall_negative",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "hp_overhead_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hp_wall_hspu_5",
+          "label": "Wall handstand push-up 5 reps",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "wall_handstand_push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 5,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": "1 / 3 / 5",
+                "note": "L1/L2/L3 for the LAST step (freestanding)"
+              }
+            ],
+            "rationale": "The vendor's 1/3/5 applies to the last step, not the wall step: no source value for this step; the final rung is mirrored as a proposal."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hp_wall_hspu_5"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "wall_handstand_push_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "deficit_wall_handstand_push_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              2,
+              4
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23"
+      ],
+      "reconciliation_note": "Deficit wall HSPU is a supporting variation here (no source value)."
+    },
+    {
+      "stage_key": "freestanding_hspu",
+      "order": 4,
+      "name": "Freestanding handstand push-up",
+      "description": "Push-ups from a freestanding handstand. Needs freestanding balance, which strength logs cannot supply.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "wall_hspu",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "hp_overhead_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hp_free_1",
+          "label": "Freestanding HSPU 1 rep (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 1,
+          "unit": "reps",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 1,
+                "note": "L1 first-valid, last step"
+              }
+            ],
+            "rationale": "Definitional first demonstration."
+          }
+        },
+        {
+          "checkpoint_key": "hp_free_3_x2",
+          "label": "Freestanding HSPU 3 reps (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 3,
+                "note": "L2 repeatable, single set"
+              }
+            ],
+            "rationale": "One vendor; two sets is proposed policy."
+          }
+        },
+        {
+          "checkpoint_key": "hp_free_3x3_session",
+          "label": "Freestanding HSPU 3 sets of 3 in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_push_up",
+          "metric": "best_reps",
+          "op": ">=",
+          "value": 3,
+          "unit": "reps",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "L3 move-on - NOT used as mastery"
+              }
+            ],
+            "rationale": "No standard exists (HP03). Proposed: 3 sets of 3 in one session on 3 dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "hp_free_form_confirmed",
+          "label": "Freestanding HSPU control self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My freestanding handstand push-ups reach full depth and lockout with control and no wall.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S17"
+            ],
+            "rationale": "Depth, balance and lockout cannot be verified from reps."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hp_free_1",
+          "hp_free_3_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "freestanding_handstand_push_up",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              1,
+              3
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "freestanding_handstand_hold",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              20
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wall_handstand_push_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              3,
+              5
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23",
+        "S04"
+      ],
+      "reconciliation_note": "IR21/IR22: wall reps never satisfy this stage; freestanding reps imply the wall stages for placement only."
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "freestanding_hspu",
+      "checkpoints": [
+        "hp_free_1"
+      ],
+      "note": "Logged reps only; control unconfirmed unless hp_free_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "freestanding_hspu",
+      "checkpoints": [
+        "hp_free_3_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "freestanding_hspu",
+    "checkpoints": [
+      "hp_free_3x3_session",
+      "hp_free_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 sets of 3 freestanding HSPU in ONE session on at least 3 distinct local dates, with control self-confirmed. The vendor's 5-rep move-on is not a mastery standard. All values proposed (O2).",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "freestanding_handstand_push_up",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "reps": [
+        1,
+        3
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [
+    {
+      "checkpoint_key": "hp_overhead_readiness_confirmed",
+      "advisory_text": "Overhead and wrist readiness for inverted pressing is not confirmed. This is advisory, not clearance either way: stop if a shoulder, wrist or neck hurts, and consider professional advice for persistent pain.",
+      "mandatory": false,
+      "evidence_basis": "S19 and S08 general literature; no HSPU readiness standard."
+    }
+  ],
+  "dependencies": [
+    {
+      "skill_key": "freestanding_handstand",
+      "stage_key": "freestanding_handstand",
+      "kind": "requires",
+      "note": "Advisory only, no automatic gating: balance is verified by its own skill; strength logs never supply it (IR08)."
+    }
+  ],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "equipment",
+      "needed": "wall",
+      "handling": "Approved additive key (O5); used by the wall variations.",
+      "status": "approved_addition_pending_migration"
+    },
+    {
+      "kind": "equipment",
+      "needed": "parallettes",
+      "handling": "Approved additive key (O5); used by the deficit wall variation.",
+      "status": "approved_addition_pending_migration"
+    },
+    {
+      "kind": "equipment",
+      "needed": "box_step",
+      "handling": "Approved additive key (O5); used by decline pike push-ups.",
+      "status": "approved_addition_pending_migration"
+    }
+  ],
+  "limitations": [
+    "No peer-reviewed HSPU threshold exists (HP03); only the last step has vendor rep values (S17 1/3/5); wall and earlier steps are independent proposals.",
+    "Wall-assisted and freestanding HSPU are different exercises; wall reps never satisfy freestanding stages (IR21) and strength logs never supply balance (IR08).",
+    "Depth, lockout and balance are self_report only.",
+    "Tiger bend and one-arm variants are out of scope; no unilateral evidence is needed.",
+    "All thresholds, windows, set counts, mastery criteria and prescriptions are proposed (O2)."
+  ],
+  "source_ids": [
+    "S04",
+    "S08",
+    "S17",
+    "S19",
+    "S23"
+  ]
+}

@@ -19,7 +19,16 @@ enum EquipmentGroup {
 }
 
 const _freeWeightKeys = {'barbell', 'dumbbell', 'ez_bar', 'kettlebell', 'weight_plates', 'plates'};
-const _bodyweightKeys = {'pull_up_bar', 'dip_station', 'bodyweight'};
+const _bodyweightKeys = {
+  'pull_up_bar',
+  'dip_station',
+  'bodyweight',
+  'parallettes',
+  'rings',
+  'wall',
+  'box_step',
+  'suspension_trainer',
+};
 const _cardioKeys = {'treadmill', 'stationary_bike', 'stairmaster', 'elliptical', 'rowing_machine'};
 
 EquipmentGroup equipmentGroupOf(String key) {

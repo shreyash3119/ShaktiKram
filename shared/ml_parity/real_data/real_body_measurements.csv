@@ -1,0 +1,3 @@
+measurement_id,user_id,measurement_type,value,method,side,source,local_date,observed_at_utc,tz_offset_minutes
+bm_0001,user_001,weight,78.0,,,manual,2026-11-10,2026-11-10T11:31:03.070426+00:00,330
+bm_0002,user_001,weight,73.0,,,manual,2026-11-17,2026-11-17T11:49:13.91469+00:00,330

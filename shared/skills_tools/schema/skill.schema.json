@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/skill.schema.json",
+  "title": "SKX skill definition (kb/skills/<skill_key>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "skill_key",
+    "name",
+    "kb_version",
+    "status",
+    "category",
+    "summary",
+    "target_definition",
+    "policy",
+    "stages",
+    "milestones",
+    "mastery",
+    "maintenance",
+    "readiness",
+    "limitations",
+    "source_ids"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "skill_key": {
+      "$ref": "checkpoint.schema.json#/$defs/key"
+    },
+    "name": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "kb_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$"
+    },
+    "status": {
+      "enum": [
+        "pilot",
+        "draft",
+        "approved",
+        "synthetic_test"
+      ]
+    },
+    "category": {
+      "const": "calisthenics"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "target_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "not_interchangeable",
+        "out_of_scope"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "not_interchangeable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out_of_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "policy": {
+      "description": "Configurable, PROPOSED engine parameters. Not scientific standards.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "confidence_high_min_sessions",
+        "stale_reentry_stage_offset",
+        "maintenance_stale_days",
+        "max_foundation_recommendations",
+        "historical_exceeds_current_min_stage_gap",
+        "reposition_after_position"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "proposed",
+            "approved"
+          ]
+        },
+        "confidence_high_min_sessions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stale_reentry_stage_offset": {
+          "description": "When only stale evidence exists, estimated stage = highest historically engaged stage + this offset (<= 0), floored at stage 1.",
+          "type": "integer",
+          "maximum": 0
+        },
+        "maintenance_stale_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_foundation_recommendations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "historical_exceeds_current_min_stage_gap": {
+          "description": "historical_exceeds_current = true when order(highest historical ACHIEVED stage) - order(current top engaged stage, 0 if none) >= this gap. Proposed policy; A1 says 'far higher' without a number.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "reposition_after_position": {
+          "description": "RR10: an early_in_session main exercise placed after this 1-based position is suggested earlier.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "stage.schema.json"
+      }
+    },
+    "milestones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_achievement",
+        "proficiency"
+      ],
+      "properties": {
+        "first_achievement": {
+          "$ref": "#/$defs/milestone"
+        },
+        "proficiency": {
+          "$ref": "#/$defs/milestone"
+        }
+      }
+    },
+    "mastery": {
+      "description": "Contract shape {stage_key, checkpoints} plus min_sessions and a rationale. A source's move-on threshold is never used as mastery without a stated rationale.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_key",
+        "checkpoints",
+        "min_sessions",
+        "rationale",
+        "status",
+        "repeatability_unit",
+        "date_qualification"
+      ],
+      "properties": {
+        "stage_key": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          }
+        },
+        "min_sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Name kept for contract compatibility; per A1 Q8 it means distinct local_date values (per side for unilateral), never session ids."
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "approved"
+          ]
+        },
+        "repeatability_unit": {
+          "const": "local_date"
+        },
+        "date_qualification": {
+          "description": "A qualifying date needs the COMPLETE set prescription of every logged mastery checkpoint inside ONE session (per side for unilateral). Owner-preferred conservative reading of A1 2.3.",
+          "const": "complete_session_prescription"
+        }
+      }
+    },
+    "maintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exercise_key",
+        "prescription",
+        "applies_from_milestone"
+      ],
+      "properties": {
+        "exercise_key": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "applies_from_milestone": {
+          "enum": [
+            "first_achievement",
+            "proficiency",
+            "mastery"
+          ]
+        },
+        "prescription": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sets",
+            "basis"
+          ],
+          "properties": {
+            "sets": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hold_s": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "per_side": {
+              "type": "boolean"
+            },
+            "basis": {
+              "const": "independent_policy"
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "approved"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "readiness": {
+      "description": "Advisory readiness flags. v1 defines NO mandatory readiness gate (no adequate source). Strength logs never clear a readiness flag.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "checkpoint_key",
+          "advisory_text",
+          "mandatory",
+          "evidence_basis"
+        ],
+        "properties": {
+          "checkpoint_key": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "advisory_text": {
+            "type": "string"
+          },
+          "mandatory": {
+            "const": false
+          },
+          "evidence_basis": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "description": "Skill-to-skill relationships (typed cross-skill references). Empty for the pilot pair.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill_key",
+          "kind"
+        ],
+        "properties": {
+          "skill_key": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "stage_key": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          },
+          "kind": {
+            "enum": [
+              "requires",
+              "supports",
+              "shares_exercises"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_vocabulary": {
+      "description": "Flagged gaps in muscles.json / equipment.json. Never silently invented.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "needed",
+          "handling",
+          "status"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "muscle",
+              "equipment"
+            ]
+          },
+          "needed": {
+            "type": "string"
+          },
+          "handling": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "substituted_informational",
+              "approved_addition_pending_migration",
+              "not_needed_by_pilot"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "milestone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_key",
+        "checkpoints"
+      ],
+      "properties": {
+        "stage_key": {
+          "$ref": "checkpoint.schema.json#/$defs/key"
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "checkpoint.schema.json#/$defs/key"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

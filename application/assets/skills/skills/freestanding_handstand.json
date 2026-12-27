@@ -1,0 +1,714 @@
+{
+  "schema_version": 1,
+  "skill_key": "freestanding_handstand",
+  "name": "Freestanding handstand",
+  "aliases": [
+    "handstand",
+    "free handstand"
+  ],
+  "kb_version": "0.4.0-pilot",
+  "status": "pilot",
+  "category": "calisthenics",
+  "summary": "Balanced inverted support on straight arms without a wall, built from supported pike and wall handstand stages with kick-up and balance drills.",
+  "target_definition": {
+    "text": "Inverted support on straight arms with the body aligned, balanced without wall support (FIG: 2 s hold; walking, hopping and leg lowering are deducted).",
+    "not_interchangeable": [
+      "chest-to-wall handstand",
+      "back-to-wall handstand",
+      "press to handstand",
+      "one-arm handstand"
+    ],
+    "out_of_scope": [
+      "press to handstand",
+      "one-arm handstand",
+      "parallettes handstand"
+    ]
+  },
+  "policy": {
+    "status": "proposed",
+    "confidence_high_min_sessions": 2,
+    "stale_reentry_stage_offset": -1,
+    "maintenance_stale_days": 28,
+    "max_foundation_recommendations": 2,
+    "historical_exceeds_current_min_stage_gap": 2,
+    "reposition_after_position": 3
+  },
+  "stages": [
+    {
+      "stage_key": "shoulder_wrist_foundation",
+      "order": 1,
+      "name": "Wrist, shoulder and supported inverted foundation",
+      "description": "Elevated pike and wall plank holds with wrist preparation.",
+      "prerequisites": [],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hs_pike_hold_30s",
+          "label": "Elevated pike hold 30 s",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "elevated_pike_hold",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 30,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "single_source",
+            "status": "proposed",
+            "source_ids": [
+              "R_CG",
+              "S17"
+            ],
+            "source_values": [
+              {
+                "source_id": "R_CG",
+                "value": 30,
+                "note": "first rung, single set"
+              },
+              {
+                "source_id": "S17",
+                "value": "order only",
+                "note": "push-up and wall plank base; no number"
+              }
+            ],
+            "rationale": "Single reference value for a foundation marker, not a standard."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hs_pike_hold_30s"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "elevated_pike_hold",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              40
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wall_plank",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              20,
+              40
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "pike_push_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "R_CG",
+        "S17",
+        "S19"
+      ]
+    },
+    {
+      "stage_key": "wall_handstand",
+      "order": 2,
+      "name": "Wall-supported handstand",
+      "description": "Chest-to-wall handstand holds. Wall support is NOT freestanding balance.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "shoulder_wrist_foundation",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "hs_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hs_wall_15s_x2",
+          "label": "Chest-to-wall handstand 15 s (2 sets)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "chest_to_wall_handstand_hold",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 15,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "R_CG",
+              "S23"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": "15-20",
+                "note": "readiness gate before free attempts"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 30,
+                "note": "rung 2"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 60,
+                "note": "rung 3"
+              }
+            ],
+            "rationale": "Sources disagree and none is a validated standard (research conflict register); no value is averaged. The value below is a proposal at the cited edge of the range, with repeatability expressed as sets_required. Lower edge of the readiness gate with two sets."
+          }
+        },
+        {
+          "checkpoint_key": "hs_wrist_readiness_confirmed",
+          "label": "Wrist readiness self-confirmed",
+          "scope": "readiness",
+          "role": "mobility_readiness",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My wrists feel ready for loaded handstand work and nothing hurts when I bear weight on my hands.",
+            "valid_days": null
+          },
+          "safety_note": "Stop if a wrist, elbow or shoulder hurts. This is not medical clearance.",
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S19"
+            ],
+            "rationale": "General wrist-loading literature only; a readiness requirement for loaded wrists is a recommendation, not a proven standard. Advisory; strength never clears it."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hs_wall_15s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "chest_to_wall_handstand_hold",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              15,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "back_to_wall_handstand_hold",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              20
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "pike_push_up",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S17",
+        "S23",
+        "R_CG",
+        "R_OG",
+        "S19"
+      ],
+      "reconciliation_note": "Back-to-wall and chest-to-wall are different positions and are not distinguished by ordinary logs; only the chest-to-wall key can satisfy the checkpoint."
+    },
+    {
+      "stage_key": "freestanding_handstand",
+      "order": 3,
+      "name": "Freestanding handstand",
+      "description": "Balanced inverted support without a wall, with balance and kick-up drills.",
+      "prerequisites": [
+        {
+          "kind": "stage",
+          "stage_key": "wall_handstand",
+          "mandatory": false
+        },
+        {
+          "kind": "readiness",
+          "readiness_checkpoint": "hs_wrist_readiness_confirmed",
+          "mandatory": false
+        }
+      ],
+      "skippable_by_higher_evidence": true,
+      "checkpoints": [
+        {
+          "checkpoint_key": "hs_free_5s",
+          "label": "Freestanding handstand 5 s (first achievement)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_hold",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 5,
+          "unit": "s",
+          "sets_required": 1,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S01",
+              "S17",
+              "S03",
+              "S04",
+              "S06",
+              "R_CG"
+            ],
+            "source_values": [
+              {
+                "source_id": "S01",
+                "value": 2,
+                "note": "competition valid execution, judged; not a training target"
+              },
+              {
+                "source_id": "S17",
+                "value": 5,
+                "note": "L1 first-valid"
+              },
+              {
+                "source_id": "S03",
+                "value": "4-6",
+                "note": "less skilled gymnasts, lab, n=10"
+              },
+              {
+                "source_id": "S04",
+                "value": 6.46,
+                "note": "mean balance time, n=41, large spread"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 10,
+                "note": "rung 4"
+              }
+            ],
+            "rationale": "First demonstration, deliberately below repeatable proficiency. Seconds cannot show alignment or absence of walking/hopping (self_report)."
+          }
+        },
+        {
+          "checkpoint_key": "hs_free_15s_x2",
+          "label": "Freestanding handstand 15 s (2 sets, proficiency)",
+          "scope": "advance",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_hold",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 15,
+          "unit": "s",
+          "sets_required": 2,
+          "within_days": 90,
+          "sets_scope": "window",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": true,
+          "inference_eligible": true,
+          "provenance": {
+            "basis": "source_range",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "R_CG",
+              "S03"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 15,
+                "note": "L2 repeatable, single set"
+              },
+              {
+                "source_id": "R_CG",
+                "value": "10 / 30",
+                "note": "rungs 4 / 5"
+              },
+              {
+                "source_id": "S03",
+                "value": ">10",
+                "note": "skilled gymnasts, lab"
+              }
+            ],
+            "rationale": "C07: 30 s is a coaching convention, not a research threshold. Two sets is proposed repeatability."
+          }
+        },
+        {
+          "checkpoint_key": "hs_free_20s_x3_session",
+          "label": "Freestanding handstand 20 s x 3 sets in one session (mastery criterion)",
+          "scope": "milestone",
+          "role": "performance",
+          "exercise_key": "freestanding_handstand_hold",
+          "metric": "best_hold_s",
+          "op": ">=",
+          "value": 20,
+          "unit": "s",
+          "sets_required": 3,
+          "within_days": 90,
+          "sets_scope": "session",
+          "evidence": "logged",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "provenance": {
+            "basis": "independent_policy",
+            "status": "proposed",
+            "source_ids": [
+              "S17",
+              "R_CG",
+              "S03",
+              "S04"
+            ],
+            "source_values": [
+              {
+                "source_id": "S17",
+                "value": 30,
+                "note": "L3 move-on - NOT used as mastery"
+              },
+              {
+                "source_id": "R_CG",
+                "value": 30,
+                "note": "top rung"
+              }
+            ],
+            "rationale": "No consensus mastery definition (HS07). Proposed: repeated sets at a mid-range hold in one session on 3 dates (O3)."
+          }
+        },
+        {
+          "checkpoint_key": "hs_free_form_confirmed",
+          "label": "Handstand alignment self-confirmed",
+          "scope": "milestone",
+          "role": "technique",
+          "evidence": "self_report",
+          "weight": 1,
+          "placement": false,
+          "inference_eligible": false,
+          "attestation": {
+            "prompt": "My handstand is free-standing with straight arms and a stacked line, without walking, hopping or the wall.",
+            "valid_days": null
+          },
+          "provenance": {
+            "basis": "self_report_prompt",
+            "status": "proposed",
+            "source_ids": [
+              "S01"
+            ],
+            "rationale": "FIG judges deduct for walking, hopping, leg lowering and body-line errors; logs cannot show alignment or balance quality."
+          }
+        }
+      ],
+      "advance_when": {
+        "all": [
+          "hs_free_5s",
+          "hs_free_15s_x2"
+        ]
+      },
+      "exercises": [
+        {
+          "exercise_key": "freestanding_handstand_hold",
+          "role": "main",
+          "evidence_relation": "direct",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              5,
+              20
+            ],
+            "fatigue_note": "Static holds and loaded pulling or pressing are demanding on shoulders, elbows and wrists; build volume gradually and stop if a joint hurts.",
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "kick_up_handstand",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 5,
+            "reps": [
+              3,
+              6
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "early_in_session"
+        },
+        {
+          "exercise_key": "handstand_balance_drill",
+          "role": "support",
+          "evidence_relation": "progression_drill",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              10,
+              20
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "chest_to_wall_handstand_hold",
+          "role": "support",
+          "evidence_relation": "supporting",
+          "reinforce_after_skip": false,
+          "prescription": {
+            "sets": 3,
+            "hold_s": [
+              15,
+              30
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        },
+        {
+          "exercise_key": "wrist_prep",
+          "role": "mobility",
+          "evidence_relation": "foundation_reinforcement",
+          "reinforce_after_skip": true,
+          "prescription": {
+            "sets": 2,
+            "reps": [
+              8,
+              12
+            ],
+            "basis": "independent_policy",
+            "status": "proposed"
+          },
+          "placement_hint": "any"
+        }
+      ],
+      "source_ids": [
+        "S01",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S17",
+        "R_CG",
+        "R_OG"
+      ],
+      "reconciliation_note": "Wall holds are progression drills, never freestanding evidence (IR08). Press-to-handstand entries are a branch and are not modelled."
+    }
+  ],
+  "milestones": {
+    "first_achievement": {
+      "stage_key": "freestanding_handstand",
+      "checkpoints": [
+        "hs_free_5s"
+      ],
+      "note": "Logged seconds only; alignment unconfirmed unless hs_free_form_confirmed is attested."
+    },
+    "proficiency": {
+      "stage_key": "freestanding_handstand",
+      "checkpoints": [
+        "hs_free_15s_x2"
+      ]
+    }
+  },
+  "mastery": {
+    "stage_key": "freestanding_handstand",
+    "checkpoints": [
+      "hs_free_20s_x3_session",
+      "hs_free_form_confirmed"
+    ],
+    "min_sessions": 3,
+    "repeatability_unit": "local_date",
+    "date_qualification": "complete_session_prescription",
+    "rationale": "Mastery = 3 holds of 20 s in ONE session on at least 3 distinct local dates, with alignment self-confirmed. Source 30 s values are coaching conventions, not mastery standards. All values are proposed (O2).",
+    "status": "proposed"
+  },
+  "maintenance": {
+    "exercise_key": "freestanding_handstand_hold",
+    "applies_from_milestone": "proficiency",
+    "prescription": {
+      "sets": 2,
+      "hold_s": [
+        10,
+        20
+      ],
+      "basis": "independent_policy",
+      "status": "proposed"
+    }
+  },
+  "readiness": [
+    {
+      "checkpoint_key": "hs_wrist_readiness_confirmed",
+      "advisory_text": "Wrist readiness for loaded handstand work is not confirmed. This is advisory, not clearance either way: stop if a wrist, elbow or shoulder hurts, and consider professional advice for persistent pain.",
+      "mandatory": false,
+      "evidence_basis": "S19 general wrist-loading literature; no handstand readiness standard."
+    }
+  ],
+  "dependencies": [],
+  "missing_vocabulary": [
+    {
+      "kind": "muscle",
+      "needed": "scapular depressors / serratus anterior",
+      "handling": "Not representable with existing muscle keys (no new muscles in V1). lower_traps, middle_traps and lats are the nearest keys and are NOT exact equivalents.",
+      "status": "substituted_informational"
+    },
+    {
+      "kind": "equipment",
+      "needed": "wall",
+      "handling": "Approved additive key (O5); used by wall_plank and the wall handstand holds.",
+      "status": "approved_addition_pending_migration"
+    },
+    {
+      "kind": "equipment",
+      "needed": "box_step",
+      "handling": "Approved additive key (O5); used by elevated_pike_hold.",
+      "status": "approved_addition_pending_migration"
+    },
+    {
+      "kind": "equipment",
+      "needed": "parallettes",
+      "handling": "Approved additive key (O5). Handstands on parallettes are out of scope.",
+      "status": "not_needed_by_pilot"
+    }
+  ],
+  "limitations": [
+    "Alignment, balance quality and absence of walking/hopping cannot be inferred from hold seconds or from strength records: self_report only.",
+    "Wall-supported holds are never freestanding evidence; chest-to-wall and back-to-wall are different positions that ordinary logs cannot separate.",
+    "Peer-reviewed handstand data come from gymnast lab samples with short holds (S03, S04, S06); the 30 s values are coaching conventions (C07). No mastery consensus (HS07).",
+    "Wrist readiness has no standard; the flag is advisory and strength never clears it.",
+    "Overhead pressing strength (pike push-ups, handstand push-ups) is not balance and never verifies a hold (IR10).",
+    "All thresholds, windows, set counts, mastery criteria and prescriptions are proposed (O2).",
+    "Scapular depressors and serratus anterior have no muscle key; nearest keys are not exact equivalents."
+  ],
+  "source_ids": [
+    "S01",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S17",
+    "S19",
+    "R_CG",
+    "R_OG",
+    "S23"
+  ]
+}

@@ -1,0 +1,226 @@
+user_id,session_id,session_timestamp_utc,session_date,session_status,set_id,session_exercise_id,exercise_position,set_number,set_type,completed,exercise_id,exercise_name,exercise_category,exercise_type_raw,equipment_type,weight_kg,reps,duration_s,rir,rpe,recorded_at_utc,tz_offset_minutes
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0001,se_0001,1,1,warmup,1,ex_0041,Barbell squat,compound,,barbell,60.0,10,,,,2026-11-20T02:56:42.284421+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0002,se_0001,1,1,working,1,ex_0041,Barbell squat,compound,,barbell,100.0,10,,,,2026-11-20T02:56:58.442193+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0003,se_0001,1,2,working,1,ex_0041,Barbell squat,compound,,barbell,100.0,8,,,,2026-11-20T02:57:04.254547+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0004,se_0001,1,3,working,1,ex_0041,Barbell squat,compound,,barbell,100.0,8,,,,2026-11-20T02:57:07.236526+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0005,se_0003,2,1,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,40.0,15,,,,2026-11-20T02:57:22.475934+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0006,se_0003,2,2,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,50.0,12,,,,2026-11-20T02:57:37.041981+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0007,se_0003,2,3,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,50.0,12,,,,2026-11-20T02:57:39.897251+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0008,se_0002,3,1,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,40.0,15,,,,2026-11-20T02:58:02.204789+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0009,se_0002,3,2,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,70.0,12,,,,2026-11-20T02:58:32.60873+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0010,se_0002,3,3,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,70.0,12,,,,2026-11-20T02:59:11.841086+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0011,se_0004,4,1,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,25.0,12,,,,2026-11-20T02:59:22.530073+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0012,se_0004,4,2,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,30.0,10,,,,2026-11-20T02:59:30.537662+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0013,se_0004,4,3,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,30.0,8,,,,2026-11-20T02:59:33.717589+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0014,se_0005,5,1,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,15,,,,2026-11-20T03:00:58.447258+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0015,se_0005,5,2,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-11-20T03:01:10.614193+00:00,330
+user_001,sess_0002,2026-11-16T06:30:00+00:00,2026-11-16,completed,set_0016,se_0005,5,3,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-11-20T03:01:14.386208+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0017,se_0006,1,1,warmup,1,ex_0151,Incline dumbbell press,compound,,dumbbell,20.0,10,,,,2026-11-20T03:03:05.276872+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0018,se_0006,1,1,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,10,,,,2026-11-20T03:03:24.160601+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0019,se_0006,1,2,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,8,,,,2026-11-20T03:03:28.047593+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0020,se_0006,1,3,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,7,,,,2026-11-20T03:03:31.944936+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0021,se_0008,2,1,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,20.0,15,,,,2026-11-20T03:03:51.462385+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0022,se_0008,2,2,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,25.0,12,,,,2026-11-20T03:03:58.192122+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0023,se_0008,2,3,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,25.0,12,,,,2026-11-20T03:04:02.610305+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0024,se_0007,3,1,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,30.0,15,,,,2026-11-20T03:04:27.200701+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0025,se_0007,3,2,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,35.0,12,,,,2026-11-20T03:04:35.556769+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0026,se_0007,3,3,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,40.0,12,,,,2026-11-20T03:04:45.49759+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0027,se_0007,3,4,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,45.0,8,,,,2026-11-20T03:04:51.784618+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0028,se_0009,4,1,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,,2026-11-20T03:05:08.023861+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0029,se_0009,4,2,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,,2026-11-20T03:05:13.609732+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0030,se_0009,4,3,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,,2026-11-20T03:05:18.394875+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0031,se_0009,4,4,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,12,,,,2026-11-20T03:05:22.304311+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0032,se_0010,5,1,working,1,ex_0093,Overhead press,compound,,barbell,20.0,8,,,,2026-11-20T03:05:55.402386+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0033,se_0010,5,2,working,1,ex_0093,Overhead press,compound,,barbell,17.5,8,,,,2026-11-20T03:06:05.371544+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0034,se_0010,5,3,working,1,ex_0093,Overhead press,compound,,barbell,17.5,7,,,,2026-11-20T03:06:21.128248+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0035,se_0011,6,1,working,1,ex_0064,Reverse dumbbell fly,isolation,,dumbbell,5.0,12,,,,2026-11-20T03:06:32.670279+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0036,se_0011,6,2,working,1,ex_0064,Reverse dumbbell fly,isolation,,dumbbell,5.0,12,,,,2026-11-20T03:06:50.768958+00:00,330
+user_001,sess_0003,2026-11-18T06:30:00+00:00,2026-11-18,completed,set_0037,se_0011,6,3,working,1,ex_0064,Reverse dumbbell fly,isolation,,dumbbell,5.0,10,,,,2026-11-20T03:06:55.809247+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0038,se_0012,1,1,working,1,ex_0003,Barbell bent over rows,compound,,barbell,40.0,15,,,,2026-11-20T03:11:11.620515+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0039,se_0012,1,2,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,15,,,,2026-11-20T03:12:30.613265+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0040,se_0012,1,3,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,15,,,,2026-11-20T03:12:38.901634+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0041,se_0013,2,1,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,40.0,15,,,,2026-11-20T03:13:05.84641+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0042,se_0013,2,2,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,40.0,12,,,,2026-11-20T03:13:09.017667+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0043,se_0013,2,3,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,50.0,10,,,,2026-11-20T03:13:19.995798+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0044,se_0014,3,1,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,15,,,,2026-11-20T03:13:28.201423+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0045,se_0014,3,2,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,12,,,,2026-11-20T03:13:31.245025+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0046,se_0014,3,3,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,12,,,,2026-11-20T03:13:35.102491+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0047,se_0015,4,1,working,1,ex_0022,Back extension,isolation,,bodyweight,15.0,15,,,,2026-11-20T03:13:49.535232+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0048,se_0015,4,2,working,1,ex_0022,Back extension,isolation,,bodyweight,10.0,12,,,,2026-11-20T03:13:55.067663+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0049,se_0015,4,3,working,1,ex_0022,Back extension,isolation,,bodyweight,10.0,12,,,,2026-11-20T03:13:59.102984+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0050,se_0016,5,1,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,12,,,,2026-11-20T03:14:11.373509+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0051,se_0016,5,2,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,12,,,,2026-11-20T03:14:13.716075+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0052,se_0016,5,3,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,12,,,,2026-11-20T03:14:15.961949+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0053,se_0017,6,1,working,1,ex_0123,Cable crunch,isolation,,cable_machine,40.0,15,,,,2026-11-20T03:14:30.349999+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0054,se_0017,6,2,working,1,ex_0123,Cable crunch,isolation,,cable_machine,40.0,15,,,,2026-11-20T03:14:33.356618+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0055,se_0017,6,3,working,1,ex_0123,Cable crunch,isolation,,cable_machine,40.0,12,,,,2026-11-20T03:14:36.09204+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0056,se_0018,7,1,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-11-20T03:15:11.532639+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0057,se_0018,7,2,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-11-20T03:15:16.776177+00:00,330
+user_001,sess_0004,2026-11-19T06:30:00+00:00,2026-11-19,completed,set_0058,se_0018,7,3,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,10,,,,2026-11-20T03:15:19.613289+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0059,se_0021,3,1,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,15.0,15,,,,2026-11-20T11:35:51.496885+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0060,se_0021,3,2,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,15.0,15,,,,2026-11-20T11:40:55.532816+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0061,se_0021,3,3,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,17.5,6,,,,2026-11-20T11:43:07.160637+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0062,se_0021,3,4,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,12.5,6,,,,2026-11-20T11:43:13.334195+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0063,se_0024,4,1,working,1,ex_0011,Preacher curl,isolation,,ez_bar,20.0,13,,,,2026-11-20T11:46:50.132053+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0064,se_0024,4,2,working,1,ex_0011,Preacher curl,isolation,,ez_bar,20.0,10,,,,2026-11-20T11:50:05.72553+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0065,se_0024,4,3,working,1,ex_0011,Preacher curl,isolation,,ez_bar,20.0,10,,,,2026-11-20T11:55:08.02665+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0066,se_0020,1,1,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,35.0,12,,,,2026-11-20T11:55:27.613845+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0067,se_0020,1,2,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,40.0,15,,,,2026-11-20T11:58:14.728244+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0068,se_0020,1,3,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,40.0,12,,,,2026-11-20T12:04:02.726978+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0069,se_0019,2,1,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,40.0,15,,,,2026-11-20T12:04:10.771798+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0070,se_0019,2,2,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,45.0,12,,,,2026-11-20T12:06:17.337392+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0071,se_0019,2,3,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,50.0,8,,,,2026-11-20T12:09:08.540255+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0072,se_0022,6,1,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,12,,,,2026-11-20T12:14:43.81435+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0073,se_0022,6,2,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,12,,,,2026-11-20T12:18:45.430652+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0074,se_0022,6,3,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,15,,,,2026-11-20T12:21:26.956811+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0075,se_0023,5,1,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,10,,,,2026-11-20T12:25:40.736909+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0076,se_0023,5,2,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,12,,,,2026-11-20T12:27:42.455072+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0077,se_0023,5,3,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,10,,,,2026-11-20T12:30:02.331946+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0078,se_0025,7,1,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,15.0,13,,,,2026-11-20T12:31:53.830039+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0079,se_0025,7,2,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,15.0,8,,,,2026-11-20T12:33:34.512649+00:00,330
+user_001,sess_0005,2026-11-20T11:35:28.524285+00:00,2026-11-20,completed,set_0080,se_0025,7,3,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,15.0,8,,,,2026-11-20T12:36:54.249723+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0081,se_0030,1,1,warmup,1,ex_0151,Incline dumbbell press,compound,,dumbbell,17.5,10,,,,2026-11-24T09:51:25.80455+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0082,se_0030,1,1,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,14,,,,2026-11-24T09:55:28.649843+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0083,se_0030,1,2,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,35.0,5,,,,2026-11-24T09:59:53.043061+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0084,se_0030,1,3,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,8,,,9.0,2026-11-24T10:05:55.254279+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0085,se_0031,2,1,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,20.0,12,,,9.0,2026-11-24T10:11:46.84459+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0086,se_0031,2,2,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,30.0,14,,,9.0,2026-11-24T10:15:12.675673+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0087,se_0031,2,3,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,30.0,12,,,9.0,2026-11-24T10:19:57.614116+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0088,se_0035,7,1,working,1,ex_0090,Chest dips,compound,,dip_station,0.0,8,,,9.0,2026-11-24T10:21:45.806194+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0089,se_0035,7,2,working,1,ex_0090,Chest dips,compound,,dip_station,0.0,9,,,9.0,2026-11-24T10:23:52.248713+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0090,se_0035,7,3,working,1,ex_0090,Chest dips,compound,,dip_station,0.0,6,,,9.0,2026-11-24T10:26:25.733789+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0091,se_0033,3,1,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,30.0,8,,,9.0,2026-11-24T10:28:22.31669+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0092,se_0033,3,2,working,1,ex_0145,Pec deck fly,isolation,,pec_deck_machine,30.0,12,,,9.0,2026-11-24T10:31:42.547442+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0093,se_0032,4,1,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,20,,,9.0,2026-11-24T10:34:07.683693+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0094,se_0032,4,2,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,9.0,2026-11-24T10:36:01.422299+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0095,se_0032,4,3,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,13,,,9.0,2026-11-24T10:38:47.549838+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0096,se_0034,5,1,working,1,ex_0093,Overhead press,compound,,barbell,17.5,12,,,9.0,2026-11-24T10:41:49.036676+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0097,se_0034,5,2,working,1,ex_0093,Overhead press,compound,,barbell,17.5,10,,,9.0,2026-11-24T10:44:29.041458+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0098,se_0034,5,3,working,1,ex_0093,Overhead press,compound,,barbell,17.5,10,,,9.0,2026-11-24T10:48:00.512465+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0099,se_0036,8,1,working,1,ex_0056,Cable rear delt fly,isolation,,cable_machine,35.0,12,,,9.0,2026-11-24T10:54:48.012572+00:00,330
+user_001,sess_0007,2026-11-24T09:51:13.087432+00:00,2026-11-24,completed,set_0100,se_0036,8,2,working,1,ex_0056,Cable rear delt fly,isolation,,cable_machine,35.0,10,,,9.0,2026-11-24T10:56:02.872653+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0101,se_0038,1,1,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,15,,,,2026-11-27T10:56:05.53725+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0102,se_0038,1,2,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,15,,,,2026-11-27T10:56:09.937536+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0103,se_0038,1,3,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,12,,,,2026-11-27T10:56:14.984523+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0104,se_0037,2,1,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,40.0,12,,,,2026-11-27T10:56:23.659229+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0105,se_0037,2,2,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,55.0,8,,,,2026-11-27T10:56:35.30944+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0106,se_0037,2,3,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,40.0,12,,,,2026-11-27T10:56:40.109586+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0107,se_0037,2,4,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,40.0,8,,,,2026-11-27T10:56:44.491596+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0108,se_0039,3,1,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,10,,,,2026-11-27T10:56:55.943393+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0109,se_0039,3,2,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,10,,,,2026-11-27T10:56:58.878278+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0110,se_0040,5,1,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,12,,,,2026-11-27T11:03:25.803744+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0111,se_0040,5,2,working,1,ex_0004,Cable pullover,isolation,,cable_machine,40.0,9,,,,2026-11-27T11:04:53.428204+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0112,se_0040,5,3,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,8,,,,2026-11-27T11:06:18.270761+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0113,se_0042,6,1,working,1,ex_0123,Cable crunch,isolation,,cable_machine,45.0,15,,,,2026-11-27T11:11:23.447326+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0114,se_0042,6,2,working,1,ex_0123,Cable crunch,isolation,,cable_machine,45.0,15,,,,2026-11-27T11:11:27.247585+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0115,se_0042,6,3,working,1,ex_0123,Cable crunch,isolation,,cable_machine,45.0,12,,,,2026-11-27T11:17:06.231834+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0116,se_0043,7,1,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,8,,,,2026-11-27T11:17:16.695816+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0117,se_0043,7,2,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-11-27T11:19:26.487182+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0118,se_0043,7,3,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,10,,,,2026-11-27T11:21:07.712931+00:00,330
+user_001,sess_0008,2026-11-27T10:55:48.232894+00:00,2026-11-27,completed,set_0119,se_0044,8,1,working,1,ex_0017,Pull-ups,compound,,pull_up_bar,0.0,12,,,,2026-11-27T11:21:19.485475+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0120,se_0047,3,1,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,15.0,12,,,,2026-11-30T09:52:12.344232+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0121,se_0047,3,2,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,15.0,9,,,,2026-11-30T09:56:18.125708+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0122,se_0047,3,3,working,1,ex_0042,Incline dumbbell curl,isolation,,dumbbell,15.0,8,,,,2026-11-30T10:01:17.625399+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0123,se_0046,2,1,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,40.0,14,,,,2026-11-30T10:04:00.197117+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0124,se_0046,2,2,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,45.0,12,,,,2026-11-30T10:07:39.731876+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0125,se_0046,2,3,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,45.0,8,,,,2026-11-30T10:14:49.704998+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0126,se_0046,2,4,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,35.0,8,,,,2026-11-30T10:14:54.140482+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0127,se_0048,4,1,working,1,ex_0011,Preacher curl,isolation,,ez_bar,15.0,12,,,,2026-11-30T10:15:02.431522+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0128,se_0048,4,2,working,1,ex_0011,Preacher curl,isolation,,ez_bar,25.0,12,,,,2026-11-30T10:16:42.39168+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0129,se_0048,4,3,working,1,ex_0011,Preacher curl,isolation,,ez_bar,25.0,5,,,,2026-11-30T10:20:17.050173+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0130,se_0048,4,4,working,1,ex_0011,Preacher curl,isolation,,ez_bar,15.0,8,,,,2026-11-30T10:20:22.478494+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0131,se_0045,1,1,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,35.0,8,,,,2026-11-30T10:23:30.610574+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0132,se_0045,1,2,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,45.0,8,,,,2026-11-30T10:23:37.605548+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0133,se_0045,1,3,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,45.0,12,,,,2026-11-30T10:28:25.136013+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0134,se_0049,5,1,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,12,,,,2026-11-30T10:33:47.286854+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0135,se_0049,5,2,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,10,,,,2026-11-30T10:35:17.931097+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0136,se_0049,5,3,working,1,ex_0002,Hammer curl,isolation,,dumbbell,17.5,8,,,,2026-11-30T10:45:39.185542+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0137,se_0050,6,1,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,10,,,,2026-11-30T10:45:51.979931+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0138,se_0050,6,2,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,10,,,,2026-11-30T10:49:11.309948+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0139,se_0050,6,3,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,12,,,,2026-11-30T10:55:49.622264+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0140,se_0051,7,1,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,15.0,12,,,,2026-11-30T10:55:57.708865+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0141,se_0051,7,2,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,20.0,8,,,,2026-11-30T10:58:29.197073+00:00,330
+user_001,sess_0009,2026-11-30T09:50:25.149981+00:00,2026-11-30,completed,set_0142,se_0051,7,3,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,20.0,8,,,,2026-11-30T11:02:43.726755+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0143,se_0056,5,1,working,1,ex_0059,Bulgarian split squat,compound,,dumbbell,17.5,15,,,,2026-12-02T11:19:50.352238+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0144,se_0056,5,2,working,1,ex_0059,Bulgarian split squat,compound,,dumbbell,17.5,15,,,,2026-12-02T11:28:49.969617+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0145,se_0054,4,1,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,45.0,8,,,,2026-12-02T11:52:48.799716+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0146,se_0054,4,2,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,30.0,8,,,,2026-12-02T11:52:55.974224+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0147,se_0053,2,1,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,45.0,8,,,,2026-12-02T12:11:35.235886+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0148,se_0053,2,2,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,45.0,8,,,,2026-12-02T12:11:38.579067+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0149,se_0053,2,3,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,45.0,10,,,,2026-12-02T12:11:43.051219+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0150,se_0055,3,1,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,25.0,8,,,,2026-12-02T12:11:52.115257+00:00,330
+user_001,sess_0010,2026-12-02T11:15:57.451974+00:00,2026-12-02,completed,set_0151,se_0055,3,2,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,25.0,8,,,,2026-12-02T12:11:55.697575+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0152,se_0057,1,1,warmup,1,ex_0151,Incline dumbbell press,compound,,dumbbell,17.5,10,,,,2026-12-04T10:05:56.889867+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0153,se_0057,1,1,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,30.0,9,,,,2026-12-04T10:08:58.788008+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0154,se_0057,1,2,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,25.0,10,,,,2026-12-04T10:18:32.019475+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0155,se_0057,1,3,working,1,ex_0151,Incline dumbbell press,compound,,dumbbell,25.0,11,,,,2026-12-04T10:18:35.232161+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0156,se_0058,2,1,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,20.0,12,,,,2026-12-04T10:24:50.095485+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0157,se_0058,2,2,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,25.0,12,,,,2026-12-04T10:24:54.401851+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0158,se_0058,2,3,working,1,ex_0109,High-to-low cable fly,isolation,,cable_machine,25.0,14,,,,2026-12-04T10:28:50.938414+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0159,se_0063,7,1,working,1,ex_0090,Chest dips,compound,,dip_station,0.0,8,,,,2026-12-04T10:32:29.66905+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0160,se_0063,7,2,working,1,ex_0090,Chest dips,compound,,dip_station,0.0,9,,,,2026-12-04T10:34:21.857869+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0161,se_0059,4,1,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,20,,,,2026-12-04T10:38:15.606586+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0162,se_0059,4,2,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,,2026-12-04T10:41:48.667206+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0163,se_0059,4,3,working,1,ex_0007,Dumbbell lateral raise,,,dumbbell,7.5,15,,,,2026-12-04T10:42:55.11005+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0164,se_0061,5,1,working,1,ex_0093,Overhead press,compound,,barbell,17.5,12,,,,2026-12-04T10:47:19.009617+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0165,se_0061,5,2,working,1,ex_0093,Overhead press,compound,,barbell,17.5,12,,,,2026-12-04T10:49:06.444142+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0166,se_0061,5,3,working,1,ex_0093,Overhead press,compound,,barbell,20.0,6,,,,2026-12-04T10:53:19.225938+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0167,se_0064,8,1,working,1,ex_0056,Cable rear delt fly,isolation,,cable_machine,25.0,10,,,,2026-12-04T10:57:36.43271+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0168,se_0065,9,1,working,1,ex_0113,Reverse pec deck fly,isolation,,pec_deck_machine,25.0,8,,,,2026-12-04T11:00:07.956037+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0169,se_0065,9,2,working,1,ex_0113,Reverse pec deck fly,isolation,,pec_deck_machine,25.0,12,,,,2026-12-04T11:00:11.369993+00:00,330
+user_001,sess_0011,2026-12-04T10:03:36.241351+00:00,2026-12-04,completed,set_0170,se_0064,8,2,working,1,ex_0056,Cable rear delt fly,isolation,,cable_machine,30.0,12,,,,2026-12-04T11:01:09.879328+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0171,se_0066,1,1,warmup,1,ex_0041,Barbell squat,compound,,barbell,60.0,8,,,,2026-12-07T10:18:19.991279+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0172,se_0066,1,1,working,1,ex_0041,Barbell squat,compound,,barbell,100.0,9,,,,2026-12-07T10:23:58.294636+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0173,se_0066,1,2,working,1,ex_0041,Barbell squat,compound,,barbell,110.0,4,,,,2026-12-07T10:28:47.371202+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0174,se_0066,1,3,working,1,ex_0041,Barbell squat,compound,,barbell,70.0,10,,,,2026-12-07T10:46:27.330922+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0175,se_0068,4,1,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,80.0,15,,,,2026-12-07T10:46:41.627505+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0176,se_0068,4,2,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,90.0,10,,,,2026-12-07T10:46:48.286408+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0177,se_0068,4,3,working,1,ex_0008,Machine Hamstring curl,isolation,,leg_extension_machine,70.0,12,,,,2026-12-07T10:46:56.133468+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0178,se_0067,2,1,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,45.0,8,,,,2026-12-07T10:48:54.672446+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0179,se_0067,2,2,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,45.0,15,,,,2026-12-07T10:53:34.956902+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0180,se_0067,2,3,working,1,ex_0142,Leg extension,isolation,,leg_extension_machine,50.0,12,,,,2026-12-07T10:58:10.022273+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0181,se_0069,3,1,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,20.0,10,,,,2026-12-07T11:05:36.780157+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0182,se_0070,5,1,working,1,ex_0091,Seated calf raise,isolation,,calf_raise_machine,20.0,15,,,,2026-12-07T11:05:45.904762+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0183,se_0070,5,2,working,1,ex_0091,Seated calf raise,isolation,,calf_raise_machine,20.0,15,,,,2026-12-07T11:05:50.605837+00:00,330
+user_001,sess_0012,2026-12-07T10:17:58.391597+00:00,2026-12-07,completed,set_0184,se_0069,3,2,working,1,ex_0075,Standing calf raise,isolation,,calf_raise_machine,20.0,12,,,,2026-12-07T11:06:54.030486+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0185,se_0071,1,1,working,1,ex_0003,Barbell bent over rows,compound,,barbell,10.0,12,,,,2026-12-08T10:17:01.862541+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0186,se_0071,1,2,working,1,ex_0003,Barbell bent over rows,compound,,barbell,15.0,12,,,,2026-12-08T10:21:23.663691+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0187,se_0071,1,3,working,1,ex_0003,Barbell bent over rows,compound,,barbell,20.0,12,,,,2026-12-08T10:21:28.849879+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0188,se_0072,2,1,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,30.0,12,,,,2026-12-08T10:35:44.706041+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0189,se_0072,2,2,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,45.0,12,,,,2026-12-08T10:35:52.321337+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0190,se_0072,2,3,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,45.0,10,,,,2026-12-08T10:36:55.197901+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0191,se_0072,2,4,working,1,ex_0020,Lat pulldown,compound,,lat_pulldown_machine,30.0,10,,,,2026-12-08T10:42:17.262457+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0192,se_0073,3,1,working,1,ex_0015,Single-arm dumbbell row,compound,,dumbbell,25.0,10,,,,2026-12-08T10:50:05.271969+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0193,se_0078,8,1,working,1,ex_0009,Dumbell shrugs,isolation,,,17.5,12,,,,2026-12-08T11:09:49.863423+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0194,se_0078,8,2,working,1,ex_0009,Dumbell shrugs,isolation,,,20.0,12,,,,2026-12-08T11:09:53.727003+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0195,se_0078,8,3,working,1,ex_0009,Dumbell shrugs,isolation,,,20.0,10,,,,2026-12-08T11:09:57.232166+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0196,se_0075,5,1,working,1,ex_0004,Cable pullover,isolation,,cable_machine,35.0,12,,,,2026-12-08T11:10:05.979214+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0197,se_0079,9,1,working,1,ex_0017,Pull-ups,compound,,pull_up_bar,0.0,13,,,,2026-12-08T11:10:28.722619+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0198,se_0079,9,2,working,1,ex_0017,Pull-ups,compound,,pull_up_bar,0.0,4,,,,2026-12-08T11:10:32.510364+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0199,se_0075,5,2,working,1,ex_0004,Cable pullover,isolation,,cable_machine,40.0,12,,,,2026-12-08T11:12:12.590485+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0200,se_0075,5,3,working,1,ex_0004,Cable pullover,isolation,,cable_machine,40.0,8,,,,2026-12-08T11:16:35.589457+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0201,se_0077,7,1,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-12-08T11:23:24.576964+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0202,se_0077,7,2,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,12,,,,2026-12-08T11:23:28.162484+00:00,330
+user_001,sess_0013,2026-12-08T10:09:08.774573+00:00,2026-12-08,completed,set_0203,se_0077,7,3,working,1,ex_0103,Hanging knee raise,isolation,,pull_up_bar,0.0,10,,,,2026-12-08T11:26:57.550381+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0204,se_0080,1,1,warmup,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,30.0,8,,,,2026-12-09T10:07:52.923968+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0205,se_0080,1,1,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,35.0,15,,,,2026-12-09T10:09:04.749993+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0206,se_0080,1,2,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,45.0,12,,,,2026-12-09T10:11:09.891714+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0207,se_0080,1,3,working,1,ex_0055,Overhead triceps extension,isolation,,dumbbell,45.0,12,,,,2026-12-09T10:14:52.278943+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0208,se_0081,2,1,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,40.0,12,,,,2026-12-09T10:18:48.65744+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0209,se_0081,2,2,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,45.0,10,,,,2026-12-09T10:21:32.153695+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0210,se_0081,2,3,working,1,ex_0063,Cable triceps pushdown,isolation,,cable_machine,50.0,7,,,,2026-12-09T10:24:36.036482+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0211,se_0087,8,1,working,1,ex_0040,Barbell curl,isolation,,barbell,20.0,12,,,,2026-12-09T10:36:08.813356+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0212,se_0087,8,2,working,1,ex_0040,Barbell curl,isolation,,barbell,20.0,8,,,,2026-12-09T10:36:13.140069+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0213,se_0087,8,3,working,1,ex_0040,Barbell curl,isolation,,barbell,20.0,8,,,,2026-12-09T10:44:06.604715+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0214,se_0084,5,1,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,11,,,,2026-12-09T10:51:40.386054+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0215,se_0084,5,2,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,12,,,,2026-12-09T10:54:40.755867+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0216,se_0084,5,3,working,1,ex_0002,Hammer curl,isolation,,dumbbell,15.0,10,,,,2026-12-09T10:59:05.915386+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0217,se_0085,6,1,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,15,,,,2026-12-09T11:04:30.661884+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0218,se_0085,6,2,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,15,,,,2026-12-09T11:09:41.918471+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0219,se_0085,6,3,working,1,ex_0005,Forearm dumbell curl,isolation,,dumbbell,12.5,15,,,,2026-12-09T11:16:24.413946+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0220,se_0086,7,1,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,15.0,15,,,,2026-12-09T11:16:30.419528+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0221,se_0086,7,2,working,1,ex_0006,Reverse Forearm curl,isolation,,barbell,20.0,8,,,,2026-12-09T11:19:01.704128+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0222,se_0083,4,1,working,1,ex_0011,Preacher curl,isolation,,ez_bar,20.0,12,,,,2026-12-09T11:21:32.985753+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0223,se_0088,9,1,working,1,ex_0123,Cable crunch,isolation,,cable_machine,40.0,18,,,,2026-12-09T11:29:27.77741+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0224,se_0088,9,2,working,1,ex_0123,Cable crunch,isolation,,cable_machine,45.0,16,,,,2026-12-09T11:29:31.953225+00:00,330
+user_001,sess_0014,2026-12-09T10:05:05.611942+00:00,2026-12-09,completed,set_0225,se_0088,9,3,working,1,ex_0123,Cable crunch,isolation,,cable_machine,45.0,15,,,,2026-12-09T11:34:22.418079+00:00,330

@@ -184,6 +184,13 @@ class SqfliteLocalStore implements LocalStore {
   }
 
   @override
+  Future<Map<String, dynamic>?> serverCopy(String entity, String id) async {
+    final row = await _row(_db, entity, id);
+    final raw = row?['server_data'];
+    return raw is String ? _decode(raw) : null;
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> list(
     String entity, {
     String? localDate,
@@ -546,16 +553,28 @@ class SqfliteLocalStore implements LocalStore {
         final storedRev = existing?['server_rev'] as int?;
         if (storedRev != null && row.rev < storedRev) continue;
         final dirty = (existing?['dirty'] as int? ?? 0) == 1;
+        Map<String, dynamic> mergedData;
+        if (dirty && existing != null) {
+          mergedData = _decode(existing['data']);
+        } else if (existing != null) {
+          // Preserve local-only additive IT-09 fields if the server schema
+          // does not return those keys yet; server values (including explicit
+          // null) and deletions always win.
+          mergedData = mergePulledLocalOnlyFields(
+            row.entity,
+            row.record,
+            _decode(existing['data']),
+          );
+        } else {
+          mergedData = row.record;
+        }
         await _putRecord(
           txn,
           row.entity,
           id,
           serverRev: row.rev,
           serverData: jsonEncode(row.record),
-          data:
-              dirty && existing != null
-                  ? _decode(existing['data'])
-                  : row.record,
+          data: mergedData,
           dirty: dirty,
         );
       }
@@ -804,6 +823,8 @@ class SqfliteLocalStore implements LocalStore {
     DateTime? now,
     String? newOpId,
   }) async {
+    final id = orig.recordId;
+    final prevRow = id == null ? null : await _row(txn, orig.entity, id);
     final stored = await _saveIn(
       txn,
       OutboxOp(
@@ -818,7 +839,6 @@ class SqfliteLocalStore implements LocalStore {
       ),
     );
     // Later changes to the same record must be sent after the replacement, not before it.
-    final id = orig.recordId;
     if (id != null) {
       final later = await txn.query(
         'outbox',
@@ -826,6 +846,19 @@ class SqfliteLocalStore implements LocalStore {
         whereArgs: [orig.entity, id, orig.seq, stored.seq],
         orderBy: 'seq ASC',
       );
+      if (later.isNotEmpty && payload == null && prevRow != null) {
+        // Keep newer pending edits intact in the local row instead of
+        // reverting them to the older refused operation's payload.
+        await _putRecord(
+          txn,
+          orig.entity,
+          id,
+          serverRev: prevRow['server_rev'] as int?,
+          serverData: prevRow['server_data'] as String?,
+          data: _decode(prevRow['data']),
+          dirty: true,
+        );
+      }
       for (final r in later) {
         final max = Sqflite.firstIntValue(
           await txn.rawQuery('SELECT MAX(seq) FROM outbox'),

@@ -11,6 +11,7 @@ import '../../../core/settings/app_prefs.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/cards.dart';
 import '../../../core/widgets/controls.dart';
+import 'intelligence_flags_card.dart';
 import 'reliability_card.dart';
 import 'server_card.dart';
 import 'settings_common.dart';
@@ -272,7 +273,18 @@ class NotificationsPage extends ConsumerWidget {
                 value: s.reassessment,
                 onChanged: n.setReassessment,
               ),
+              ToggleRow(
+                key: const Key('toggle-Skills'),
+                title: 'Skills practice',
+                subtitle: 'Nudges on the days you choose, for skills you have started',
+                value: s.skills,
+                onChanged: n.setSkills,
+              ),
             ]),
+            if (s.skills) ...[
+              const SizedBox(height: 12),
+              DaysRow(keyPrefix: 'skills-day', mask: s.skillsDays, onChanged: n.setSkillsDays),
+            ],
           ],
         ),
         SettingsCard(
@@ -286,6 +298,14 @@ class NotificationsPage extends ConsumerWidget {
                 chevron: true,
                 onTap: () => _pickMinutes(context, s.workoutMinutes, n.setWorkoutMinutes),
               ),
+              if (s.skills)
+                PlainRow(
+                  'Skills practice time',
+                  sub: 'When the practice nudge arrives',
+                  value: reminderClock(s.skillsMinutes),
+                  chevron: true,
+                  onTap: () => _pickMinutes(context, s.skillsMinutes, n.setSkillsMinutes),
+                ),
               PlainRow(
                 'Supplement time',
                 sub: 'Daily supplement reminder',
@@ -434,6 +454,7 @@ class DataSyncPage extends StatelessWidget {
       children: [
         const SyncCard(detailed: true),
         const ServerCard(),
+        const IntelligenceFlagsCard(),
         debugSyncCheck(),
         const BackupBanner(),
         SettingsCard(

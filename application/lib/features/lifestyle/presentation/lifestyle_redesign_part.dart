@@ -339,10 +339,18 @@ class _QuickLogGrid extends ConsumerWidget {
 // ---- Recovery: check-in ----
 
 class _ReadinessCard extends ConsumerStatefulWidget {
-  const _ReadinessCard({super.key, this.expand = false});
+  const _ReadinessCard({
+    super.key,
+    this.expand = false,
+    this.descriptiveOnly = false,
+  });
 
   /// Set by the Home deep link: open with the matrix already expanded.
   final bool expand;
+
+  /// When M2 descriptive wellness replaces the legacy readiness percentage,
+  /// keep the check-in entry matrix functional while hiding the legacy score.
+  final bool descriptiveOnly;
 
   @override
   ConsumerState<_ReadinessCard> createState() => _ReadinessCardState();
@@ -413,16 +421,26 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              '$percent%',
-              key: const Key('readiness-percent'),
-              style: TextStyle(color: p.text, fontSize: 28, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(width: 10),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(readinessLabel(percent), style: _small(context, bold: true, color: p.link)),
-            ),
+            if (!widget.descriptiveOnly) ...[
+              Text(
+                '$percent%',
+                key: const Key('readiness-percent'),
+                style: TextStyle(color: p.text, fontSize: 28, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(width: 10),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(readinessLabel(percent), style: _small(context, bold: true, color: p.link)),
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  info.adjusted ? 'Logged today' : 'Log today\'s check-in',
+                  key: const Key('checkin-descriptive-entry'),
+                  style: _small(context, bold: true, color: p.text),
+                ),
+              ),
             const Spacer(),
             if (!_expanded)
               InkWell(
@@ -437,8 +455,10 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
               ),
           ],
         ),
-        _gap(8),
-        MeterBar(value: percent / 100, trackColor: p.tile),
+        if (!widget.descriptiveOnly) ...[
+          _gap(8),
+          MeterBar(value: percent / 100, trackColor: p.tile),
+        ],
         _gap(10),
         Text(
           info.sleepQuality == null
@@ -482,6 +502,7 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
                             sleepQuality: info.sleepQuality?.round().clamp(1, 5),
                             painFlag: saved?.painFlag ?? false,
                             notes: saved?.notes,
+                            occurredAt: DateTime.now(),
                           ),
                     );
                     if (ok && mounted) setState(() => _expanded = false);

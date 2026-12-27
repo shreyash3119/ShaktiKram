@@ -1,0 +1,1760 @@
+{
+  "function": "recommend+context_v1",
+  "skill_key": "pistol_squat",
+  "kb_file": "application/assets/skills/skills/pistol_squat.json",
+  "vector_status": "approved_context",
+  "cases": [
+    {
+      "name": "rec_pistol_01_only_one_side_in_split_adds_missing_side_not_coverage",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "low",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "partially_verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-06",
+                  "sets": [
+                    {
+                      "set_id": "l1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "l2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Leg day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "pistol_squat_left"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "pistol_squat_left"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "c547dc0bf08f6400",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "pistol_squat",
+            "reason_code": "ADD_MISSING_SIDE",
+            "priority": 22,
+            "resolved_exercise_keys": [
+              "pistol_squat_right"
+            ]
+          },
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "97bd1c50da7f0031",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "ESTABLISH_EVIDENCE_SIDE_MISSING",
+            "priority": 40
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_02_both_sides_present_continue_resolves_both_rows",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "not_met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "l1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "l2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "l3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "r3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Leg day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "pistol_squat_left",
+                "pistol_squat_right"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "pistol_squat_left",
+            "pistol_squat_right"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "31ce4fe2579e4e21",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "b8bc79ba5a341d18",
+            "skill_key": "pistol_squat",
+            "kind": "continue",
+            "exercise_key": "pistol_squat",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ],
+            "day_label": "Leg day",
+            "next_checkpoint_key": "ps_pistol_5_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_03_replace_assisted_with_pistol_resolves_both_sides",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "assisted_pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "assisted_pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 7,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Leg day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "assisted_pistol_squat_left",
+                "assisted_pistol_squat_right"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "assisted_pistol_squat_left",
+            "assisted_pistol_squat_right"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "da87ac52cd3741df",
+            "skill_key": "pistol_squat",
+            "kind": "replace",
+            "exercise_key": "pistol_squat",
+            "reason_code": "REPLACE_WITH_NEXT_STAGE_EXERCISE",
+            "priority": 10,
+            "replaces_exercise_key": "assisted_pistol_squat",
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ],
+            "replaces_resolved_keys": [
+              "assisted_pistol_squat_left",
+              "assisted_pistol_squat_right"
+            ]
+          },
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_04_unsided_row_in_split_suggests_side_specific_rows",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "not_met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "l1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "l2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "l3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "r3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Leg day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "pistol_squat"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "pistol_squat"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "ba6b476f85a5c529",
+            "skill_key": "pistol_squat",
+            "kind": "modify",
+            "exercise_key": "pistol_squat",
+            "reason_code": "USE_SIDE_SPECIFIC_EXERCISES",
+            "priority": 12,
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ]
+          },
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "31ce4fe2579e4e21",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_05_reposition_late_main_exercise",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "high",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "not_met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "l1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "l2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "l3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-01",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 4,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                },
+                {
+                  "session_id": "sB",
+                  "local_date": "2026-12-08",
+                  "sets": [
+                    {
+                      "set_id": "r3",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 3,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [
+            {
+              "day_id": "d1",
+              "label": "Leg day",
+              "position": 1,
+              "template_id": "t1",
+              "is_rest": false,
+              "exercise_keys_in_order": [
+                "_other",
+                "_other",
+                "_other",
+                "_other",
+                "pistol_squat_left",
+                "pistol_squat_right"
+              ],
+              "template_use_count": 1
+            }
+          ],
+          "split_exercise_keys": [
+            "pistol_squat_left",
+            "pistol_squat_right"
+          ],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "31ce4fe2579e4e21",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "TECHNIQUE_UNCONFIRMED",
+            "priority": 50
+          },
+          {
+            "id": "02dd3a924c703466",
+            "skill_key": "pistol_squat",
+            "kind": "modify",
+            "exercise_key": "pistol_squat",
+            "reason_code": "REPOSITION_EARLIER_IN_SESSION",
+            "priority": 80,
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ],
+            "day_label": "Leg day"
+          },
+          {
+            "id": "b8bc79ba5a341d18",
+            "skill_key": "pistol_squat",
+            "kind": "continue",
+            "exercise_key": "pistol_squat",
+            "reason_code": "ALREADY_IN_SPLIT",
+            "priority": 90,
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ],
+            "day_label": "Leg day",
+            "next_checkpoint_key": "ps_pistol_5_x3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_06_main_absent_adds_both_side_rows",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "pistol_squat",
+          "confidence": "medium",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "pistol_squat",
+              "reason": "implied_by_higher_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "verified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "met",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "not_started",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "assisted_pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "a1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "a2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "assisted_pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sA",
+                  "local_date": "2026-12-02",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 8,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 7,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [],
+          "split_exercise_keys": [],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "658d545c644c8c6f",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "pistol_squat",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20,
+            "resolved_exercise_keys": [
+              "pistol_squat_left",
+              "pistol_squat_right"
+            ]
+          },
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "3d2bcfccad5264a7",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "rec_pistol_07_stale_reentry_note_is_advisory",
+      "input": {
+        "assessment": {
+          "skill_key": "pistol_squat",
+          "kb_version": "0.4.0-pilot",
+          "estimated_stage_key": "assisted_pistol",
+          "confidence": "low",
+          "stage_skips": [
+            {
+              "from": "squat_foundation",
+              "to": "assisted_pistol",
+              "reason": "implied_by_historical_stage"
+            }
+          ],
+          "stages": [
+            {
+              "stage_key": "squat_foundation",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_bodyweight_squat_20",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "split_stance_strength",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_split_squat_8",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "assisted_pistol",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_assisted_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_box_pistol_5",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_mobility_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            },
+            {
+              "stage_key": "pistol_squat",
+              "status": "unverified",
+              "checkpoints": [
+                {
+                  "checkpoint_key": "ps_pistol_1",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_3_x2",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_5_x3",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                },
+                {
+                  "checkpoint_key": "ps_pistol_form_confirmed",
+                  "status": "unverified",
+                  "best_value": null,
+                  "achieved_on": null,
+                  "evidence": []
+                }
+              ]
+            }
+          ],
+          "mastered": false
+        },
+        "input": {
+          "as_of": "2026-12-20",
+          "bodyweight_kg": 74.5,
+          "bodyweight_series": [],
+          "history": [
+            {
+              "exercise_key": "pistol_squat_left",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sOld",
+                  "local_date": "2026-04-10",
+                  "sets": [
+                    {
+                      "set_id": "l1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "l2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exercise_key": "pistol_squat_right",
+              "type": "bodyweight",
+              "sessions": [
+                {
+                  "session_id": "sOld",
+                  "local_date": "2026-04-10",
+                  "sets": [
+                    {
+                      "set_id": "r1",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    },
+                    {
+                      "set_id": "r2",
+                      "set_type": "working",
+                      "completed": true,
+                      "reps": 5,
+                      "weight_kg": null,
+                      "duration_s": null,
+                      "rpe": null,
+                      "rir": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "attestations": [],
+          "overrides": []
+        },
+        "context": {
+          "split_days": [],
+          "split_exercise_keys": [],
+          "equipment_available": null,
+          "restricted_exercise_keys": [],
+          "active_skill_keys": [],
+          "protected_exercise_keys": []
+        }
+      },
+      "expect": {
+        "recommendations": [
+          {
+            "id": "1187116929cfa66e",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "assisted_pistol_squat",
+            "reason_code": "ADD_STAGE_MAIN_EXERCISE",
+            "priority": 20,
+            "resolved_exercise_keys": [
+              "assisted_pistol_squat_left",
+              "assisted_pistol_squat_right"
+            ]
+          },
+          {
+            "id": "38ef8a0296134a2b",
+            "skill_key": "pistol_squat",
+            "kind": "add",
+            "exercise_key": "ankle_dorsiflexion_rock",
+            "reason_code": "FOUNDATION_AFTER_SKIP",
+            "priority": 30
+          },
+          {
+            "id": "61a21aa50d49ac59",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "assisted_pistol_squat",
+            "reason_code": "READINESS_UNCONFIRMED",
+            "priority": 45
+          },
+          {
+            "id": "eec52f1fdb6001e9",
+            "skill_key": "pistol_squat",
+            "kind": "note",
+            "exercise_key": "assisted_pistol_squat",
+            "reason_code": "REENTRY_AFTER_LAYOFF",
+            "priority": 70
+          }
+        ]
+      }
+    }
+  ]
+}

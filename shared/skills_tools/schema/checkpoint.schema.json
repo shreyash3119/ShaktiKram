@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skx.local/skills/schema/checkpoint.schema.json",
+  "title": "SKX skill checkpoint",
+  "description": "A measurable, provenance-tagged criterion evaluated from logged sets and/or an owner attestation. Contract fields: checkpoint_key, label, exercise_key, metric, op, value, sets_required, within_days, evidence, weight. Additional fields (scope, role, placement, side_requirement, attestation, provenance, ...) are Claude C schema extensions that stay inside the checkpoint object and add no engine INPUT fields. C1.1 additions: sets_scope, min_reps, min_hold_s, full metric contract (see application/assets/skills/rules/metric_contract.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "checkpoint_key",
+    "label",
+    "scope",
+    "role",
+    "evidence",
+    "weight",
+    "placement",
+    "inference_eligible",
+    "provenance"
+  ],
+  "properties": {
+    "checkpoint_key": {
+      "$ref": "#/$defs/key"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 3
+    },
+    "scope": {
+      "description": "advance = counted by the stage's advance_when; milestone = used only by first_achievement/proficiency/mastery definitions; optional = informational foundation evidence, never gates; readiness = advisory readiness flag, never gates in v1.",
+      "enum": [
+        "advance",
+        "milestone",
+        "optional",
+        "readiness"
+      ]
+    },
+    "role": {
+      "enum": [
+        "performance",
+        "technique",
+        "mobility_readiness",
+        "foundation_support"
+      ]
+    },
+    "exercise_key": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/key"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metric": {
+      "oneOf": [
+        {
+          "enum": [
+            "best_reps",
+            "best_hold_s",
+            "best_added_kg",
+            "best_assistance_kg",
+            "total_reps_in_session",
+            "sessions_count",
+            "weekly_frequency",
+            "relative_added_load",
+            "e1rm"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "op": {
+      "oneOf": [
+        {
+          "enum": [
+            ">=",
+            ">",
+            "<=",
+            "<"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Higher-is-better metrics use >= or >; best_assistance_kg (lower-is-better) uses <= or <. '==' is not supported. Validated against metric_contract.json."
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "reps",
+        "s",
+        "kg",
+        "ratio",
+        "sessions",
+        "per_week",
+        null
+      ]
+    },
+    "sets_required": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "within_days": {
+      "description": "Evidence older than as_of - within_days does not count for CURRENT ability (still counts for history). null = no window.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "evidence": {
+      "enum": [
+        "logged",
+        "self_report",
+        "either"
+      ]
+    },
+    "weight": {
+      "description": "Ordering hint only (which missing checkpoint to surface first). Never aggregated into a progress percentage.",
+      "type": "number",
+      "minimum": 0
+    },
+    "placement": {
+      "description": "true = logged evidence for this checkpoint's exercise(s) counts as 'engaged' evidence for stage placement.",
+      "type": "boolean"
+    },
+    "inference_eligible": {
+      "description": "false = a higher stage's evidence may NOT mark this checkpoint implied; it stays plain unverified.",
+      "type": "boolean"
+    },
+    "side_requirement": {
+      "description": "Unilateral movements. The weaker side governs. No set-level side field exists in the engine input, so sides are represented by distinct side-specific exercise keys.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "sides"
+      ],
+      "properties": {
+        "mode": {
+          "const": "all_sides"
+        },
+        "sides": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "side",
+              "exercise_key"
+            ],
+            "properties": {
+              "side": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "exercise_key": {
+                "$ref": "#/$defs/key"
+              }
+            }
+          }
+        }
+      }
+    },
+    "attestation": {
+      "description": "Present when evidence is self_report or either. Lightweight, optional, one-tap owner confirmation; never a separate assessment session.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "valid_days"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string"
+        },
+        "valid_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "safety_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "sets_scope": {
+      "description": "window (default) = the n qualifying sets may be spread over the whole currency window; session = the n qualifying sets must be in ONE session (used by mastery checkpoints).",
+      "enum": [
+        "window",
+        "session"
+      ],
+      "default": "window"
+    },
+    "min_reps": {
+      "description": "Qualifier: only sets with reps >= min_reps are considered. Allowed on load/assistance/relative metrics and sessions_count for rep-type exercises.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "min_hold_s": {
+      "description": "Qualifier: only sets with duration_s >= min_hold_s are considered. Allowed on load metrics and sessions_count for duration exercises.",
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "enum": [
+              "logged",
+              "either"
+            ]
+          }
+        },
+        "required": [
+          "evidence"
+        ]
+      },
+      "then": {
+        "required": [
+          "exercise_key",
+          "metric",
+          "op",
+          "value",
+          "sets_required",
+          "within_days"
+        ],
+        "properties": {
+          "exercise_key": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "enum": [
+              "self_report",
+              "either"
+            ]
+          }
+        },
+        "required": [
+          "evidence"
+        ]
+      },
+      "then": {
+        "required": [
+          "attestation"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "status",
+        "source_ids"
+      ],
+      "properties": {
+        "basis": {
+          "description": "source_range = sources disagree, value chosen inside/at edge of range; single_source = one source value used; independent_policy = no source value exists, proposed by Claude C; definitional = follows from the definition (e.g. >=1 rep).",
+          "enum": [
+            "source_range",
+            "single_source",
+            "independent_policy",
+            "definitional",
+            "self_report_prompt"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "approved"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "value"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from sqlalchemy import text
 
+from app.reports.intelligence import ValidatedIntelligenceSnapshot
 from app.reports.periods import Period
 
 SHEETS = [
@@ -100,14 +101,23 @@ SECTIONS = ("workouts", "strength", "body", "lifestyle")
 _HEAD = PatternFill("solid", fgColor="1F4E78")
 
 
+def _sanitize_excel_text(s: str) -> str:
+    """Prevents spreadsheet formula injection on untrusted text cells."""
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
 def _cell(v):
     if isinstance(v, Decimal):
         return float(v)
     if isinstance(v, (dict, list)):
-        return json.dumps(v, default=str)
+        return _sanitize_excel_text(json.dumps(v, default=str))
     if isinstance(v, datetime) and v.tzinfo is not None:
         return v.replace(tzinfo=None)
-    return v if v is None or isinstance(v, (str, int, float, bool, date, datetime)) else str(v)
+    if isinstance(v, str):
+        return _sanitize_excel_text(v)
+    return v if v is None or isinstance(v, (int, float, bool, date, datetime)) else _sanitize_excel_text(str(v))
 
 
 def _write_table(ws, headers, data):
@@ -149,7 +159,81 @@ def _summary_sheet(ws, period: Period, s: dict):
     ws.column_dimensions["A"].width = 38; ws.column_dimensions["B"].width = 24
 
 
-def build_workbook(conn, period: Period, summary: dict, sections=None) -> bytes:
+def _write_intelligence_sheet(wb: Workbook, intel: ValidatedIntelligenceSnapshot):
+    headers = [
+        "Model",
+        "Output",
+        "Subject",
+        "Value",
+        "Unit",
+        "Formula",
+        "Availability",
+        "Eligibility",
+        "Method",
+        "Config",
+        "Observation / Window",
+        "Sufficiency",
+        "Reason codes",
+        "Restrictions",
+        "Disclosures",
+        "Freshness / Provenance",
+        "Source scope",
+        "Artifact",
+    ]
+    rows = []
+    freshness = f"as_of={intel.as_of_utc.isoformat()}; calc={intel.calculated_at_utc.isoformat()}"
+    if intel.pending_changes is not None:
+        freshness += f"; pending={intel.pending_changes}"
+    if intel.last_full_sync_utc is not None:
+        freshness += f"; last_full_sync={intel.last_full_sync_utc.isoformat()}"
+    for r in intel.results:
+        # Keep scalar numbers numeric; preserve None as empty cell (never 0).
+        if isinstance(r.value, (int, float)) and not isinstance(r.value, bool):
+            val = r.value
+        elif r.value is None or isinstance(r.value, (bool, str)):
+            val = r.value
+        else:
+            val = json.dumps(r.value, sort_keys=True)
+        obs = r.observation_timestamp.isoformat() if r.observation_timestamp else ""
+        if r.history_window:
+            obs = f"{obs}; {r.history_window}".strip("; ")
+        suff = json.dumps(r.data_sufficiency, sort_keys=True) if r.data_sufficiency else None
+        disc_text = " | ".join(
+            f"[{did}] {intel.disclosures.get(did, 'Details unavailable.')}"
+            for did in r.disclosure_ids
+        ) or None
+        prov = freshness + (f"; inputs_hash={r.inputs_hash}" if r.inputs_hash else "")
+        art = f"{r.artifact_id}:{r.artifact_sha256}" if r.artifact_id and r.artifact_sha256 else r.artifact_id
+        rows.append([
+            r.model_id,
+            r.output_id,
+            r.subject,
+            val,
+            r.unit,
+            r.formula_id,
+            r.availability_status,
+            r.scientific_eligibility,
+            f"{r.method_id} v{r.method_version}",
+            r.config_version,
+            obs or None,
+            suff,
+            ", ".join(r.reason_codes) or None,
+            ", ".join(r.restriction_codes) or None,
+            disc_text,
+            prov,
+            intel.source_scope,
+            art,
+        ])
+    _write_table(wb.create_sheet("Intelligence"), headers, rows)
+
+
+def build_workbook(
+    conn,
+    period: Period,
+    summary: dict,
+    sections=None,
+    intelligence: ValidatedIntelligenceSnapshot | None = None,
+) -> bytes:
     """`sections` limits the worksheets to those export sections; None means all. The Summary sheet is always included."""
     wb = Workbook()
     _summary_sheet(wb.active, period, summary)
@@ -162,6 +246,8 @@ def build_workbook(conn, period: Period, summary: dict, sections=None) -> bytes:
         headers = list(result.keys())
         data = [list(r) for r in result.fetchall()]
         _write_table(wb.create_sheet(name), headers, data)
+    if intelligence is not None:
+        _write_intelligence_sheet(wb, intelligence)
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()

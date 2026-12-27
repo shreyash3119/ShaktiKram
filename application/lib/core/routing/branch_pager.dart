@@ -16,7 +16,7 @@ class MainSlideScope extends InheritedWidget {
   bool updateShouldNotify(MainSlideScope old) => driver != old.driver;
 }
 
-/// Lays the six sections out side by side. Only the current one is shown, as in an indexed stack, until a swipe starts:
+/// Lays the seven sections out side by side. Only the current one is shown, as in an indexed stack, until a swipe starts:
 /// then the current section and its neighbour are both drawn, moving with the finger. Every section stays alive, so its
 /// sub-tab, scroll position and screen state are kept exactly as before. (A section that has never been opened has no
 /// content yet; it appears blank while the first swipe towards it is under way.)

@@ -16,6 +16,8 @@ import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/insight_status.dart';
 import '../../../core/widgets/editor_sheet.dart';
 import '../../../core/widgets/meters.dart';
+import '../../intelligence/insights/intelligence_composer.dart';
+import '../../intelligence/presentation/intelligence_widgets.dart';
 import '../../lifestyle/data/lifestyle_models.dart';
 import '../../lifestyle/data/lifestyle_providers.dart';
 import '../../progress/data/progress_insights.dart';
@@ -102,6 +104,10 @@ class HomeScreen extends ConsumerWidget {
         _ReadinessAndConsistency(),
         _LifestyleCard(),
         _InsightsCard(),
+        IntelligenceObservationsCard(
+          screen: IntelligenceScreen.home,
+          title: 'Intelligence summary',
+        ),
         _FreshnessNote(),
       ],
     );

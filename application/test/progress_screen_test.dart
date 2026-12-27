@@ -8,6 +8,9 @@ import 'support/fakes.dart';
 import 'support/store_contract.dart';
 
 Future<void> _open(WidgetTester tester, Harness h) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(overrides: h.overrides, child: const ShaktiKramApp()),
   );
@@ -111,7 +114,7 @@ void main() {
     await _open(tester, h);
 
     await _pill(tester, 'Body');
-    expect(find.descendant(of: find.byKey(const Key('body-weight-value')), matching: find.text('78.0 kg')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('body-weight-value'))).data, '78.0 kg');
     expect(find.byKey(const Key('body-weight-row')), findsOneWidget);
   });
 

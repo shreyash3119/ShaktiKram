@@ -1,0 +1,48 @@
+{
+  "schema_version": "shaktikram_real_app_export_v1.0",
+  "source_db_label": "reconciled.db (2026-12-10, read-only extract, de-identified)",
+  "source_db_size_bytes": 2732032,
+  "source_db_sha256": "225f019137431916d5bb803352774d65078e45b54acab56dc69ea4ece01927ca",
+  "deidentified": true,
+  "pii_excluded": [
+    "raw_uuids",
+    "emails",
+    "names",
+    "notes",
+    "device_id",
+    "exact_dob",
+    "tokens"
+  ],
+  "row_counts": {
+    "real_workouts_sets.csv": 225,
+    "real_exercises.csv": 151,
+    "real_exercise_muscles.csv": 437,
+    "real_muscle_assessment_items.csv": 29,
+    "real_body_measurements.csv": 2,
+    "real_profile_versions.csv": 2,
+    "real_schedule_entries.csv": 35,
+    "real_pain_entries.csv": 1,
+    "real_daily_checkins.csv": 2
+  },
+  "unavailable_entities_in_real_db": [
+    "injuries (0)",
+    "injury_updates (0)",
+    "planned_breaks (0)",
+    "break_events (0)",
+    "exercise_restrictions (0)",
+    "waist_measurements (0)",
+    "sex_field (absent in profile_versions)",
+    "muscle_targets_in_personal_targets (absent)"
+  ],
+  "file_sha256": {
+    "real_body_measurements.csv": "17bbd4aca89370f424b34f0f471136e58c947e5181e8884234b4214c9507272c",
+    "real_daily_checkins.csv": "b3a758be73f838a65e251143e9a8b18c0513a77ef1042b83b9b9b7f394d983a2",
+    "real_exercise_muscles.csv": "ac3d75c9e3c39decc2455443f9e806c681231796f49b4aba46f9ae41b76dcb30",
+    "real_exercises.csv": "94f9038e379348a772e2104c55e7f444efd387672a516841843f41a89d3f66df",
+    "real_muscle_assessment_items.csv": "5da78c90a55c60a6a938e6007b95aafe1310f4e020a91902c8c368d983636e22",
+    "real_pain_entries.csv": "35a3a831d9629a23bae78d409b00cf3afd93d12196590d0b9ff4cb6224d24adc",
+    "real_profile_versions.csv": "3a4db344d1824512d0f576af473272259d184fcfd0d39e25e99bb54e7a2ba5a9",
+    "real_schedule_entries.csv": "6e5f9fe315f8663594493a183f329a25259eb0c850370305cd35357059caf3f8",
+    "real_workouts_sets.csv": "c899caee0899f74718cd7c9f6b5f8a7a7f1b52a03119ebe96b40735ade1536eb"
+  }
+}
