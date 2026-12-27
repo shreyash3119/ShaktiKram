@@ -16,7 +16,7 @@
 | Tailscale access | Same authorized tailnet as the backend laptop (MagicDNS + HTTPS Certificates enabled) |
 | PostgreSQL backups | Latest verified `*.dump` in `D:\ShaktiKram_Backups\` and `E:\ShaktiKram_Backups\` plus an off-machine copy |
 | Phone DB exports | `F:\Projects\ShaktiKram_Temp\Backups\` (additional recovery artifact; see Section F) |
-| Backend services | Local Supabase (`http://127.0.0.1:54321`) and FastAPI reports API (`http://127.0.0.1:8000`) |
+| Backend services | Local Supabase (`http://127.0.0.1:55431`) and FastAPI reports API (`http://127.0.0.1:8000`) |
 
 Verify the APK checksum on Windows before transferring:
 
@@ -28,32 +28,31 @@ Confirm the printed hash matches `52c7503f7a4cf903c5ebb743e51cccf2a468851b5a1f76
 
 ---
 
+## Normal startup on Windows
+
+1. Manually start Docker Desktop on the backend laptop and wait for the engine to be ready.
+2. Double-click `Start-ShaktiKram.bat` in the repository root.
+3. Wait for **Ready for phone synchronization and report generation**. Keep the FastAPI reporting console running. You can close the startup summary.
+4. Connect Tailscale on the phone. A connected Tailscale background service on the laptop is sufficient.
+5. Open ShaktiKram and select **Settings → Data & sync → Sync now**.
+
+The launcher displays the configured HTTPS addresses. If a check fails, follow the message and run the launcher again.
+
 ## B. Preparing the Old Phone
 
-1. Start the backend services on the laptop:
-   - Start Supabase: `supabase start` (from `F:\Projects\ShaktiKram\backend`).
-   - Start FastAPI (from `F:\Projects\ShaktiKram\backend\fastapi`):
-     ```powershell
-     uvicorn app.main:app --host 0.0.0.0 --port 8000
-     ```
-   - Confirm Tailscale HTTPS serving is active:
-     ```powershell
-     tailscale serve status
-     ```
-2. Turn on Tailscale VPN on both the laptop and the old phone.
-3. On the old phone, open ShaktiKram → **Settings → Data & sync** and run **Sync now**.
-4. Confirm zero pending changes and zero unresolved items under **Settings → Data & sync → Sync issues**. Do not discard refused operations; resolve them first.
-5. Note your record counts in **Settings → Data & sync → Storage** (and screenshot **Settings → Notifications**, **Settings → Security**, **Settings → Appearance**, and **Settings → Data & sync → Intelligence flags** so you can match them on the new phone).
-6. Save a fresh phone database copy:
+1. Follow **Normal startup on Windows** above and synchronize the old phone.
+2. Confirm zero pending changes and zero unresolved items under **Settings → Data & sync → Sync issues**. Do not discard refused operations; resolve them first.
+3. Note your record counts in **Settings → Data & sync → Storage** (and screenshot **Settings → Notifications**, **Settings → Security**, **Settings → Appearance**, and **Settings → Data & sync → Intelligence flags** so you can match them on the new phone).
+4. Save a fresh phone database copy:
    - **Settings → Data & sync → Backup & data export → Phone database copy → Save a phone database copy**
    - Share/copy the `.db` file off the phone to `F:\Projects\ShaktiKram_Temp\Backups\`.
-7. Make a full server backup:
+5. Make a full server backup:
    - In app: **Settings → Data & sync → Backup & data export → Full backup → Make a full backup** (copy the `.zip` off the phone).
    - On laptop (logical PostgreSQL dump of `public` schema):
      ```bash
      DATABASE_URL="postgres://..." backend/scripts/backup.sh /path/to/backup_dir
      ```
-8. Export or copy any locally saved Excel/PDF report files you want to keep; report files stored inside app storage do not synchronize automatically.
+6. Export or copy any locally saved Excel/PDF report files you want to keep; report files stored inside app storage do not synchronize automatically.
 
 ---
 
@@ -144,7 +143,7 @@ tailscale serve status
 
 Expected mappings (tailnet-only `serve`, not public `funnel`):
 
-- `https://mutant.tail1ef231.ts.net` → `http://127.0.0.1:54321`
+- `https://mutant.tail1ef231.ts.net` → `http://127.0.0.1:55431`
 - `https://mutant.tail1ef231.ts.net:8443` → `http://127.0.0.1:8000`
 
 ### Update server URLs in the app
@@ -192,10 +191,10 @@ Use the existing documented backup/restore workflow (`backend/BACKUPS.md`, `back
        4. Sign in as the owner, call `api_claim_owner()` (clearing `app_owner` first only on a brand-new project), and re-register devices if needed.
        5. Upload any `media` bucket files separately (the script restores database tables only).
      - **From `pg_dump` (`*.dump`):** Restore into a clean target database with `pg_restore` and verify using `backend/scripts/restore_verify.sh <database>` (including Auth data if moving Supabase projects).
-3. Start FastAPI (`uvicorn app.main:app --host 0.0.0.0 --port 8000` from `backend/fastapi`).
+3. Start FastAPI from `backend/fastapi` with `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 4. Sign in to Tailscale on the new laptop (enable MagicDNS and HTTPS Certificates) and publish both services inside your tailnet only:
    ```powershell
-   tailscale serve --bg --https=443 http://127.0.0.1:54321
+   tailscale serve --bg --https=443 http://127.0.0.1:55431
    tailscale serve --bg --https=8443 http://127.0.0.1:8000
    tailscale serve status
    ```
